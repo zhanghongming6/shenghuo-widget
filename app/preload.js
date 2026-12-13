@@ -46,6 +46,7 @@ if (ALLOWED.includes(origin)) {
     resizeDays: (w, h, commit) => ipcRenderer.invoke("days:resize", Number(w) || 560, Number(h) || 516, Boolean(commit)),
     hideDays: () => ipcRenderer.invoke("days:hide"),
     onDaysState: (cb) => on("days:state", cb),
+    openScratch: () => ipcRenderer.invoke("scratch:open"),
     broadcastStorage: () => ipcRenderer.invoke("widget:broadcast-storage"),
   });
 } else if (isOffline) {

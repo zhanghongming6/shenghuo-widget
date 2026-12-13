@@ -30,6 +30,7 @@ from extensions import life_store
 from funds_news import fund_news_store
 from cloud_sync import CloudSyncStore
 from api_guard import api_guard
+from lottery import lottery_store
 
 cloud_sync_store = CloudSyncStore()
 
@@ -1840,6 +1841,8 @@ class MarketHubStore:
             self.get_stocks_payload(force=True)
         if scope in ("hot", "all"):
             self.get_hot_payload(force=True)
+        if scope in ("lottery", "all"):
+            lottery_store.get_payload(force=True)
         return True, "实时数据已同步至最新"
 
 
@@ -2061,6 +2064,28 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"error": str(exc)})
             return
 
+        if path == "/api/lottery":
+            force = qs.get("force", ["0"])[0] == "1"
+            try:
+                self._send_json(200, lottery_store.get_payload(force=force))
+            except Exception as exc:
+                log.exception("Error serving /api/lottery")
+                self._send_json(500, {"error": str(exc)})
+            return
+
+        if path == "/api/lottery/history":
+            game = qs.get("game", ["ssq"])[0]
+            page = int(qs.get("page", ["1"])[0] or 1)
+            size = int(qs.get("size", ["20"])[0] or 20)
+            issue = qs.get("issue", [""])[0]
+            date_q = qs.get("date", [""])[0]
+            try:
+                self._send_json(200, lottery_store.query_history(game=game, page=page, size=size, issue=issue, date_q=date_q))
+            except Exception as exc:
+                log.exception("Error serving /api/lottery/history")
+                self._send_json(500, {"error": str(exc)})
+            return
+
         self._send_json(404, {"error": "Not found"})
 
     def _client_ip(self) -> str:
@@ -2148,7 +2173,8 @@ def main() -> None:
             time.sleep(1.0)
             store.get_stocks_payload(force=True)
             store.get_hot_payload(force=True)
-            log.info("Warmup complete for gold/stocks/hot (stocks=%d)", len(store._stocks))
+            lottery_store.get_payload(force=True)
+            log.info("Warmup complete for gold/stocks/hot/lottery (stocks=%d)", len(store._stocks))
         except Exception as exc:
             log.warning("Warmup error: %s", exc)
 

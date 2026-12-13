@@ -1,11 +1,11 @@
 {
-  "version": "1.3.11",
+  "version": "1.3.12",
   "releasedAt": "2026-12-13",
-  "notes": "升级 48 款分类事件与自定义分类图标选择器（支持关键词智能匹配，不再被置顶/到期覆盖）；修复服务端云同步遗漏倒数日数据、已完成历史删除失效、每年重复完成被误删、日历数字字体未联动、设置选图误收起、跨午夜不自动翻页及多屏断连防丢失等十余项问题。",
-  "setupUrl": "install/shenghuo-widget-setup-1.3.11.exe",
-  "setupSize": 82209293,
-  "setupSha256": "31e7dd4bfe56367cc473e14d0871361a98e7985405ee277be291da112c942f43",
-  "portableUrl": "install/shenghuo-widget-portable-1.3.11.exe",
-  "portableSize": 81958820,
-  "portableSha256": "621fe9c503e5ecbc7c1269c414ac856af35c113b418e81c8db983ca13bbc51ad"
+  "notes": "新增双色球/超级大乐透官方实时开奖看板、历史查询、智能对奖与近30期冷热号分析；桌面挂件新增「🎟️ 一键刮刮乐」独立体验弹窗与全局快捷键 Alt+Shift+G，内置 8 款主流真票（喜相逢10/20/30元、好运十倍、十倍幸运、发奖金、大吉大利、2026丙午马年50元黑金票），金属拉丝覆膜+硬币刮片+银屑粒子+实时音效，严格还原 65% 法定返奖率。",
+  "setupUrl": "install/shenghuo-widget-setup-1.3.12.exe",
+  "setupSize": 82209646,
+  "setupSha256": "015dfd980a8ba1b6ba6862a9676fcc4c3998e70ac26699990d6c7c4c1e1cdbee",
+  "portableUrl": "install/shenghuo-widget-portable-1.3.12.exe",
+  "portableSize": 81959180,
+  "portableSha256": "e0b54c5a6289f2dbc6ac2b25d44dfd60d7d7bccc369d0e6e31b22a1c2eec5e8b"
 }

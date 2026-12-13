@@ -35,11 +35,16 @@
   };
 
   // =========================================================================
-  // 1. Top-Level 6-Module Router
+  // 1. Top-Level 7-Module Router
   // =========================================================================
-  const VALID_MODULES = ["oil", "gold", "stocks", "hot", "life", "memo"];
+  const VALID_MODULES = ["oil", "gold", "stocks", "hot", "life", "memo", "lottery"];
 
   function switchModule(mod, updateHash = true) {
+    let lotterySub = null;
+    if (mod === "scratch") {
+      mod = "lottery";
+      lotterySub = "scratch";
+    }
     if (!VALID_MODULES.includes(mod)) mod = "oil";
     modState.activeModule = mod;
     window.__activeModule = mod;
@@ -66,6 +71,7 @@
       hot: "百度热搜 · 抖音热榜 · 微博热搜官方实时接口（每3分钟同步）",
       life: "节日实时倒计时 · 影史高分影单 · 本地考勤薪资实时计算",
       memo: "本地浏览器离线持久化存储 · 支持标准 Markdown 与文件导入导出",
+      lottery: "中国福利彩票网(双色球) · 中国体育彩票网(大乐透) 官方实时开奖 · 65%真实返奖率刮刮乐",
     };
     const footerEl = $("dataSourceText");
     if (footerEl && footerSourceMap[mod]) {
@@ -95,6 +101,8 @@
       window.AppShell?.onEnterLife?.();
     } else if (mod === "memo") {
       window.AppShell?.onEnterMemo?.();
+    } else if (mod === "lottery") {
+      window.LotteryModule?.onEnter?.({ subTab: lotterySub || undefined });
     }
   }
 
@@ -112,6 +120,7 @@
       else if (mod === "hot") await loadHot(false);
       else if (mod === "life") await window.AppShell?.refreshLife?.();
       else if (mod === "memo") showToast("备忘录内容已保存在本地浏览器");
+      else if (mod === "lottery") await window.LotteryModule?.refresh?.();
     };
   }
 

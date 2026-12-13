@@ -39,11 +39,12 @@
     disk: { icon: "💽", name: "磁盘空间", card: "hwgpu" },
     battery: { icon: "🔋", name: "电池电量", card: "hwgpu" },
     memo: { icon: "📝", name: "随手记 & 专注番茄钟", card: "memo" },
+    lottery: { icon: "🎱", name: "双色球 / 大乐透开奖", card: "lottery" },
     quote: { icon: "💬", name: "每日一句", card: "weather" },
   };
   const DEFAULT_ORDER = [
     ["weather", true], ["oil", true], ["gold", true], ["stocks", true], ["funds", true],
-    ["moyu", true], ["holiday", true], ["daysmatter", true], ["activity", true], ["payday", false],
+    ["lottery", true], ["moyu", true], ["holiday", true], ["daysmatter", true], ["activity", true], ["payday", false],
     ["cpu", true], ["mem", true], ["gpu", true], ["fps", true], ["net", true], ["disk", false], ["battery", false],
     ["memo", true], ["quote", false],
   ];
@@ -123,7 +124,7 @@
   // State
   // ---------------------------------------------------------------------------
   const S = {
-    oil: null, gold: null, stocks: null, funds: null, weather: null, quote: null, cities: null,
+    oil: null, gold: null, stocks: null, funds: null, weather: null, quote: null, cities: null, lottery: null,
     hw: null,
     activity: null,
     cardIdx: 0,
@@ -249,6 +250,24 @@
   function openFull(hash) {
     if (IS_DESKTOP) DW.openFull(hash || "");
     else window.open(`./${hash || ""}`, "_blank", "noopener");
+  }
+
+  function openScratchPopup() {
+    if (IS_DESKTOP) {
+      if (typeof DW.openScratch === "function") {
+        DW.openScratch();
+        return;
+      }
+      // Seamless fallback on v1.3.11 shells before user updates to v1.3.12
+      const base = location.href.replace(/widget\.html.*$/, "");
+      DW.openFull(`${base}scratch.html`);
+      return;
+    }
+    const w = 960;
+    const h = 760;
+    const left = Math.max(0, Math.round((window.screen.width - w) / 2));
+    const top = Math.max(0, Math.round((window.screen.height - h) / 2));
+    window.open("./scratch.html", "shenghuo_scratch_popup", `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`);
   }
 
   function isBoss() { return Boolean((IS_DESKTOP && S.desk?.cfg?.bossMode) || (!IS_DESKTOP && cfg.bossMode)); }
@@ -602,7 +621,7 @@
   const SYNC_KEYS = [
     "life_hub_work_cfg_v1", "life_hub_memos_v1", "life_hub_funds_watchlist_v1",
     "life_hub_theme_v1", "life_hub_widget_cfg_v1", "life_hub_days_matter_v1", "life_hub_days_cats_v1",
-    "life_hub_days_pref_v1",
+    "life_hub_days_pref_v1", "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1",
     "oil_app_city_v1", "oil_app_grade_v1", "oil_app_brand_v1", "oil_app_custom_discounts_v1",
     "oil_app_tank_size_v1", "oil_app_mpg_v1",
   ];
@@ -669,6 +688,7 @@
     async stocks() { S.stocks = await getJSON("/stocks"); },
     async weather() { S.weather = await getJSON(`/weather?city=${encodeURIComponent(city())}`); },
     async quote() { S.quote = await getJSON("/quote"); },
+    async lottery() { S.lottery = await getJSON("/lottery"); },
     async funds() {
       const codes = watchlist.map((w) => w.code).filter(Boolean);
       if (!codes.length) { S.funds = { funds: [] }; return; }
@@ -676,7 +696,7 @@
       checkMarketAlerts();
     },
   };
-  const INTERVALS = { oil: 30 * 60e3, gold: 60e3, stocks: 30e3, funds: 30e3, weather: 20 * 60e3, quote: 6 * 3600e3 };
+  const INTERVALS = { oil: 30 * 60e3, gold: 60e3, stocks: 30e3, funds: 30e3, weather: 20 * 60e3, quote: 6 * 3600e3, lottery: 10 * 60e3 };
   const lastLoad = {};
   const loading = {};
 
@@ -701,7 +721,7 @@
     const need = new Set();
     cfg.modules.forEach((m) => {
       if (!m.on) return;
-      if (["oil", "gold", "stocks", "funds", "weather", "quote"].includes(m.id)) need.add(m.id);
+      if (["oil", "gold", "stocks", "funds", "weather", "quote", "lottery"].includes(m.id)) need.add(m.id);
     });
     if (need.has("weather")) need.add("quote");
     return [...need];
@@ -1034,6 +1054,16 @@
         const cnt = getMemos().length;
         return IC("📝") + L("随手记") + V(`${cnt}条`);
       }
+      case "lottery": {
+        const lot = S.lottery;
+        const ssq = lot && lot.ssq && lot.ssq.latest;
+        const dlt = lot && lot.dlt && lot.dlt.latest;
+        if (!ssq && !dlt) return IC("🎱") + L("开奖") + V("同步中");
+        const showDlt = Boolean(dlt && (!ssq || (Math.floor(Date.now() / 8000) % 2 === 1)));
+        const it = showDlt ? dlt : ssq;
+        const balls = (it.front || []).slice(0, 6).join(" ") + " + " + (it.back || []).join(" ");
+        return IC(showDlt ? "🏆" : "🔴") + L(showDlt ? `大乐透 ${it.issue}` : `双色球 ${it.issue.slice(-3)}期`) + V(balls);
+      }
       case "cpu": {
         if (!hw) return IC("🧠") + L("CPU") + V(BROWSER_HW && BROWSER_HW.cores ? `${BROWSER_HW.cores}线程` : "--");
         const load = num(hw.cpu.load);
@@ -1262,6 +1292,31 @@
           <button type="submit" class="qm-btn">记</button>
         </form>
         <div class="rows">${rows}</div>`);
+    },
+    lottery() {
+      const lot = S.lottery;
+      const ssq = lot && lot.ssq && lot.ssq.latest;
+      const dlt = lot && lot.dlt && lot.dlt.latest;
+      const renderLine = (label, it, isDlt) => {
+        if (!it) return `<div class="hw-tip">${label} 数据同步中…</div>`;
+        const fs = (it.front || []).map((n) => `<span class="wg-lot-ball ${isDlt ? "front" : "red"}">${esc(n)}</span>`).join("");
+        const bs = (it.back || []).map((n) => `<span class="wg-lot-ball blue">${esc(n)}</span>`).join("");
+        return `
+          <div class="wg-lot-block">
+            <div class="wg-lot-head">
+              <b>${label}</b>
+              <span>第${esc(it.issue)}期 · ${esc(it.date)} · 奖池 ${esc(it.poolLabel)}</span>
+            </div>
+            <div class="wg-lot-balls">${fs}<span class="wg-lot-plus">+</span>${bs}</div>
+          </div>`;
+      };
+      return card("lottery", "🎱 实时开奖 & 刮刮乐", "双色球 · 大乐透", "#lottery",
+        `${renderLine("🔴 双色球", ssq, false)}
+         ${renderLine("🏆 超级大乐透", dlt, true)}
+         <div class="wg-lot-acts">
+           <button type="button" class="pomo-btn wg-lot-scratch-cta" data-open-scratch="1">🎟️ 一键刮刮乐弹窗（65%真实返奖）</button>
+           <button type="button" class="pomo-btn" data-go="#lottery">📜 历史查询/对奖 ↗</button>
+         </div>`);
     },
     hwcore() {
       const hw = S.hw;
@@ -2239,6 +2294,9 @@
       }
       window.open("./days.html", "_blank", "noopener");
     });
+    $("wgScratchBtn")?.addEventListener("click", () => {
+      openScratchPopup();
+    });
     $("wgCardView")?.addEventListener("click", (e) => {
       const dot = e.target.closest("[data-card-idx]");
       if (dot) {
@@ -2301,6 +2359,8 @@
         else { const [m, lbl] = val.split(":"); startPomo(Number(m) || 25, lbl || "专注"); }
         return;
       }
+      const openScr = e.target.closest("[data-open-scratch]");
+      if (openScr) { openScratchPopup(); return; }
       const go = e.target.closest("[data-go]");
       if (go) openFull(go.dataset.go);
       const qic = e.target.closest("[data-dm-qic]");

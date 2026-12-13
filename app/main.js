@@ -98,6 +98,7 @@ let cfg = { ...DEFAULT_CFG };
 let win = null;
 let daysWin = null;
 let fullWin = null;
+let scratchWin = null;
 let tray = null;
 let hw = null;
 let activity = null;
@@ -1374,6 +1375,47 @@ function openFull(target) {
   });
 }
 
+function openScratchPopup() {
+  const url = `${baseWidgetUrl()}scratch.html`;
+  if (scratchWin && !scratchWin.isDestroyed()) {
+    if (scratchWin.isMinimized()) scratchWin.restore();
+    scratchWin.show();
+    scratchWin.focus();
+    return true;
+  }
+  const wa = currentDisplay().workArea;
+  const w = Math.min(960, wa.width - 40);
+  const h = Math.min(760, wa.height - 40);
+  scratchWin = new BrowserWindow({
+    x: Math.round(wa.x + (wa.width - w) / 2),
+    y: Math.round(wa.y + (wa.height - h) / 2),
+    width: w,
+    height: h,
+    minWidth: 500,
+    minHeight: 540,
+    title: "真实刮刮乐体验厅 · 生活晴雨表",
+    autoHideMenuBar: true,
+    backgroundColor: "#f5efe6",
+    icon: path.join(__dirname, "assets", "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  scratchWin.loadURL(url).catch(() => {});
+  scratchWin.webContents.setWindowOpenHandler(({ url: u }) => {
+    if (/^https?:/i.test(u)) shell.openExternal(u);
+    return { action: "deny" };
+  });
+  scratchWin.on("closed", () => {
+    scratchWin = null;
+    if (win && !win.isDestroyed()) win.webContents.send("widget:storage-maybe-changed");
+  });
+  return true;
+}
+
 function toggleWidget(force) {
   if (!win) return;
   const show = typeof force === "boolean" ? force : !win.isVisible();
@@ -1487,6 +1529,7 @@ function buildTrayMenu() {
     { label: "挂件设置…", click: () => { toggleWidget(true); win.webContents.send("widget:command", "settings"); } },
     { label: "检查更新…", click: () => { toggleWidget(true); win.webContents.send("widget:command", "update"); checkAppUpdate(); } },
     { label: "打开完整版生活晴雨表", click: () => openFull() },
+    { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
     { type: "separator" },
     { label: "老板键：纯硬件监控模式  (Alt+Shift+B)", type: "checkbox", checked: cfg.bossMode, click: (i) => patchCfg({ bossMode: i.checked }) },
     { label: "游戏/低耗模式（暂停行情轮询）", type: "checkbox", checked: cfg.gameMode, click: (i) => patchCfg({ gameMode: i.checked }) },
@@ -1560,7 +1603,7 @@ function showSystemNotice(title, body) {
 }
 
 function registerIpc() {
-  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents);
+  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents) || (scratchWin && e.sender === scratchWin.webContents);
   ipcMain.handle("widget:get-state", (e) => (fromWidget(e) ? { cfg, expanded, hiddenUp, compactCollapsed, barHeight: BAR_H, version: app.getVersion(), isPortable: IS_PORTABLE, displays: getDisplaysList() } : null));
   ipcMain.handle("widget:set-cfg", (e, patch) => (fromWidget(e) ? patchCfg(patch) : null));
   ipcMain.handle("widget:expand", (e, on, h) => { if (fromWidget(e)) setExpanded(on, h); return true; });
@@ -1594,6 +1637,7 @@ function registerIpc() {
   ipcMain.handle("days:set-cfg", (e, patch) => (fromWidget(e) ? patchDaysCfg(patch) : null));
   ipcMain.handle("days:resize", (e, w, h, commit) => (fromWidget(e) ? resizeDaysBounds(w, h, Boolean(commit)) : null));
   ipcMain.handle("days:hide", (e) => { if (fromWidget(e)) toggleDaysWidget(false); return true; });
+  ipcMain.handle("scratch:open", (e) => (fromWidget(e) ? openScratchPopup() : false));
   ipcMain.handle("widget:broadcast-storage", (e) => {
     if (!fromWidget(e)) return false;
     if (win && !win.isDestroyed() && e.sender !== win.webContents) win.webContents.send("widget:storage-maybe-changed");
@@ -1660,6 +1704,7 @@ if (!gotLock) {
       globalShortcut.register("Alt+Shift+C", () => toggleCollapse());
       globalShortcut.register("Alt+Shift+E", () => { toggleWidget(true); win.webContents.send("widget:command", "expand"); });
       globalShortcut.register("Alt+Shift+B", () => { patchCfg({ bossMode: !cfg.bossMode }); });
+      globalShortcut.register("Alt+Shift+G", () => { openScratchPopup(); });
     } catch {}
 
     const clampDaysToDisplays = () => {

@@ -1,7 +1,7 @@
 {
   "name": "shenghuo-widget",
   "productName": "生活晴雨表挂件",
-  "version": "1.3.11",
+  "version": "1.3.12",
   "description": "生活晴雨表 · 桌面挂件：油价 / 金价 / 股市 / 基金 / 摸鱼日历 / 硬件监控",
   "main": "main.js",
   "author": "生活晴雨表",

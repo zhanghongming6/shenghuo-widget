@@ -909,3 +909,52 @@ body.is-card-preview.is-card-expanded .wg-shell { max-width: 760px; }
 .dmc-foot { border-top: 1px solid var(--line); padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.78em; color: var(--ink-sub); background: var(--chip-bg); }
 .dmc-foot-left { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .dmc-foot-right { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
+/* Scratch One-Click Button & Lottery Detail Card */
+.wg-scratch-btn {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.14), rgba(245, 158, 11, 0.2)) !important;
+  border: 1px solid rgba(220, 38, 38, 0.28) !important;
+}
+.wg-scratch-btn:hover {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.28), rgba(245, 158, 11, 0.34)) !important;
+  transform: scale(1.06);
+}
+.wg-lot-block {
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: var(--chip-bg);
+  margin-bottom: 7px;
+}
+.wg-lot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78em;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+}
+.wg-lot-head b { color: var(--ink); font-size: 1.06em; }
+.wg-lot-balls { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.wg-lot-ball {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--num);
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+.wg-lot-ball.red { background: radial-gradient(circle at 30% 30%, #fb7185, #e11d48 70%, #9f1239); }
+.wg-lot-ball.front { background: radial-gradient(circle at 30% 30%, #fb923c, #dc2626 70%, #991b1b); }
+.wg-lot-ball.blue { background: radial-gradient(circle at 30% 30%, #60a5fa, #2563eb 70%, #1e3a8a); }
+.wg-lot-plus { font-size: 11px; color: var(--ink-muted); margin: 0 2px; font-weight: 800; }
+.wg-lot-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.wg-lot-scratch-cta {
+  background: linear-gradient(135deg, #dc2626, #d97706) !important;
+  color: #fffbeb !important;
+  border-color: transparent !important;
+  font-weight: 700 !important;
+}
