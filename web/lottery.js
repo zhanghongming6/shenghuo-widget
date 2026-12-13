@@ -427,7 +427,7 @@
       <div class="lot-subnav">
         <div class="lot-mode-pills">
           <button type="button" class="lot-mode-btn ${state.subTab === "draws" ? "active" : ""}" data-lot-tab="draws">🎱 双色球 / 大乐透实时开奖</button>
-          <button type="button" class="lot-mode-btn ${state.subTab === "scratch" ? "active" : ""}" data-lot-tab="scratch">🎟️ 真实刮刮乐体验厅（8款真票）</button>
+          <button type="button" class="lot-mode-btn ${state.subTab === "scratch" ? "active" : ""}" data-lot-tab="scratch">🎟️ 1:1 真实刮刮乐（10款含幸运7）</button>
         </div>
         <div class="lot-meta-right">
           <span>${state.data ? `官方同步：${esc((state.data.updatedAt || "").slice(5, 19))}` : "正在同步官方开奖源…"}</span>
@@ -443,8 +443,8 @@
 
         <div class="lot-scratch-banner">
           <div>
-            <div class="lot-sb-title">🎟️ 手痒了？8款福彩/体彩主流真票免费畅刮！</div>
-            <div class="lot-sb-sub">喜相逢(10/20/30元) · 好运十倍 · 十倍幸运 · 发奖金 · 大吉大利 · 2026丙午马年50元黑金票 · 严格65%真实返奖率</div>
+            <div class="lot-sb-title">🎟️ 手痒了？10 款 1:1 真票正反面免费畅刮！</div>
+            <div class="lot-sb-sub">喜相逢(10/20/30元) · 7乐无穷宝石/紫钻 · 幸运大7草坪20元 · 好运十倍 · 十倍幸运 · 发奖金 · 2026丙午马50元 · 支持3D翻看官方背面</div>
           </div>
           <button type="button" class="lot-sb-btn" data-lot-tab="scratch">🪙 马上刮一张 →</button>
         </div>
