@@ -1,790 +1,680 @@
 /* ==========================================================================
-   高拟真中国刮刮乐体验厅 v2 · 1:1 真实正反面票面 + 3D 翻面 + 金属覆膜粒子音效
+   Shenghuo Widget · 1:1 真实刮刮乐体验厅 v3 (真票高清切图 + 坐标锁死套印)
    ========================================================================== */
 
 .sg-root {
-  --sg-bg: #f6f4ef;
-  --sg-surface: #ffffff;
-  --sg-border: rgba(15, 23, 42, 0.09);
-  --sg-ink: #1e293b;
-  --sg-muted: #64748b;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
-  color: var(--sg-ink);
+  --sg-gold: #facc15;
+  --sg-gold-soft: #fef08a;
+  --sg-felt-top: #0c4130;
+  --sg-felt-bot: #062118;
+  --sg-wood-border: rgba(217, 169, 86, 0.36);
+  color: #f8fafc;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   user-select: none;
   -webkit-user-select: none;
-  position: relative;
 }
 
-.sg-root.sg-standalone {
+.sg-root * { box-sizing: border-box; }
+
+/* Standalone Electron Popup Body */
+body.sg-standalone-body {
+  margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at 20% 0%, #fff6e8 0%, #f5efe6 48%, #ede7df 100%);
-  padding: 14px 16px 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+    linear-gradient(180deg, #0b1613 0%, #07100e 100%);
+  padding: 12px 14px 18px;
 }
 
-/* Header & Wallet Strip */
+/* --------------------------------------------------------------------------
+   Top Wallet & Brand Bar (Lottery Shop Header)
+   -------------------------------------------------------------------------- */
 .sg-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, #2b0a0e 0%, #581018 52%, #3a0d12 100%);
-  color: #fff8eb;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(88, 16, 24, 0.22);
-  margin-bottom: 14px;
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 16px; padding: 12px 16px; border-radius: 16px; margin-bottom: 12px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(250, 204, 21, 0.14), transparent 45%),
+    linear-gradient(135deg, #1b1512 0%, #261a14 55%, #161b18 100%);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
 }
 
-.sg-brand { display: flex; align-items: center; gap: 10px; }
-
+.sg-brand { display: flex; align-items: center; gap: 11px; }
 .sg-brand-badge {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: linear-gradient(145deg, #fde68a, #f59e0b 65%, #b45309);
-  color: #5c110d; font-size: 20px; font-weight: 900;
-  display: grid; place-items: center;
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.7), 0 3px 10px rgba(0,0,0,0.3);
-  flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(145deg, #ef4444, #b91c1c);
+  border: 1.5px solid #fde047;
+  display: grid; place-items: center; font-size: 19px; font-weight: 900; color: #fef08a;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.42);
 }
-
 .sg-brand-title {
-  font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: #fef3c7;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  font-size: 16px; font-weight: 900; color: #fffbeb; letter-spacing: 0.3px;
 }
-
 .sg-rtp-pill {
-  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-  background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a;
+  font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+  background: rgba(250, 204, 21, 0.16); color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.38);
 }
+.sg-brand-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; }
 
-.sg-brand-sub { font-size: 11.5px; color: rgba(255, 243, 224, 0.72); margin-top: 2px; }
-
-.sg-wallet-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-
+.sg-wallet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sg-stat-chip {
-  background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px; padding: 5px 10px; display: flex; align-items: baseline; gap: 5px; font-size: 12px;
+  display: flex; align-items: baseline; gap: 6px; padding: 6px 11px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.1);
 }
-.sg-stat-chip .lb { color: rgba(255, 243, 224, 0.72); font-size: 11px; }
-.sg-stat-chip .vl { font-weight: 800; font-variant-numeric: tabular-nums; color: #fde68a; font-size: 14px; }
-.sg-stat-chip .vl.pos { color: #86efac; }
-.sg-stat-chip .vl.neg { color: #fca5a5; }
+.sg-stat-chip .lb { font-size: 11px; color: #94a3b8; }
+.sg-stat-chip .vl { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; color: #fef08a; }
+.sg-stat-chip .vl.pos { color: #4ade80; }
+.sg-stat-chip .vl.neg { color: #fb7185; }
 
 .sg-top-btn {
-  border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.14);
-  color: #fef3c7; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
-  cursor: pointer; transition: transform 0.15s, background 0.15s;
+  border: 1px solid rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.12);
+  color: #fef3c7; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 10px;
+  cursor: pointer; transition: all 0.16s;
 }
-.sg-top-btn:hover { background: rgba(251, 191, 36, 0.28); transform: translateY(-1px); }
-.sg-top-btn.is-muted { opacity: 0.6; border-color: rgba(255,255,255,0.2); }
+.sg-top-btn:hover { background: rgba(250, 204, 21, 0.24); transform: translateY(-1px); }
+.sg-top-btn.is-muted { opacity: 0.6; }
 
-/* Ticket Shelf (10 Real Mainstream Tickets) */
-.sg-shelf-wrap { margin-bottom: 14px; }
-
+/* --------------------------------------------------------------------------
+   Acrylic Ticket Display Rack (Real Miniature Ticket Thumbnails!)
+   -------------------------------------------------------------------------- */
+.sg-shelf-wrap {
+  margin-bottom: 12px; padding: 10px 12px; border-radius: 15px;
+  background: linear-gradient(180deg, rgba(20, 28, 25, 0.92), rgba(12, 18, 16, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
 .sg-shelf {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px;
 }
+@media (max-width: 1080px) { .sg-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 580px) { .sg-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .sg-ticket-tab {
-  position: relative; display: flex; align-items: center; gap: 8px;
-  padding: 8px 10px; border-radius: 13px; border: 1.5px solid var(--sg-border);
-  background: var(--sg-surface); cursor: pointer; text-align: left;
-  transition: all 0.18s ease; overflow: hidden;
+  position: relative; display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px; border-radius: 11px; text-align: left; cursor: pointer;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc; transition: all 0.18s ease;
 }
-.sg-ticket-tab::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: var(--tab-accent, #dc2626);
+.sg-ticket-tab:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(250, 204, 21, 0.45);
+  transform: translateY(-1px);
 }
-.sg-ticket-tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.08); border-color: var(--tab-accent, #dc2626); }
 .sg-ticket-tab.active {
-  background: linear-gradient(135deg, var(--tab-bg-a, #fff5f5), var(--tab-bg-b, #fffbeb));
-  border-color: var(--tab-accent, #dc2626);
-  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.15);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(234, 88, 12, 0.14));
+  border-color: #facc15;
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.18), inset 0 0 0 1px rgba(254, 240, 138, 0.28);
 }
 
-.sg-tab-badge {
-  width: 34px; height: 34px; border-radius: 9px;
-  background: var(--tab-grad, linear-gradient(135deg, #d91c29, #8d0b14));
-  color: #fde68a; font-weight: 900; font-size: 12.5px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  line-height: 1.05; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
-  border: 1px solid rgba(253, 230, 138, 0.45);
+.sg-tab-thumb {
+  width: 34px; height: 50px; border-radius: 5px; overflow: hidden; flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  background: #1e293b;
 }
-.sg-tab-badge small { font-size: 8.5px; opacity: 0.92; font-weight: 700; }
+.sg-tab-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 .sg-tab-info { min-width: 0; flex: 1; }
-.sg-tab-name { font-size: 12.5px; font-weight: 800; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sg-tab-meta { font-size: 10px; color: #64748b; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
-.sg-tab-org { font-size: 9px; font-weight: 700; padding: 0 4px; border-radius: 4px; background: rgba(220,38,38,0.1); color: #b91c1c; }
-.sg-tab-org.is-tc { background: rgba(5,150,105,0.12); color: #047857; }
-.sg-tab-new { font-size: 8.5px; font-weight: 900; padding: 0 4px; border-radius: 4px; background: #f59e0b; color: #fff; }
-
-/* Main Stage Grid */
-.sg-stage-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(260px, 0.72fr);
-  gap: 14px;
-  align-items: start;
+.sg-tab-name {
+  font-size: 12.5px; font-weight: 800; color: #fffbeb;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.sg-tab-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  margin-top: 3px; font-size: 10.5px; color: #cbd5e1;
+}
+.sg-tab-price {
+  font-weight: 900; color: #fef08a; background: rgba(220, 38, 38, 0.65);
+  padding: 0 5px; border-radius: 4px; font-size: 10px;
+}
+.sg-tab-org {
+  font-size: 9.5px; font-weight: 800; padding: 0 4px; border-radius: 4px;
+  background: rgba(239, 68, 68, 0.24); color: #fecaca;
+}
+.sg-tab-org.is-tc { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; }
 
-/* Lottery Shop Counter Mat */
+/* --------------------------------------------------------------------------
+   Main Stage Grid (Left: Lottery Shop Felt Counter · Right: Info/Ledger)
+   -------------------------------------------------------------------------- */
+.sg-stage-grid {
+  display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.88fr);
+  gap: 14px; align-items: start;
+}
+@media (max-width: 960px) { .sg-stage-grid { grid-template-columns: 1fr; } }
+
+/* Authentic Lottery Shop Green Felt & Brass-Trimmed Scratching Counter */
 .sg-counter-mat {
-  position: relative; border-radius: 20px; padding: 15px 16px 18px;
+  position: relative; border-radius: 18px; padding: 14px 16px 16px;
   background:
-    radial-gradient(circle at 50% 0%, rgba(255,255,255,0.16), transparent 62%),
-    repeating-linear-gradient(45deg, rgba(255,255,255,0.018) 0 2px, transparent 2px 6px),
-    linear-gradient(155deg, #1b4d3e 0%, #11352b 60%, #0b241d 100%);
-  box-shadow: inset 0 2px 14px rgba(0,0,0,0.35), 0 10px 28px rgba(15,23,42,0.14);
-  border: 2px solid #2b6b57;
-  overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; gap: 11px;
+    radial-gradient(circle at 50% 34%, rgba(254, 240, 138, 0.09), transparent 56%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, var(--sg-felt-top) 0%, #083024 55%, var(--sg-felt-bot) 100%);
+  border: 2px solid var(--sg-wood-border);
+  box-shadow:
+    inset 0 0 38px rgba(0, 0, 0, 0.42),
+    0 16px 36px rgba(0, 0, 0, 0.36);
 }
 
 .sg-counter-toolbar {
-  width: 100%; display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 12px; padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(254, 240, 138, 0.2);
 }
 
-.sg-tools-group {
-  display: flex; align-items: center; gap: 4px;
-  background: rgba(0,0,0,0.28); padding: 4px; border-radius: 11px;
-  border: 1px solid rgba(255,255,255,0.1);
-}
+.sg-tools-group, .sg-action-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .sg-tool-btn {
-  border: none; background: transparent; color: rgba(255,255,255,0.78);
-  font-size: 11.5px; font-weight: 600; padding: 5px 8px; border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.28);
+  color: #e2e8f0; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 9px;
+  cursor: pointer; transition: all 0.15s;
 }
-.sg-tool-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
-.sg-tool-btn.active { background: linear-gradient(135deg, #fbbf24, #d97706); color: #3f1603; font-weight: 800; box-shadow: 0 2px 8px rgba(245,158,11,0.35); }
-
-.sg-action-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sg-tool-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.sg-tool-btn.active {
+  background: linear-gradient(135deg, #fde047, #eab308); color: #451a03;
+  border-color: #fef08a; box-shadow: 0 3px 10px rgba(250, 204, 21, 0.32);
+}
 
 .sg-btn {
-  border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700;
-  cursor: pointer; transition: transform 0.14s, filter 0.14s;
-  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.18); font-size: 12px; font-weight: 800;
+  padding: 6px 11px; border-radius: 9px; cursor: pointer; transition: all 0.16s;
 }
-.sg-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.sg-btn:active { transform: translateY(0) scale(0.98); }
-.sg-btn-primary { background: linear-gradient(135deg, #fde047, #f59e0b); color: #451a03; box-shadow: 0 4px 12px rgba(245,158,11,0.35); }
-.sg-btn-danger { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; box-shadow: 0 4px 12px rgba(220,38,38,0.3); }
-.sg-btn-ghost { background: rgba(255,255,255,0.14); color: #f8fafc; border: 1px solid rgba(255,255,255,0.22); }
-.sg-btn-flip { background: linear-gradient(135deg, #e0f2fe, #bae6fd); color: #0c4a6e; box-shadow: 0 3px 10px rgba(14,165,233,0.25); }
+.sg-btn-ghost { background: rgba(0, 0, 0, 0.32); color: #f8fafc; }
+.sg-btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+.sg-btn-flip { background: rgba(56, 189, 248, 0.18); border-color: rgba(125, 211, 252, 0.42); color: #e0f2fe; }
+.sg-btn-flip:hover { background: rgba(56, 189, 248, 0.3); }
+.sg-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border-color: #fdba74;
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+}
+.sg-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.sg-btn-danger { background: rgba(220, 38, 38, 0.24); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+.sg-btn-danger:hover { background: rgba(220, 38, 38, 0.4); }
 
+.sg-book-banner[hidden], .sg-result-ribbon[hidden] { display: none !important; }
 .sg-book-banner {
-  width: 100%; display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 7px 12px; border-radius: 10px;
-  background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45);
-  color: #fef3c7; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 10px; padding: 7px 12px; border-radius: 10px; font-size: 12px;
+  background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.38); color: #fef3c7;
 }
 
-/* ==========================================================================
-   3D FLIPPABLE PHYSICAL TICKET CONTAINER (Front + Official White Back)
-   ========================================================================== */
+.sg-ticket-subbar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 10px; font-size: 11.5px; color: #a7f3d0;
+}
+.sg-variant-btn {
+  border: 1px solid rgba(254, 240, 138, 0.58); background: rgba(0, 0, 0, 0.38);
+  color: #fef08a; font-size: 11.5px; font-weight: 800; padding: 3px 11px; border-radius: 999px;
+  cursor: pointer; transition: all 0.15s;
+}
+.sg-variant-btn:hover { background: rgba(250, 204, 21, 0.22); }
+
+/* --------------------------------------------------------------------------
+   3D Flip Stage & Exact Aspect-Ratio Photo-Sliced Ticket Container
+   -------------------------------------------------------------------------- */
 .sg-ticket-stage {
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  margin: 2px auto;
-  perspective: 1400px;
+  display: flex; justify-content: center; align-items: center;
+  perspective: 1400px; padding: 2px 0 8px;
 }
 
 .sg-flipper {
   position: relative;
-  width: 100%;
+  width: var(--tk-width, 390px);
+  max-width: 100%;
+  aspect-ratio: var(--tk-ratio, 2 / 3);
   transform-style: preserve-3d;
-  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: sgTicketTearIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.64s cubic-bezier(0.22, 0.9, 0.32, 1);
+}
+.sg-flipper.is-flipped { transform: rotateY(180deg); }
+
+.sg-face-front, .sg-face-back {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 9px; overflow: hidden;
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.56),
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+.sg-face-back { transform: rotateY(180deg); background: #ffffff; }
+
+/* The Real Sliced Ticket Shell (0px Coordinate-Locked) */
+.sg-real-ticket {
+  position: relative; width: 100%; height: 100%;
+  background: #1e293b; touch-action: none; cursor: none;
+  container-type: inline-size;
+}
+.sg-real-ticket.is-revealed { cursor: default; }
+
+.sg-ticket-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; display: block; pointer-events: none; user-select: none;
+  z-index: 1;
 }
 
-.sg-flipper.is-flipped {
-  transform: rotateY(180deg);
+/* Authentic Security Paper Textures (Welfare Silver Wavy vs Sports Blue Contour) */
+.sg-zone-underlay {
+  position: absolute; z-index: 2; overflow: hidden;
+  box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.28);
+  color: #111827;
 }
-
-@keyframes sgTicketTearIn {
-  0% { opacity: 0; transform: translateY(-20px) rotate(-1.6deg) scale(0.96); }
-  100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
-}
-
-.sg-face-front,
-.sg-face-back {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border-radius: 10px;
-  position: relative;
-}
-
-.sg-face-back {
-  position: absolute;
-  inset: 0;
-  transform: rotateY(180deg);
-  overflow-y: auto;
-}
-
-/* ==========================================================================
-   PHYSICAL LOTTERY FRONT SKINS (1:1 Matched to Real Verified Ticket Photos)
-   ========================================================================== */
-.sg-ticket {
-  position: relative; width: 100%; border-radius: 10px; padding: 13px 13px 11px;
-  color: #fff8eb;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.48), 0 2px 6px rgba(0,0,0,0.3), inset 0 0 0 2px rgba(253,230,138,0.6), inset 0 0 0 5px rgba(0,0,0,0.16);
-  overflow: hidden;
-}
-
-/* Perforated paper tear teeth along top & bottom edges */
-.sg-ticket::before,
-.sg-ticket::after,
-.sg-back-card::before,
-.sg-back-card::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 5px; z-index: 8; pointer-events: none;
-  background-image: radial-gradient(circle at 6px 2.5px, #12372c 2.6px, transparent 2.8px);
-  background-size: 12px 5px;
-}
-.sg-ticket::before, .sg-back-card::before { top: -2.5px; }
-.sg-ticket::after, .sg-back-card::after { bottom: -2.5px; }
-
-.sg-ticket-pattern {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0.25;
+.sg-paper-fc {
+  background-color: #b7c5d2;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(254,240,138,0.55), transparent 36%),
-    radial-gradient(circle at 86% 18%, rgba(254,215,170,0.38), transparent 34%),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 10px);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cg fill='none' stroke='%2356697a' stroke-opacity='0.28' stroke-width='0.9'%3E%3Cpath d='M0 6 Q15 0 30 6 T60 6 T90 6 T120 6'/%3E%3Cpath d='M0 14 Q15 8 30 14 T60 14 T90 14 T120 14'/%3E%3Cpath d='M0 22 Q15 16 30 22 T60 22 T90 22 T120 22'/%3E%3Cpath d='M0 30 Q15 24 30 30 T60 30 T90 30 T120 30'/%3E%3Cpath d='M0 38 Q15 32 30 38 T60 38 T90 38 T120 38'/%3E%3Cpath d='M0 46 Q15 40 30 46 T60 46 T90 46 T120 46'/%3E%3Cpath d='M0 54 Q15 48 30 54 T60 54 T90 54 T120 54'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(148, 163, 184, 0.08) 50%, rgba(255, 255, 255, 0.16) 100%);
+  background-size: 92px 46px, 100% 100%;
 }
-
-/* 1:1 Skin — 喜相逢 (Real Red + Royal Blue + Gold Clouds/Cranes!) */
-.sg-ticket[data-skin^="xixiangfeng"] {
-  background:
-    radial-gradient(circle at 12% 8%, rgba(29, 78, 216, 0.62) 0%, transparent 38%),
-    radial-gradient(circle at 88% 8%, rgba(29, 78, 216, 0.58) 0%, transparent 38%),
-    linear-gradient(180deg, #b91c1c 0%, #dc2626 32%, #991b1b 78%, #7f1d1d 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.48), inset 0 0 0 3px #1d4ed8, inset 0 0 0 5px #facc15;
-}
-
-.sg-xxf-idioms {
-  display: flex; justify-content: space-between; align-items: center; gap: 4px;
-  font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #fde68a;
-  margin-bottom: 5px; position: relative; z-index: 2;
-}
-.sg-xxf-idiom-tag {
-  background: rgba(30, 64, 175, 0.72); border: 1px solid rgba(250, 204, 21, 0.7);
-  padding: 1px 7px; border-radius: 4px;
-}
-
-/* 1:1 Skin — 好运十倍 (Real Fiery Red Gold-Burst + Treasure Bowl) */
-.sg-ticket[data-skin="haoyun-10"] {
-  background:
-    repeating-conic-gradient(from 0deg at 50% 24%, rgba(251,191,36,0.14) 0deg 10deg, transparent 10deg 20deg),
-    radial-gradient(circle at 50% 20%, #ef4444 0%, #b91c1c 48%, #7f1d1d 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.48), inset 0 0 0 2.5px #fbbf24;
-}
-
-/* 1:1 Skin — 十倍幸运 (Real Emerald Green Clover Watermark + Orange Title) */
-.sg-ticket[data-skin="shibei-10"] {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(134, 239, 172, 0.25), transparent 42%),
-    radial-gradient(circle at 50% 15%, #16a34a 0%, #15803d 48%, #065f46 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.46), inset 0 0 0 2.5px #fde047;
-}
-
-/* 1:1 Skin — 7乐无穷 10元 蓝宝石 / 红宝石版 */
-.sg-ticket[data-skin="lucky7-10"][data-variant="sapphire"] {
-  background:
-    repeating-conic-gradient(from 0deg at 50% 16%, rgba(96,165,250,0.16) 0deg 12deg, transparent 12deg 24deg),
-    radial-gradient(circle at 50% 16%, #1d4ed8 0%, #1e3a8a 52%, #0f172a 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.52), inset 0 0 0 2.5px #fbbf24;
-}
-.sg-ticket[data-skin="lucky7-10"][data-variant="ruby"] {
-  background:
-    repeating-conic-gradient(from 0deg at 50% 16%, rgba(251,113,133,0.18) 0deg 12deg, transparent 12deg 24deg),
-    radial-gradient(circle at 50% 16%, #e11d48 0%, #9f1239 52%, #4c0519 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.52), inset 0 0 0 2.5px #fbbf24;
-}
-
-/* 1:1 Skin — 体彩《幸运大7》20元 草坪版 (Real Minimalist Pure White + Giant Green Turf 7!) */
-.sg-ticket[data-skin="lucky7-20"] {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 60%, #f1f5f9 100%);
-  color: #0f172a;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.44), inset 0 0 0 2px #cbd5e1;
-}
-.sg-ticket[data-skin="lucky7-20"] .sg-t-org { background: #15803d; color: #fff; border-color: #16a34a; }
-.sg-ticket[data-skin="lucky7-20"] .sg-t-max { color: #b91c1c; text-shadow: none; }
-.sg-ticket[data-skin="lucky7-20"] .sg-t-subtitle { background: #ecfdf5; color: #065f46; border-color: #86efac; }
-.sg-ticket[data-skin="lucky7-20"] .sg-t-footer { color: #475569; border-top-color: #cbd5e1; }
-.sg-ticket[data-skin="lucky7-20"] .sg-t-banner { border-bottom-color: #e2e8f0; }
-
-/* 1:1 Skin — 福彩《7乐无穷》5元 紫钻版 */
-.sg-ticket[data-skin="lucky7-5"] {
-  background:
-    repeating-conic-gradient(from 0deg at 50% 15%, rgba(216,180,254,0.16) 0deg 14deg, transparent 14deg 28deg),
-    radial-gradient(circle at 50% 18%, #9333ea 0%, #6b21a8 52%, #3b0764 100%);
-  box-shadow: 0 18px 40px rgba(0,0,0,0.48), inset 0 0 0 2.5px #facc15;
-}
-
-/* 1:1 Skin — 发奖金 2元 */
-.sg-ticket[data-skin="fajiangjin-2"] {
-  background: linear-gradient(155deg, #f97316 0%, #dc2626 52%, #991b1b 100%);
-}
-
-/* 1:1 Skin — 2026丙午马 50元黑金 */
-.sg-ticket[data-skin="horse-50"] {
-  background: radial-gradient(circle at 50% 12%, #6d101c 0%, #2a0a10 52%, #140508 100%);
-  box-shadow: 0 18px 42px rgba(0,0,0,0.56), inset 0 0 0 2px rgba(251,191,36,0.85), inset 0 0 0 6px rgba(180,83,9,0.3);
-}
-
-/* Ticket Header */
-.sg-t-head {
-  position: relative; z-index: 2; display: flex; align-items: flex-start;
-  justify-content: space-between; gap: 8px; margin-bottom: 6px;
-}
-
-.sg-t-org {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px;
-  background: rgba(0,0,0,0.28); border: 1px solid rgba(253,230,138,0.45);
-  font-size: 10.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.6px;
-}
-
-.sg-variant-btn {
-  border: 1px solid rgba(253,230,138,0.55); background: rgba(0,0,0,0.32);
-  color: #fef08a; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-  cursor: pointer; margin-left: 4px;
-}
-.sg-variant-btn:hover { background: rgba(253,230,138,0.25); }
-
-.sg-t-price-stamp { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
-.sg-t-price-pill {
-  background: linear-gradient(135deg, #fef08a, #f59e0b); color: #5c110d;
-  font-weight: 900; font-size: 12.5px; padding: 2px 9px; border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
-}
-.sg-t-max { font-size: 10.5px; color: #fde68a; font-weight: 800; margin-top: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
-
-/* Ornate Ticket Banner */
-.sg-t-banner {
-  position: relative; z-index: 2; text-align: center; padding: 2px 6px 7px; margin-bottom: 6px;
-  border-bottom: 1px dashed rgba(253, 230, 138, 0.36);
-}
-
-.sg-t-title {
-  font-size: 29px; font-weight: 900; letter-spacing: 5px; line-height: 1.1;
-  background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #d97706 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 1px rgba(69,10,10,0.85)) drop-shadow(0 0 10px rgba(253,224,71,0.32));
-}
-
-/* Giant Grass-Textured 3D "7" for 体彩《幸运大7》20元 */
-.sg-turf7-hero {
-  display: flex; align-items: center; justify-content: center; gap: 14px; padding: 2px 0 4px;
-}
-.sg-turf7-glyph {
-  font-size: 54px; font-weight: 900; line-height: 0.95; font-family: "Arial Black", Impact, sans-serif;
-  background:
-    repeating-linear-gradient(60deg, rgba(22,163,74,0.35) 0 2px, transparent 2px 5px),
-    linear-gradient(160deg, #4ade80 0%, #16a34a 48%, #14532d 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 0 #14532d) drop-shadow(0 7px 10px rgba(20,83,45,0.28));
-  transform: skewX(-6deg);
-}
-.sg-turf7-side { text-align: left; }
-.sg-turf7-name { font-size: 19px; font-weight: 900; color: #14532d; letter-spacing: 1px; }
-.sg-turf7-sub { font-size: 11px; color: #475569; margin-top: 2px; font-weight: 700; }
-
-/* Jeweled 3D "7" for 福彩《7乐无穷》宝石版 */
-.sg-gem7-hero {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-}
-.sg-gem7-num {
-  font-size: 44px; font-weight: 900; line-height: 1; font-family: "Arial Black", Impact, sans-serif;
-  background: linear-gradient(155deg, #ffffff 0%, #bae6fd 30%, #38bdf8 65%, #1d4ed8 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(56,189,248,0.65)) drop-shadow(0 3px 0 #92400e);
-}
-.sg-ticket[data-variant="ruby"] .sg-gem7-num {
-  background: linear-gradient(155deg, #fff1f2 0%, #fda4af 30%, #f43f5e 65%, #9f1239 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(251,113,133,0.7)) drop-shadow(0 3px 0 #78350f);
-}
-.sg-ticket[data-skin="lucky7-5"] .sg-gem7-num {
-  background: linear-gradient(155deg, #faf5ff 0%, #e9d5ff 35%, #c084fc 70%, #7e22ce 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 10px rgba(192,132,252,0.7)) drop-shadow(0 3px 0 #78350f);
-}
-
-.sg-t-subtitle {
-  margin-top: 4px; font-size: 10.5px; font-weight: 700; color: #fef3c7;
-  background: rgba(0,0,0,0.24); display: inline-block; padding: 2px 10px;
-  border-radius: 999px; border: 1px solid rgba(253,230,138,0.32);
-}
-
-/* ==========================================================================
-   AUTHENTIC SCRATCHABLE PAPER UNDERLAY (Wavy Silver / Blue Contour Security Paper!)
-   ========================================================================== */
-.sg-play-shell {
-  position: relative; z-index: 3; border-radius: 9px; padding: 7px;
-  border: 2px solid #eab308;
-  box-shadow: inset 0 2px 8px rgba(15,23,42,0.18), 0 4px 12px rgba(0,0,0,0.26);
-  color: #1e293b; overflow: hidden; touch-action: none; cursor: none;
-  /* Authentic Welfare Lottery gray-silver wavy anti-counterfeit security paper */
-  background-color: #f3f2ee;
+.sg-paper-tc {
+  background-color: #d7e6f5;
   background-image:
-    repeating-radial-gradient(circle at 0 50%, rgba(100,116,139,0.08) 0 4px, transparent 4px 9px),
-    repeating-linear-gradient(135deg, rgba(148,163,184,0.09) 0 2px, transparent 2px 7px);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='70' viewBox='0 0 140 70'%3E%3Cg fill='none' stroke='%233b82f6' stroke-opacity='0.24' stroke-width='0.85'%3E%3Cpath d='M0 10 Q35 0 70 10 T140 10'/%3E%3Cpath d='M0 24 Q35 14 70 24 T140 24'/%3E%3Cpath d='M0 38 Q35 28 70 38 T140 38'/%3E%3Cpath d='M0 52 Q35 42 70 52 T140 52'/%3E%3Cpath d='M0 66 Q35 56 70 66 T140 66'/%3E%3C/g%3E%3Ctext x='14' y='28' fill='%232563eb' fill-opacity='0.14' font-family='Arial' font-size='7' font-weight='700' transform='rotate(-14 14 28)'%3ESPORTS LOTTERY%3C/text%3E%3Ctext x='64' y='58' fill='%232563eb' fill-opacity='0.14' font-family='Arial' font-size='7' font-weight='700' transform='rotate(-14 64 58)'%3ESPORTS LOTTERY%3C/text%3E%3C/svg%3E"),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(147, 197, 253, 0.14));
+  background-size: 112px 56px, 100% 100%;
 }
 
-/* Authentic Sports Lottery (体彩顶呱刮) blue-white contour security paper */
-.sg-play-shell.is-tc-paper {
-  border-color: #38bdf8;
-  background-color: #eef6ff;
-  background-image:
-    repeating-radial-gradient(ellipse at 25% 30%, rgba(59,130,246,0.11) 0 5px, transparent 5px 11px),
-    repeating-radial-gradient(ellipse at 80% 75%, rgba(14,165,233,0.09) 0 6px, transparent 6px 13px);
+/* Secret 3-Letter Scattered Lottery Print Code */
+.sg-sec-ch {
+  position: absolute; font-family: "Courier New", Consolas, monospace;
+  font-size: 2.3cqi; font-weight: 900; color: rgba(15, 23, 42, 0.72);
+  pointer-events: none; z-index: 3;
 }
 
-.sg-play-shell.is-revealed { cursor: default; }
-
-.sg-underlay { position: relative; z-index: 1; min-height: 190px; }
-
-.sg-secret-code {
-  position: absolute; right: 4px; bottom: 1px;
-  font-family: "Courier New", Consolas, monospace; font-size: 9px; font-weight: 900;
-  letter-spacing: 1.5px; color: rgba(15, 23, 42, 0.32); pointer-events: none; z-index: 2;
+/* --- Print Layout 1: 喜相逢 10元 (5×2) & 20元 (5×5) --- */
+.sg-grid-xxf {
+  width: 100%; height: 100%;
+  display: grid; align-items: center; justify-items: center;
 }
+.sg-grid-xxf.r2c5 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 1fr); }
+.sg-grid-xxf.r5c5 { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); }
 
-/* Grid Tickets (喜相逢 10/25/40, 幸运大7 20, 发奖金 9) */
-.sg-cell-grid { display: grid; gap: 4px; }
-.sg-cell-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sg-cell-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.sg-cell-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.sg-cell-grid.cols-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
-
-.sg-cell {
-  position: relative; border-radius: 6px; border: 1px dashed rgba(71, 85, 105, 0.3);
-  background: rgba(255, 255, 255, 0.52); padding: 5px 2px;
+.sg-p-cell {
+  position: relative; width: 100%; height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; min-height: 52px; transition: all 0.22s;
+  color: #111827; line-height: 1; text-align: center;
 }
-.sg-cell.is-compact { min-height: 41px; padding: 3px 1px; }
-.sg-cell.is-micro { min-height: 36px; padding: 2px 1px; }
-
-.sg-cell-sym {
-  font-size: 17px; font-weight: 900; line-height: 1.05; color: #1e293b;
-  font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+.sg-p-cell svg {
+  width: 6.0cqi; height: 5.5cqi; stroke: #111827; fill: none;
+  stroke-width: 1.95; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 0.3cqi;
 }
-.sg-cell.is-compact .sg-cell-sym { font-size: 14.5px; }
-.sg-cell.is-micro .sg-cell-sym { font-size: 12.5px; }
-.sg-cell.is-num7 .sg-cell-sym { font-family: "Courier New", Consolas, monospace; font-size: 16px; letter-spacing: -0.5px; }
-
-.sg-cell-amt {
-  font-family: "Courier New", Consolas, monospace; font-size: 10.5px; font-weight: 900;
-  color: #334155; margin-top: 1px; letter-spacing: -0.4px;
+.sg-grid-xxf.r5c5 .sg-p-cell svg { width: 5.2cqi; height: 4.8cqi; }
+.sg-p-amt {
+  font-family: "Arial Narrow", "Impact", "Microsoft YaHei", sans-serif;
+  font-size: 2.9cqi; font-weight: 900; letter-spacing: -0.04em; color: #0f172a;
+  transform: scaleX(0.9); white-space: nowrap;
 }
-.sg-cell.is-micro .sg-cell-amt { font-size: 8.5px; }
-.sg-cell-amt-cn { font-size: 8px; color: #64748b; line-height: 1; }
-
-.sg-cell.is-match3 { min-height: 64px; }
-.sg-cell.is-match3 .sg-cell-sym { font-family: "Courier New", Consolas, monospace; font-size: 16px; }
-
-.sg-cell.is-win-hit {
-  background: linear-gradient(135deg, #fef08a 0%, #fed7aa 100%);
-  border: 1.5px solid #dc2626; box-shadow: 0 0 0 2px rgba(220,38,38,0.22);
-  animation: sgWinPulse 0.6s ease;
+.sg-grid-xxf.r5c5 .sg-p-amt { font-size: 2.6cqi; }
+.sg-p-py {
+  font-family: Arial, sans-serif; font-size: 1.55cqi; font-weight: 800;
+  color: #1e293b; text-transform: uppercase; margin-top: 0.25cqi; letter-spacing: 0.01em;
 }
-.sg-cell.is-win-hit .sg-cell-sym,
-.sg-cell.is-win-hit .sg-cell-amt { color: #b91c1c; font-weight: 900; }
-
-.sg-cell-mult {
-  position: absolute; top: 1px; right: 1px; font-size: 8.5px; font-weight: 900;
-  padding: 0 3px; border-radius: 3px; background: #dc2626; color: #fef08a;
+.sg-p-cell.is-win-hit::after,
+.sg-t7-cell.is-win-hit::after {
+  content: ""; position: absolute; inset: 3% 2%;
+  border: 2px solid #dc2626; border-radius: 50%;
+  box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
+  pointer-events: none;
 }
 
-@keyframes sgWinPulse {
-  0% { transform: scale(0.92); }
-  45% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+/* --- Print Layout 2: 福彩《7乐无穷》10元 (2 Columns × 8 Rows, 3 syms + prize) --- */
+.sg-l7-col {
+  width: 100%; height: 100%;
+  display: grid; grid-template-rows: repeat(8, 1fr);
+}
+.sg-l7-r {
+  position: relative; display: grid; grid-template-columns: 65.5% 34.5%;
+  align-items: center; border-bottom: 1px dashed rgba(51, 65, 85, 0.25);
+}
+.sg-l7-r:last-child { border-bottom: none; }
+.sg-l7-syms {
+  display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center;
+  height: 100%; padding: 0 1%;
+}
+.sg-l7-sym {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+}
+.sg-l7-sym svg {
+  width: 4.5cqi; height: 4.5cqi; stroke: #111827; fill: none;
+  stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+}
+.sg-l7-sym.is-7 {
+  font-family: "Arial Black", Impact, sans-serif; font-size: 4.8cqi; font-weight: 900;
+  color: #111827; font-style: italic;
+}
+.sg-l7-pr {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-left: 1px dotted rgba(51, 65, 85, 0.28); height: 82%; line-height: 1;
+}
+.sg-l7-pr .sg-p-amt { font-size: 2.55cqi; }
+.sg-l7-pr .sg-p-py { font-size: 1.35cqi; }
+.sg-l7-r.is-win-hit {
+  background: rgba(254, 240, 138, 0.55);
+  box-shadow: inset 0 0 0 1.8px #dc2626;
 }
 
-/* 1:1 Layout — 福彩《7乐无穷》16局双栏 / 7局单栏 (3同图符+7百搭) */
-.sg-l7-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 6px;
+/* --- Print Layout 3: 体彩《幸运大7》20元草坪版 (4×5 Grid) --- */
+.sg-grid-t7 {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr);
 }
-.sg-l7-grid.cols-1 { grid-template-columns: 1fr; }
-
-.sg-l7-row {
-  display: grid;
-  grid-template-columns: 24px 1fr 56px;
-  align-items: center;
-  gap: 3px;
-  padding: 3px 5px;
-  border-radius: 6px;
-  border: 1px dashed rgba(71,85,105,0.32);
-  background: rgba(255,255,255,0.68);
+.sg-t7-cell {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-right: 1px dashed rgba(37, 99, 235, 0.22);
+  border-bottom: 1px dashed rgba(37, 99, 235, 0.22);
+  line-height: 1; color: #0f172a;
 }
-.sg-l7-row.is-win-hit {
-  background: linear-gradient(135deg, #fef08a, #fed7aa);
-  border: 1.5px solid #dc2626;
+.sg-t7-cell:nth-child(5n) { border-right: none; }
+.sg-t7-cell:nth-child(n + 16) { border-bottom: none; }
+.sg-t7-num {
+  font-family: "Arial Black", Impact, sans-serif; font-size: 4.9cqi; font-weight: 900;
+  letter-spacing: -0.05em; color: #0f172a;
 }
-.sg-l7-idx { font-family: "Courier New", monospace; font-size: 9.5px; font-weight: 900; color: #64748b; }
-.sg-l7-syms { display: flex; align-items: center; justify-content: space-around; gap: 2px; }
-.sg-l7-tok { font-size: 13px; font-weight: 900; line-height: 1.1; }
-.sg-l7-tok.is-7 { color: #dc2626; font-family: "Arial Black", sans-serif; font-size: 14px; }
-.sg-l7-prize {
-  text-align: right; font-family: "Courier New", monospace; font-size: 10.5px; font-weight: 900; color: #334155;
-}
-.sg-l7-row.is-win-hit .sg-l7-prize { color: #b91c1c; }
-
-/* 1:1 Layout — 好运十倍 (倒三角10行 + 左下角中奖号码) & 十倍幸运 (正阶梯10行 + 右上角中奖号码) */
-.sg-step-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px;
-}
-.sg-step-bottom {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px;
-  padding-top: 5px; border-top: 1px dashed rgba(180,83,9,0.35);
-}
-.sg-win-badge-box {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px; border-radius: 8px;
-  background: linear-gradient(135deg, #fff1f2, #fef3c7);
-  border: 1.5px solid #dc2626;
-}
-.sg-win-badge-box.is-tc {
-  background: linear-gradient(135deg, #fff7ed, #fef08a);
-  border-color: #ea580c;
-}
-.sg-win-badge-lb { font-size: 10px; font-weight: 900; color: #991b1b; }
-.sg-win-ball {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fef08a, #dc2626 75%);
-  color: #fff; font-family: "Courier New", Consolas, monospace; font-size: 14px; font-weight: 900;
-  display: grid; place-items: center; box-shadow: 0 2px 5px rgba(185,28,28,0.35);
+.sg-t7-num.is-777 { font-size: 4.1cqi; color: #111827; font-style: italic; }
+.sg-t7-num-py { font-family: Arial, sans-serif; font-size: 1.5cqi; font-weight: 800; color: #334155; }
+.sg-t7-amt {
+  font-family: "Arial Narrow", Impact, sans-serif; font-size: 3.3cqi; font-weight: 900;
+  color: #0f172a; margin-top: 0.6cqi; transform: scaleX(0.92);
 }
 
-.sg-step-rows { display: flex; flex-direction: column; gap: 3px; }
-.sg-step-row {
-  display: grid; grid-template-columns: 36px 1fr 62px; align-items: center; gap: 4px;
-  padding: 2.5px 5px; border-radius: 5px; border: 1px dashed rgba(100,116,139,0.3);
-  background: rgba(255,255,255,0.62);
+/* --- Print Layout 4: 福彩《好运十倍》10元 (Inverted Trapezoid 10 rows + Bottom-Left Win Box) --- */
+.sg-hy-row {
+  position: absolute; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.28); padding: 0 0.8%;
 }
-.sg-step-row.is-win-hit {
-  background: linear-gradient(135deg, #fef08a, #fed7aa); border: 1.5px solid #dc2626;
+.sg-hy-nums {
+  display: flex; align-items: center; justify-content: space-around; flex: 1; height: 100%;
 }
-.sg-row-idx { font-size: 9.5px; font-weight: 800; color: #92400e; white-space: nowrap; }
-.sg-row-nums { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; overflow: hidden; }
-.sg-row-nums.is-right { justify-content: flex-end; }
-.sg-num-tok {
-  font-family: "Courier New", Consolas, monospace; font-size: 12.5px; font-weight: 900;
-  color: #1e293b; padding: 0 3px; border-radius: 4px; line-height: 1.25;
+.sg-hy-tok {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 0.95; padding: 1px 2px; border-radius: 3px;
 }
-.sg-num-tok.is-hit { background: #dc2626; color: #fef08a; }
-.sg-num-tok.is-special { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fffbeb; font-size: 11px; padding: 0 4px; }
-.sg-row-prize { text-align: right; font-family: "Courier New", monospace; font-size: 11px; font-weight: 900; color: #475569; }
-.sg-step-row.is-win-hit .sg-row-prize { color: #b91c1c; }
+.sg-hy-tok b {
+  font-family: "Arial Black", "Impact", sans-serif; font-size: 3.35cqi; font-weight: 900;
+  letter-spacing: -0.04em; color: #0f172a;
+}
+.sg-hy-tok small {
+  font-family: Arial, sans-serif; font-size: 1.3cqi; font-weight: 800; color: #334155;
+}
+.sg-hy-tok.is-hit b, .sg-hy-tok.is-special b { color: #dc2626; }
+.sg-hy-tok.is-hit, .sg-hy-tok.is-special {
+  box-shadow: 0 0 0 1.6px #dc2626; background: rgba(254, 240, 138, 0.72);
+}
+.sg-hy-pr {
+  width: 17.5%; min-width: 12cqi; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1;
+  border-left: 1px dashed rgba(30, 41, 59, 0.3); padding-left: 1%;
+}
+.sg-hy-pr .sg-p-amt { font-size: 2.75cqi; }
+.sg-hy-pr .sg-p-py { font-size: 1.35cqi; }
+.sg-hy-row.is-win-hit { background: rgba(254, 240, 138, 0.45); }
 
-.sg-zone-header { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 5px; }
-.sg-zone-tag { font-size: 10px; font-weight: 800; padding: 1.5px 9px; border-radius: 999px; background: #92400e; color: #fef3c7; }
-.sg-win-nums-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 8px; border-radius: 8px; background: linear-gradient(135deg, #fff1f2, #fef3c7); border: 1px solid rgba(185,28,28,0.3); margin-bottom: 5px; }
-.sg-dual-divider { margin: 6px 0 5px; border-top: 1px dashed rgba(180,83,9,0.4); padding-top: 5px; }
+.sg-winbox-inner {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1; color: #0f172a;
+}
+.sg-winbox-inner b {
+  font-family: "Arial Black", Impact, sans-serif; font-size: 6.4cqi; font-weight: 900;
+}
+.sg-winbox-inner small {
+  font-family: Arial, sans-serif; font-size: 1.9cqi; font-weight: 800; margin-top: 0.5cqi;
+}
 
-/* Foil & Particle Canvases */
-.sg-foil-canvas, .sg-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 7px; }
-.sg-foil-canvas { z-index: 4; transition: opacity 0.35s ease; }
+/* --- Print Layout 5: 体彩《十倍幸运》10元 (Staircase 10 rows + Top-Right Win Box) --- */
+.sg-sb-rows {
+  position: absolute; inset: 0; display: grid; grid-template-rows: repeat(10, 1fr);
+}
+.sg-sb-row {
+  position: relative; display: flex; align-items: center; justify-content: flex-end;
+  border-bottom: 1px dashed rgba(30, 58, 138, 0.25); padding-right: 0.6%;
+}
+.sg-sb-row:last-child { border-bottom: none; }
+.sg-sb-nums {
+  display: flex; align-items: center; justify-content: flex-end; gap: 0.6%;
+  height: 100%;
+}
+.sg-sb-tok {
+  width: 6.85cqi; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 0.95; border-radius: 3px;
+}
+.sg-sb-tok b {
+  font-family: "Arial Black", Impact, sans-serif; font-size: 3.0cqi; font-weight: 900; color: #0f172a;
+}
+.sg-sb-tok small { font-family: Arial, sans-serif; font-size: 1.2cqi; font-weight: 800; color: #334155; }
+.sg-sb-tok svg { width: 4.2cqi; height: 3.4cqi; stroke: #0f172a; fill: none; stroke-width: 2; }
+.sg-sb-tok.is-hit, .sg-sb-tok.is-special {
+  box-shadow: 0 0 0 1.6px #dc2626; background: rgba(254, 240, 138, 0.78);
+}
+.sg-sb-tok.is-hit b { color: #dc2626; }
+.sg-sb-pr {
+  width: 15.8cqi; flex-shrink: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1;
+  border-left: 1px dotted rgba(30, 58, 138, 0.3); margin-left: 0.6%;
+}
+.sg-sb-pr .sg-p-amt { font-size: 2.7cqi; }
+.sg-sb-pr .sg-p-py { font-size: 1.3cqi; }
+.sg-sb-row.is-win-hit { background: rgba(254, 240, 138, 0.42); }
+
+/* Foil & Particle Canvases (Exact Full-Ticket Overlay) */
+.sg-foil-canvas, .sg-fx-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.sg-foil-canvas { z-index: 4; transition: opacity 0.32s ease; }
 .sg-fx-canvas { z-index: 5; pointer-events: none; }
+
+/* Exact Interactive Security Zone Hotspot Over Real Ticket Image */
+.sg-sec-hotspot {
+  position: absolute; z-index: 6; cursor: pointer; border-radius: 4px;
+  transition: background 0.18s;
+}
+.sg-sec-hotspot:hover { background: rgba(250, 204, 21, 0.16); outline: 1px dashed rgba(254, 240, 138, 0.7); }
+.sg-sec-hotspot.is-scratched {
+  background: rgba(15, 23, 42, 0.82); color: #fca5a5;
+  display: grid; place-items: center; font-size: 11px; font-weight: 900;
+  border: 1.5px solid #ef4444; text-align: center;
+}
 
 /* Floating 3D Coin / Scraper Cursor */
 .sg-coin-cursor {
   position: absolute; left: 0; top: 0; width: 44px; height: 44px;
   pointer-events: none; z-index: 12; opacity: 0; transform: translate(-50%, -50%);
-  transition: opacity 0.12s ease; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.42));
+  transition: opacity 0.12s ease; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
 }
 .sg-coin-cursor.is-visible { opacity: 1; }
 .sg-coin-inner { width: 100%; height: 100%; transition: transform 0.08s ease-out; }
 
-/* Ticket Footer + Security Zone */
-.sg-t-footer {
-  position: relative; z-index: 2; margin-top: 8px; padding-top: 6px;
-  border-top: 1px dashed rgba(253,230,138,0.32);
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 10px; color: rgba(255,243,224,0.82);
-}
-.sg-t-serial { font-family: "Courier New", Consolas, monospace; font-size: 10px; letter-spacing: 0.4px; }
-.sg-t-rules-mini { font-size: 9.5px; opacity: 0.86; margin-top: 2px; }
-
-.sg-security-box {
-  padding: 4px 8px; border-radius: 5px;
-  background: repeating-linear-gradient(90deg, #e2e8f0 0 2px, #cbd5e1 2px 4px);
-  color: #334155; font-size: 9.5px; font-weight: 800; text-align: center; cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.5); flex-shrink: 0; transition: transform 0.15s;
-}
-.sg-security-box:hover { transform: scale(1.03); }
-.sg-security-box.is-scratched { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
-
-/* ==========================================================================
-   1:1 AUTHENTIC WHITE-PAPER BACK SIDE (福彩 / 体彩官方背面复刻)
-   ========================================================================== */
+/* --------------------------------------------------------------------------
+   1:1 Authentic Official White-Paper Back Side (Matching Real 福彩/体彩 Back)
+   -------------------------------------------------------------------------- */
 .sg-back-card {
-  position: relative;
-  min-height: 100%;
-  background: linear-gradient(180deg, #fcfbf7 0%, #f5f3ec 100%);
-  color: #1e293b;
-  border-radius: 10px;
-  padding: 13px 14px 12px;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.44), inset 0 0 0 1.5px #d6d3cb;
-  font-size: 10.5px;
-  line-height: 1.45;
-  overflow: hidden;
-  user-select: text;
+  position: relative; width: 100%; height: 100%;
+  background: #fdfdfb; color: #111827; padding: 14px 14px 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  overflow-y: auto; border: 1px solid #cbd5e1;
+}
+
+.sg-back-cut {
+  position: absolute; top: 8px; left: 6px; font-size: 9px; font-weight: 800; color: #334155;
+  transform: rotate(-36deg); transform-origin: center;
+  border-bottom: 1px dashed #64748b; padding: 0 6px 1px;
+  font-family: "Microsoft YaHei", sans-serif;
 }
 
 .sg-back-watermark {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%) rotate(-14deg);
-  font-size: 92px;
-  font-weight: 900;
-  color: rgba(15, 23, 42, 0.045);
-  pointer-events: none;
-  font-family: "Arial Black", sans-serif;
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: "Arial Black", Impact, sans-serif; font-size: 126px; font-weight: 900;
+  color: rgba(100, 116, 139, 0.12); pointer-events: none; letter-spacing: -6px;
 }
 
-.sg-back-corner-cut {
-  position: absolute; top: 6px; left: 8px;
-  font-size: 9px; font-weight: 800; color: #94a3b8;
-  border: 1px dashed #cbd5e1; padding: 0 5px; border-radius: 3px;
+.sg-back-top {
+  position: relative; z-index: 2; display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px;
+  margin-top: 8px;
 }
+.sg-back-h {
+  text-align: center; font-family: "SimHei", "Microsoft YaHei", sans-serif;
+  font-size: 13px; font-weight: 900; letter-spacing: 3px; color: #0f172a; margin-bottom: 4px;
+}
+.sg-back-ol {
+  margin: 0; padding-left: 14px; font-size: 9.5px; line-height: 1.42; color: #1e293b;
+}
+.sg-back-ol li { margin-bottom: 2px; }
 
-.sg-back-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 12px 0 7px; border-bottom: 1.5px solid #1e293b; margin-bottom: 8px;
+.sg-back-tbl {
+  width: 100%; border-collapse: collapse; font-size: 9.5px;
+  font-family: "Microsoft YaHei", sans-serif; background: rgba(255, 255, 255, 0.72);
 }
-.sg-back-org { font-size: 13px; font-weight: 900; color: #b91c1c; letter-spacing: 0.5px; }
-.sg-back-card.is-tc .sg-back-org { color: #047857; }
-.sg-back-charity {
-  font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-  background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+.sg-back-tbl th, .sg-back-tbl td {
+  border: 1px solid #1e293b; padding: 1.5px 4px; text-align: center;
 }
-.sg-back-card.is-tc .sg-back-charity { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.sg-back-tbl td.r { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sg-back-tbl th { background: rgba(226, 232, 240, 0.6); font-weight: 800; }
 
-.sg-back-grid {
-  display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 10px; position: relative; z-index: 2;
+.sg-back-mid {
+  position: relative; z-index: 2; display: grid; grid-template-columns: 1.25fr 1fr;
+  gap: 10px; align-items: center; margin: 8px 0 6px;
 }
-
-.sg-back-sec-title {
-  font-size: 11px; font-weight: 900; color: #0f172a; margin-bottom: 4px;
-  border-left: 3px solid #dc2626; padding-left: 5px;
+.sg-back-rules { font-size: 10px; line-height: 1.5; color: #1e293b; text-indent: 2em; }
+.sg-back-barcode-wrap { text-align: center; }
+.sg-back-barcode {
+  height: 54px; width: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #111827 0 2px, transparent 2px 4px,
+    #111827 4px 7px, transparent 7px 9px,
+    #111827 9px 10px, transparent 10px 13px,
+    #111827 13px 17px, transparent 17px 19px
+  );
 }
-.sg-back-card.is-tc .sg-back-sec-title { border-left-color: #059669; }
-
-.sg-back-list { margin: 0; padding-left: 14px; font-size: 9.5px; color: #334155; }
-.sg-back-list li { margin-bottom: 2px; }
-
-.sg-back-table {
-  width: 100%; border-collapse: collapse; font-size: 9.5px; background: rgba(255,255,255,0.75);
+.sg-back-bnum {
+  font-family: "Courier New", monospace; font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.6px; margin-top: 2px; color: #111827;
 }
-.sg-back-table th, .sg-back-table td {
-  border: 1px solid #cbd5e1; padding: 2px 4px; font-variant-numeric: tabular-nums;
-}
-.sg-back-table th { background: #f1f5f9; font-weight: 800; text-align: left; }
-.sg-back-table td.r { text-align: right; font-weight: 700; }
 
 .sg-back-sign {
-  margin-top: 8px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
-  background: rgba(255,255,255,0.75); display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
-  position: relative; z-index: 2;
+  position: relative; z-index: 2; display: flex; flex-direction: column; gap: 5px;
+  font-family: "Microsoft YaHei", sans-serif; font-size: 10.5px; color: #111827;
+  margin: 4px 0 6px;
 }
-.sg-back-sign label { display: flex; align-items: center; gap: 4px; font-size: 9.5px; color: #475569; }
+.sg-back-sign label { display: flex; align-items: center; gap: 4px; }
 .sg-back-sign input {
-  flex: 1; min-width: 0; border: none; border-bottom: 1px solid #94a3b8;
-  background: transparent; font-size: 10px; color: #0f172a; outline: none; padding: 1px 2px;
+  flex: 1; border: none; border-bottom: 1px solid #334155; background: transparent;
+  font-size: 11px; color: #0f172a; padding: 1px 4px; outline: none;
 }
 
-.sg-back-foot {
-  margin-top: 8px; padding-top: 6px; border-top: 1px dashed #cbd5e1;
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  position: relative; z-index: 2;
+.sg-back-foot { position: relative; z-index: 2; text-align: center; }
+.sg-back-slogan {
+  font-family: "STKaiti", "KaiTi", serif; font-size: 15px; font-weight: 900;
+  letter-spacing: 6px; color: #94a3b8; margin-bottom: 3px;
 }
-.sg-back-slogan { font-size: 10px; font-weight: 800; color: #64748b; letter-spacing: 1px; }
-.sg-barcode-bars {
-  height: 22px; width: 138px;
-  background: repeating-linear-gradient(90deg, #0f172a 0 2px, transparent 2px 4px, #0f172a 4px 5px, transparent 5px 8px, #0f172a 8px 11px, transparent 11px 13px);
+.sg-back-orgfoot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: "Microsoft YaHei", sans-serif; font-size: 9.5px; font-weight: 800; color: #1e293b;
 }
-.sg-barcode-num { font-family: "Courier New", monospace; font-size: 8.5px; color: #334155; text-align: center; letter-spacing: 1px; }
 
-/* Progress & Result Ribbon */
-.sg-result-ribbon {
-  width: 100%; max-width: 500px; border-radius: 13px; padding: 10px 14px;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  font-size: 13px; font-weight: 700; animation: sgPopIn 0.28s cubic-bezier(0.22,1,0.36,1);
-}
-@keyframes sgPopIn { 0% { opacity: 0; transform: translateY(8px) scale(0.96); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-.sg-result-ribbon.is-win { background: linear-gradient(135deg, #fef08a 0%, #fbbf24 100%); color: #5c110d; box-shadow: 0 6px 20px rgba(251,191,36,0.38); }
-.sg-result-ribbon.is-jackpot { background: linear-gradient(135deg, #fde047 0%, #f97316 50%, #dc2626 100%); color: #fff; box-shadow: 0 8px 28px rgba(220,38,38,0.48); }
-.sg-result-ribbon.is-lose { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); color: #e2e8f0; }
-.sg-result-ribbon .sg-res-amt { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; }
-
+/* --------------------------------------------------------------------------
+   Progress Bar & Result Ribbon
+   -------------------------------------------------------------------------- */
 .sg-progress-hint {
-  width: 100%; max-width: 500px; display: flex; align-items: center; justify-content: space-between;
-  font-size: 11.5px; color: rgba(255,255,255,0.74);
+  display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  font-size: 11.5px; color: #a7f3d0; font-weight: 700;
 }
-.sg-progress-track { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.15); margin: 0 10px; overflow: hidden; }
-.sg-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fde047, #f59e0b); border-radius: 999px; transition: width 0.12s linear; }
+.sg-progress-track {
+  flex: 1; height: 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.42); overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sg-progress-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #facc15, #f97316); transition: width 0.14s ease;
+}
 
-/* Right Side Panel */
+.sg-result-ribbon {
+  margin-top: 10px; padding: 10px 14px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13px; font-weight: 800; animation: sgPopIn 0.28s ease;
+}
+.sg-result-ribbon.is-win {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(234, 88, 12, 0.88));
+  border: 1.5px solid #fde047; color: #fffbeb;
+}
+.sg-result-ribbon.is-jackpot {
+  background: linear-gradient(135deg, #b91c1c, #d97706, #b91c1c);
+  border: 2px solid #fef08a; color: #fffbeb;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+}
+.sg-result-ribbon.is-lose {
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1;
+}
+.sg-res-amt { font-size: 20px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; }
+@keyframes sgPopIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* --------------------------------------------------------------------------
+   Right Side Panel (Official Tiers & Ledger)
+   -------------------------------------------------------------------------- */
 .sg-side-col { display: flex; flex-direction: column; gap: 12px; }
-.sg-panel-card { background: var(--sg-surface); border: 1px solid var(--sg-border); border-radius: 16px; padding: 13px 14px; box-shadow: 0 4px 14px rgba(15,23,42,0.04); }
-.sg-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.sg-card-title { font-size: 13.5px; font-weight: 800; color: #0f172a; }
-.sg-card-sub { font-size: 11px; color: #64748b; }
-.sg-mini-tabs { display: flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 9px; }
-.sg-mini-tab { border: none; background: transparent; color: #475569; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer; }
-.sg-mini-tab.active { background: #fff; color: #b91c1c; box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+.sg-panel-card {
+  border-radius: 16px; padding: 14px 15px;
+  background: linear-gradient(180deg, rgba(22, 30, 28, 0.94), rgba(14, 20, 18, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+.sg-card-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+.sg-card-title { font-size: 14px; font-weight: 900; color: #fffbeb; }
+.sg-card-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
-.sg-tier-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-.sg-tier-table th { text-align: left; font-size: 10.5px; color: #64748b; font-weight: 700; padding: 4px 4px 6px; border-bottom: 1px solid #e2e8f0; }
-.sg-tier-table td { padding: 5px 4px; border-bottom: 1px dashed #f1f5f9; font-variant-numeric: tabular-nums; }
-.sg-tier-table tr:last-child td { border-bottom: none; }
-.sg-tier-prize { font-weight: 800; color: #b91c1c; }
-.sg-tier-prob { color: #475569; text-align: right; }
+.sg-mini-tabs { display: flex; gap: 5px; }
+.sg-mini-tab {
+  border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+  color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+  cursor: pointer;
+}
+.sg-mini-tab.active { background: #facc15; color: #451a03; border-color: #fde047; }
 
-.sg-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
-.sg-kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
-.sg-kpi-lb { font-size: 10.5px; color: #64748b; }
-.sg-kpi-vl { font-size: 15px; font-weight: 900; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.sg-kpi-vl.pos { color: #059669; }
-.sg-kpi-vl.neg { color: #dc2626; }
+.sg-tier-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sg-tier-table th {
+  text-align: left; font-size: 10.5px; color: #94a3b8; padding: 5px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sg-tier-table td {
+  padding: 5.5px 6px; border-bottom: 1px dashed rgba(255, 255, 255, 0.07); color: #e2e8f0;
+}
+.sg-tier-prize { font-weight: 800; color: #fde047; font-variant-numeric: tabular-nums; }
+.sg-tier-prob { text-align: right; color: #94a3b8; font-variant-numeric: tabular-nums; font-size: 11px; }
 
-.sg-hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
-.sg-hist-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 11.5px; }
-.sg-hist-item.is-win { background: #fffbeb; border-color: rgba(245,158,11,0.4); }
-.sg-hist-left { min-width: 0; }
-.sg-hist-name { font-weight: 700; color: #1e293b; }
-.sg-hist-meta { font-size: 10px; color: #94a3b8; }
-.sg-hist-amt { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sg-hist-amt.win { color: #d97706; }
-.sg-hist-amt.lose { color: #94a3b8; }
+.sg-hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 290px; overflow-y: auto; }
+.sg-hist-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sg-hist-item.is-win { border-color: rgba(250, 204, 21, 0.38); background: rgba(250, 204, 21, 0.08); }
+.sg-hist-name { font-size: 12px; font-weight: 800; color: #f8fafc; }
+.sg-hist-meta { font-size: 10.5px; color: #94a3b8; margin-top: 1px; }
+.sg-hist-amt { font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.sg-hist-amt.win { color: #fde047; }
+.sg-hist-amt.lose { color: #64748b; }
+
+.sg-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.sg-kpi {
+  padding: 9px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sg-kpi-lb { font-size: 10.5px; color: #94a3b8; }
+.sg-kpi-vl { font-size: 14px; font-weight: 900; color: #f8fafc; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sg-kpi-vl.pos { color: #4ade80; }
 
 .sg-notice-tip {
-  margin-top: 8px; padding: 8px 10px; border-radius: 10px;
-  background: #fefce8; border: 1px solid #fde68a; color: #854d0e; font-size: 11px; line-height: 1.5;
+  font-size: 11px; line-height: 1.55; color: #cbd5e1; padding: 9px 10px; border-radius: 10px;
+  background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.24);
 }
 
 .sg-toast {
-  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-  background: rgba(15,23,42,0.92); color: #fff; padding: 8px 16px; border-radius: 999px;
-  font-size: 12.5px; font-weight: 600; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-  pointer-events: none; animation: sgPopIn 0.2s ease;
-}
-
-@media (max-width: 1040px) {
-  .sg-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sg-stage-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .sg-t-title { font-size: 24px; letter-spacing: 3px; }
-  .sg-cell-grid.cols-8 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .sg-l7-grid { grid-template-columns: 1fr; }
-  .sg-back-grid { grid-template-columns: 1fr; }
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 9999;
+  padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+  background: rgba(15, 23, 42, 0.94); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
 }

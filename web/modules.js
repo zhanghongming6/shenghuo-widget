@@ -1527,5 +1527,5 @@
   // Boot router
   bindModuleEvents();
   const initialHash = (window.location.hash || "#oil").replace("#", "");
-  switchModule(VALID_MODULES.includes(initialHash) ? initialHash : "oil", false);
+  switchModule((VALID_MODULES.includes(initialHash) || initialHash === "scratch") ? initialHash : "oil", false);
 })();

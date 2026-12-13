@@ -1,17 +1,85 @@
 /* ==========================================================================
-   生活晴雨表 · 高拟真中国刮刮乐体验引擎 v2 (10款1:1真票 · 含幸运7全系 · 3D官方背面)
-   严格 65.00% 法定返奖率 · 定制真票覆膜图纹 · 水波纹/蓝白等高线防伪底纸 ·
-   锯齿硬币笔刷 · 银屑粒子 · Web Audio 实时刮擦/撕票/中奖音效 · 整本连刮
+   Shenghuo Widget · 1:1 真实刮刮乐体验厅 v3 (方案A · 6款高清真票切图 + 坐标锁死套印)
    ========================================================================== */
-(() => {
+(function () {
   "use strict";
 
-  const STATS_KEY = "life_hub_scratch_stats_v1";
+  const STORAGE_KEY = "life_hub_scratch_stats_v1";
   const POOL_SIZE = 1000000;
 
-  // =========================================================================
-  // 1. 10 Authentic Mainstream Real Chinese Scratch-Off Tickets (Exact 65.00% RTP)
-  // =========================================================================
+  // --------------------------------------------------------------------------
+  // Crisp Monochrome Black Line-Art Print SVGs (Authentic Lottery Ink Style)
+  // --------------------------------------------------------------------------
+  const PRINT_ICONS = {
+    xi: `<svg viewBox="0 0 28 26"><path d="M7 4.5h14M14 2v7M5 9h18M8 13h12v4H8zM5 19.5h18M8 21.5h12v3.5H8z" stroke-width="2.2"/></svg>`,
+    xixi: `<svg viewBox="0 0 34 26"><path d="M4 5h10M9 2v6M3 9h12M5 13h8v3.5H5zM3 18.5h12M5 20.5h8v3.5H5zM20 5h10M25 2v6M19 9h12M21 13h8v3.5h-8zM19 18.5h12M21 20.5h8v3.5h-8z" stroke-width="1.75"/></svg>`,
+    cloud: `<svg viewBox="0 0 28 24"><path d="M7 18h14a4.5 4.5 0 0 0 .5-9 5.5 5.5 0 0 0-10.5-1.5A4 4 0 0 0 7 18z"/><path d="M10 14c1-2 3-2 4 0s3 2 4 0"/></svg>`,
+    diamond: `<svg viewBox="0 0 28 24"><polygon points="8,4 20,4 25,10 14,21 3,10"/><path d="M3 10h22M8 4l3 6 3 11 3-11 3-6"/></svg>`,
+    smile: `<svg viewBox="0 0 28 24"><circle cx="14" cy="12" r="8.8"/><circle cx="11" cy="10" r="1.1" fill="#111827"/><circle cx="17" cy="10" r="1.1" fill="#111827"/><path d="M10 14.5c1.2 2.2 6.8 2.2 8 0"/></svg>`,
+    rainbow: `<svg viewBox="0 0 28 24"><path d="M4 19a10 10 0 0 1 20 0"/><path d="M7.5 19a6.5 6.5 0 0 1 13 0"/><path d="M11 19a3 3 0 0 1 6 0"/></svg>`,
+    gem: `<svg viewBox="0 0 28 24"><path d="M14 3l8 9-8 9-8-9z"/><path d="M14 3v18M6 12h16"/></svg>`,
+    heart: `<svg viewBox="0 0 28 24"><path d="M14 21s-9-5.6-9-11.5A5 5 0 0 1 14 6.8 5 5 0 0 1 23 9.5C23 15.4 14 21 14 21z"/><path d="M10 9.5l4 4 4-4"/></svg>`,
+    knot: `<svg viewBox="0 0 28 24"><rect x="10" y="7" width="8" height="8" transform="rotate(45 14 11)"/><circle cx="14" cy="4" r="2"/><circle cx="7" cy="11" r="2"/><circle cx="21" cy="11" r="2"/><path d="M12 17v5M16 17v5"/></svg>`,
+    lantern: `<svg viewBox="0 0 28 24"><ellipse cx="14" cy="12" rx="7" ry="6.5"/><path d="M11 5.5h6M11 18.5h6M14 5.5v13M10 6.5c-1.5 3.5-1.5 7.5 0 11M18 6.5c1.5 3.5 1.5 7.5 0 11M14 18.5v4"/></svg>`,
+    clover: `<svg viewBox="0 0 28 24"><circle cx="11" cy="9" r="3.5"/><circle cx="17" cy="9" r="3.5"/><circle cx="11" cy="15" r="3.5"/><circle cx="17" cy="15" r="3.5"/><path d="M14 15v7"/></svg>`,
+    crown: `<svg viewBox="0 0 28 24"><path d="M4 18l2-11 5 5 3-7 3 7 5-5 2 11z"/><path d="M4 21h20"/></svg>`,
+    bell: `<svg viewBox="0 0 28 24"><path d="M14 4a6 6 0 0 0-6 6v5l-2 2h16l-2-2v-5a6 6 0 0 0-6-6z"/><path d="M12 19a2 2 0 0 0 4 0"/></svg>`,
+    star: `<svg viewBox="0 0 28 24"><polygon points="14,3 17,9.5 24,10.2 18.8,14.8 20.3,21.5 14,18 7.7,21.5 9.2,14.8 4,10.2 11,9.5"/></svg>`,
+    ingot: `<svg viewBox="0 0 28 24"><path d="M4 14c2 4 6 6 10 6s8-2 10-6l-2-4c-2 2-5 3-8 3s-6-1-8-3z"/><path d="M9 12a5 4 0 0 1 10 0"/></svg>`,
+    coin: `<svg viewBox="0 0 28 24"><circle cx="14" cy="12" r="8.5"/><rect x="11" y="9" width="6" height="6"/></svg>`,
+    fish: `<svg viewBox="0 0 32 24"><path d="M4 12c4-5 10-6 16-3 3-2 6-3 8-4-1 3-1 5 0 7-1 2-1 4 0 7-2-1-5-2-8-4-6 3-12 2-16-3z"/><circle cx="10" cy="11" r="1.2" fill="#111827"/></svg>`,
+  };
+
+  const XXF_DECOY_ICONS = ["cloud", "diamond", "smile", "rainbow", "gem", "heart", "knot", "lantern", "clover", "ingot"];
+  const L7_DECOY_ICONS = ["diamond", "crown", "bell", "star", "clover", "coin", "ingot", "heart"];
+
+  // Exact Official Lottery Pinyin Strings
+  const PRIZE_PINYIN = {
+    10: "YISHI", 20: "ERSHI", 30: "SANSHI", 40: "SISHI", 50: "WUSHI",
+    60: "LIUSHI", 70: "QISHI", 80: "BASHI", 100: "YIBAI", 200: "ERBAI",
+    300: "SANBAI", 400: "SIBAI", 500: "WUBAI", 1000: "YIQIAN", 2000: "ERQIAN",
+    5000: "WUQIAN", 10000: "YIWAN", 20000: "ERWAN", 25000: "ERWANWU",
+    50000: "WUWAN", 100000: "SHIWAN", 250000: "ERSHIWUWAN", 300000: "SANSHIWAN",
+    400000: "SISHIWAN", 800000: "BASHIWAN", 1000000: "YIBAIWAN",
+  };
+  const DIG_PY = ["LING", "YI", "ER", "SAN", "SI", "WU", "LIU", "QI", "BA", "JIU"];
+
+  function numPinyin(n) {
+    if (n === 7) return "QI";
+    if (n === 77) return "QIQI";
+    if (n === 777) return "QIQIQI";
+    const s = String(n).padStart(2, "0");
+    if (s === "10") return "SHI";
+    const a = Number(s[0]), b = Number(s[1]);
+    if (a === 0) return "LING" + DIG_PY[b];
+    if (a === 1) return "SHI" + (b ? DIG_PY[b] : "");
+    return DIG_PY[a] + (b ? DIG_PY[b] : "SHI");
+  }
+
+  function prizePinyin(v) {
+    if (PRIZE_PINYIN[v]) return PRIZE_PINYIN[v];
+    if (v >= 10000) return `${Math.round(v / 10000)}WAN`;
+    if (v >= 1000) return `${Math.round(v / 1000)}QIAN`;
+    return `${v}YUAN`;
+  }
+
+  // Haoyun-10 exact measured per-row normalized rects [left%, right%, numCount] matching haoyun_front_0.jpg
+  const HAOYUN_ROWS = [
+    { l: 0.082, r: 0.895, n: 8 },
+    { l: 0.082, r: 0.880, n: 8 },
+    { l: 0.082, r: 0.862, n: 8 },
+    { l: 0.120, r: 0.840, n: 7 },
+    { l: 0.160, r: 0.815, n: 6 },
+    { l: 0.200, r: 0.780, n: 5 },
+    { l: 0.245, r: 0.735, n: 4 },
+    { l: 0.285, r: 0.695, n: 3 },
+    { l: 0.325, r: 0.655, n: 2 },
+    { l: 0.365, r: 0.615, n: 1 },
+  ];
+
+  // --------------------------------------------------------------------------
+  // Scheme A — 6 Authentic Photo-Sliced Hero Tickets (EXACT 65.00% Statutory RTP)
+  // --------------------------------------------------------------------------
   const TICKETS = [
     {
       id: "xixiangfeng-10",
@@ -21,34 +89,31 @@
       isTc: false,
       price: 10,
       maxPrize: 300000,
-      maxLabel: "30万元",
-      accent: "#dc2626",
-      bgA: "#fff5f5",
-      bgB: "#eff6ff",
-      grad: "linear-gradient(135deg, #dc2626, #1d4ed8)",
-      foilTone: "silver",
-      foilStyle: "xi-coins",
-      foilLabel: "刮开圆形喜字覆膜 · 10次机会",
-      idioms: ["心想事成", "一帆风顺", "万事顺遂", "吉祥如意"],
-      ruleShort: "刮出「喜」中下方奖金 · 刮出「囍」中奖金×2 · 10次中奖机会兼中兼得",
-      type: "symbol-grid",
+      maxLabel: "最高 30万",
+      type: "xxf",
+      rows: 2,
       cols: 5,
       cells: 10,
-      sizeClass: "",
-      winSymbols: [{ sym: "喜", mult: 1 }, { sym: "囍", mult: 2 }],
-      decoySymbols: ["福", "禄", "寿", "安", "康", "顺", "发", "吉", "祥", "瑞", "旺", "财", "和", "美"],
-      baitAmounts: [10, 20, 30, 50, 100, 200, 500, 1000, 10000, 300000],
+      img: "tickets/xixiangfeng-10.webp",
+      ratio: "800 / 1200",
+      widthPx: 368,
+      foilMode: "image",
+      foilTone: "silver",
+      zones: [{ id: "main", x: 0.160, y: 0.4867, w: 0.6783, h: 0.2000 }],
+      security: { x: 0.033, y: 0.878, w: 0.458, h: 0.105 },
+      ruleShort: "刮出「喜」图符得下方奖金；刮出「囍」图符得下方奖金两倍，兼中兼得",
+      decoyPrizes: [10, 20, 30, 40, 50, 100, 200, 500, 1000, 10000, 300000],
       tiers: [
         { level: "一等奖", prize: 300000, count: 1 },
-        { level: "二等奖", prize: 10000, count: 15 },
-        { level: "三等奖", prize: 1000, count: 150 },
-        { level: "四等奖", prize: 500, count: 400 },
-        { level: "五等奖", prize: 200, count: 1500 },
-        { level: "六等奖", prize: 100, count: 4500 },
+        { level: "二等奖", prize: 10000, count: 5 },
+        { level: "三等奖", prize: 1000, count: 60 },
+        { level: "四等奖", prize: 500, count: 200 },
+        { level: "五等奖", prize: 200, count: 800 },
+        { level: "六等奖", prize: 100, count: 3000 },
         { level: "七等奖", prize: 50, count: 14000 },
-        { level: "八等奖", prize: 30, count: 25000 },
-        { level: "九等奖", prize: 20, count: 75000 },
-        { level: "十等奖", prize: 10, count: 200000 },
+        { level: "八等奖", prize: 30, count: 35000 },
+        { level: "九等奖", prize: 20, count: 116000 },
+        { level: "十等奖", prize: 10, count: 146000 },
       ],
     },
     {
@@ -59,72 +124,31 @@
       isTc: false,
       price: 20,
       maxPrize: 800000,
-      maxLabel: "80万元",
-      accent: "#be123c",
-      bgA: "#fff1f2",
-      bgB: "#eff6ff",
-      grad: "linear-gradient(135deg, #be123c, #1e40af)",
-      foilTone: "silver",
-      foilStyle: "xi-coins",
-      foilLabel: "25枚喜字覆膜 · 25次中奖机会",
-      idioms: ["财运亨通", "鹏程万里", "鸿运千秋", "金玉满堂"],
-      ruleShort: "真实 5×5=25 格！刮出「喜」中单倍 · 刮出「囍」×2 · 最高80万",
-      type: "symbol-grid",
+      maxLabel: "最高 80万",
+      type: "xxf",
+      rows: 5,
       cols: 5,
       cells: 25,
-      sizeClass: "is-compact",
-      winSymbols: [{ sym: "喜", mult: 1 }, { sym: "囍", mult: 2 }],
-      decoySymbols: ["福", "禄", "寿", "安", "康", "顺", "发", "吉", "祥", "瑞", "旺", "财", "鹤", "莲"],
-      baitAmounts: [20, 40, 60, 100, 200, 500, 1000, 10000, 50000, 800000],
+      img: "tickets/xixiangfeng-20.webp",
+      ratio: "760 / 1520",
+      widthPx: 306,
+      foilMode: "image",
+      foilTone: "silver",
+      zones: [{ id: "main", x: 0.1621, y: 0.3932, w: 0.6774, h: 0.3492 }],
+      security: { x: 0.04, y: 0.885, w: 0.45, h: 0.095 },
+      ruleShort: "25次中奖机会！刮出「喜」得下方奖金，刮出「囍」得两倍，兼中兼得",
+      decoyPrizes: [20, 30, 50, 100, 200, 500, 1000, 2000, 10000, 800000],
       tiers: [
         { level: "一等奖", prize: 800000, count: 1 },
-        { level: "二等奖", prize: 50000, count: 6 },
-        { level: "三等奖", prize: 10000, count: 20 },
-        { level: "四等奖", prize: 1000, count: 300 },
-        { level: "五等奖", prize: 500, count: 800 },
-        { level: "六等奖", prize: 200, count: 3500 },
+        { level: "二等奖", prize: 10000, count: 8 },
+        { level: "三等奖", prize: 2000, count: 50 },
+        { level: "四等奖", prize: 1000, count: 150 },
+        { level: "五等奖", prize: 500, count: 500 },
+        { level: "六等奖", prize: 200, count: 2400 },
         { level: "七等奖", prize: 100, count: 12000 },
-        { level: "八等奖", prize: 60, count: 25000 },
-        { level: "九等奖", prize: 40, count: 85000 },
-        { level: "十等奖", prize: 20, count: 210000 },
-      ],
-    },
-    {
-      id: "xixiangfeng-30",
-      name: "喜相逢·30元",
-      org: "中国福利彩票 · 刮刮乐",
-      orgShort: "福彩",
-      isTc: false,
-      price: 30,
-      maxPrize: 1000000,
-      maxLabel: "100万元",
-      accent: "#9f1239",
-      bgA: "#fff1f2",
-      bgB: "#fef3c7",
-      grad: "linear-gradient(135deg, #9f1239, #1e3a8a)",
-      foilTone: "gold",
-      foilStyle: "xi-coins",
-      foilLabel: "40枚喜字覆膜 · 最高100万元",
-      idioms: ["紫气东来", "花开富贵", "鸿福齐天", "吉星高照"],
-      ruleShort: "真实 5×8=40 格百万顶流！刮出「喜」单倍 ·「囍」×2 · 兼中兼得",
-      type: "symbol-grid",
-      cols: 8,
-      cells: 40,
-      sizeClass: "is-micro",
-      winSymbols: [{ sym: "喜", mult: 1 }, { sym: "囍", mult: 2 }],
-      decoySymbols: ["福", "禄", "寿", "安", "康", "顺", "发", "吉", "祥", "瑞", "旺", "财", "尊", "荣"],
-      baitAmounts: [30, 50, 60, 100, 200, 500, 1000, 10000, 100000, 1000000],
-      tiers: [
-        { level: "一等奖", prize: 1000000, count: 1 },
-        { level: "二等奖", prize: 100000, count: 4 },
-        { level: "三等奖", prize: 10000, count: 40 },
-        { level: "四等奖", prize: 1000, count: 500 },
-        { level: "五等奖", prize: 500, count: 1400 },
-        { level: "六等奖", prize: 200, count: 6000 },
-        { level: "七等奖", prize: 100, count: 20000 },
-        { level: "八等奖", prize: 60, count: 70000 },
-        { level: "九等奖", prize: 50, count: 44000 },
-        { level: "十等奖", prize: 30, count: 230000 },
+        { level: "八等奖", prize: 50, count: 48000 },
+        { level: "九等奖", prize: 30, count: 118000 },
+        { level: "十等奖", prize: 20, count: 200000 },
       ],
     },
     {
@@ -133,34 +157,34 @@
       org: "中国福利彩票 · 刮刮乐",
       orgShort: "福彩",
       isTc: false,
-      isNew: true,
       price: 10,
       maxPrize: 250000,
-      maxLabel: "25万元",
-      accent: "#2563eb",
-      bgA: "#eff6ff",
-      bgB: "#fff1f2",
-      grad: "linear-gradient(135deg, #2563eb, #e11d48)",
-      foilTone: "silver",
-      foilStyle: "gem7",
-      foilLabel: "16局三同图符 · 刮出「7」百搭",
-      ruleShort: "每局刮出 3 个相同图符即中奖金 ·「7」可百搭任意图符 · 3个「7」双倍！",
-      type: "lucky7-rows",
-      rowsCount: 16,
-      twoCols: true,
-      symbols: ["💎", "👑", "🍒", "🔔", "🍀", "⭐", "🪙", "🎁", "🎲"],
-      baitAmounts: [10, 20, 50, 100, 200, 500, 1000, 10000, 250000],
-      // Exact sum = 6,500,000 / 10,000,000 = 65.00%
+      maxLabel: "最高 25万",
+      type: "lucky7-10",
+      img: "tickets/lucky7-10-sapphire.webp",
+      imgRuby: "tickets/lucky7-10-ruby.webp",
+      ratio: "660 / 994",
+      widthPx: 368,
+      foilMode: "image",
+      foilTone: "gold",
+      zones: [
+        { id: "left", x: 0.129, y: 0.313, w: 0.365, h: 0.482 },
+        { id: "right", x: 0.572, y: 0.313, w: 0.365, h: 0.482 },
+      ],
+      security: { x: 0.048, y: 0.896, w: 0.425, h: 0.082 },
+      ruleShort: "16局游戏！同局刮出3个相同图符即中奖（「7」可百搭任意图符，3个「7」得两倍）",
+      decoyPrizes: [10, 20, 30, 50, 100, 200, 500, 1000, 10000, 250000],
       tiers: [
         { level: "一等奖", prize: 250000, count: 1 },
-        { level: "二等奖", prize: 10000, count: 20 },
-        { level: "三等奖", prize: 1000, count: 200 },
-        { level: "四等奖", prize: 500, count: 500 },
-        { level: "五等奖", prize: 200, count: 1500 },
-        { level: "六等奖", prize: 100, count: 6000 },
+        { level: "二等奖", prize: 10000, count: 6 },
+        { level: "三等奖", prize: 1000, count: 70 },
+        { level: "四等奖", prize: 500, count: 240 },
+        { level: "五等奖", prize: 200, count: 1000 },
+        { level: "六等奖", prize: 100, count: 4000 },
         { level: "七等奖", prize: 50, count: 16000 },
-        { level: "八等奖", prize: 20, count: 105000 },
-        { level: "九等奖", prize: 10, count: 180000 },
+        { level: "八等奖", prize: 30, count: 40000 },
+        { level: "九等奖", prize: 20, count: 100000 },
+        { level: "十等奖", prize: 10, count: 140000 },
       ],
     },
     {
@@ -169,77 +193,33 @@
       org: "中国体育彩票 · 顶呱刮",
       orgShort: "体彩",
       isTc: true,
-      isNew: true,
       price: 20,
       maxPrize: 1000000,
-      maxLabel: "100万元",
-      accent: "#16a34a",
-      bgA: "#f0fdf4",
-      bgB: "#ffffff",
-      grad: "linear-gradient(135deg, #22c55e, #15803d)",
-      foilTone: "silver",
-      foilStyle: "turf7",
-      foilLabel: "刮出「7」×1 ·「77」×2 ·「777」×3",
-      ruleShort: "白底绿草坪 20 格！刮出「7」中1倍、「77」中2倍、「777」中3倍！",
-      type: "symbol-grid",
+      maxLabel: "最高 100万",
+      type: "turf7",
+      rows: 4,
       cols: 5,
       cells: 20,
-      sizeClass: "is-compact is-num7",
-      winSymbols: [
-        { sym: "7", mult: 1 },
-        { sym: "77", mult: 2 },
-        { sym: "777", mult: 3 },
-      ],
-      decoySymbols: ["01", "03", "05", "08", "09", "11", "12", "14", "16", "18", "19", "21", "23", "25", "28", "31", "36", "42"],
-      baitAmounts: [20, 40, 60, 100, 200, 500, 1000, 10000, 50000, 1000000],
-      // Exact sum = 13,000,000 / 20,000,000 = 65.00%
+      img: "tickets/lucky7-20.webp",
+      ratio: "640 / 1266",
+      widthPx: 310,
+      foilMode: "turf7-coins",
+      foilTone: "silver",
+      zones: [{ id: "main", x: 0.025, y: 0.5435, w: 0.950, h: 0.3128 }],
+      security: { x: 0.028, y: 0.929, w: 0.319, h: 0.052 },
+      ruleShort: "20次中奖机会！刮出「7」得下方金额，「77」得2倍，「777」得3倍，兼中兼得",
+      decoyPrizes: [20, 30, 50, 70, 100, 200, 500, 1000, 10000, 1000000],
       tiers: [
         { level: "一等奖", prize: 1000000, count: 1 },
-        { level: "二等奖", prize: 50000, count: 4 },
-        { level: "三等奖", prize: 10000, count: 20 },
-        { level: "四等奖", prize: 1000, count: 300 },
-        { level: "五等奖", prize: 500, count: 800 },
-        { level: "六等奖", prize: 200, count: 3500 },
-        { level: "七等奖", prize: 100, count: 12000 },
-        { level: "八等奖", prize: 60, count: 30000 },
-        { level: "九等奖", prize: 40, count: 80000 },
-        { level: "十等奖", prize: 20, count: 200000 },
-      ],
-    },
-    {
-      id: "lucky7-5",
-      name: "7乐无穷·紫钻",
-      org: "中国福利彩票 · 刮刮乐",
-      orgShort: "福彩",
-      isTc: false,
-      isNew: true,
-      price: 5,
-      maxPrize: 100000,
-      maxLabel: "10万元",
-      accent: "#9333ea",
-      bgA: "#faf5ff",
-      bgB: "#fefce8",
-      grad: "linear-gradient(135deg, #a855f7, #6b21a8)",
-      foilTone: "silver",
-      foilStyle: "gem7",
-      foilLabel: "紫钻 7 局 · 三同即中 · 7百搭",
-      ruleShort: "5元经典紫钻款！7 局三同图符即中，「7」百搭，3个「7」双倍",
-      type: "lucky7-rows",
-      rowsCount: 7,
-      twoCols: false,
-      symbols: ["💎", "👑", "🍒", "🔔", "🍀", "⭐", "🪙"],
-      baitAmounts: [5, 10, 20, 50, 100, 500, 1000, 10000, 100000],
-      // Exact sum = 3,250,000 / 5,000,000 = 65.00%
-      tiers: [
-        { level: "一等奖", prize: 100000, count: 1 },
         { level: "二等奖", prize: 10000, count: 10 },
-        { level: "三等奖", prize: 1000, count: 100 },
-        { level: "四等奖", prize: 500, count: 200 },
-        { level: "五等奖", prize: 100, count: 3000 },
-        { level: "六等奖", prize: 50, count: 7000 },
-        { level: "七等奖", prize: 20, count: 25000 },
-        { level: "八等奖", prize: 10, count: 70000 },
-        { level: "九等奖", prize: 5, count: 200000 },
+        { level: "三等奖", prize: 1000, count: 200 },
+        { level: "四等奖", prize: 500, count: 600 },
+        { level: "五等奖", prize: 200, count: 2500 },
+        { level: "六等奖", prize: 100, count: 13000 },
+        { level: "七等奖", prize: 70, count: 20000 },
+        { level: "八等奖", prize: 50, count: 40000 },
+        { level: "九等奖", prize: 30, count: 100000 },
+        { level: "十等奖", prize: 20, count: 160000 },
       ],
     },
     {
@@ -250,32 +230,35 @@
       isTc: false,
       price: 10,
       maxPrize: 400000,
-      maxLabel: "40万元",
-      accent: "#b91c1c",
-      bgA: "#fef2f2",
-      bgB: "#fffbeb",
-      grad: "linear-gradient(135deg, #ef4444, #991b1b)",
+      maxLabel: "最高 40万",
+      type: "haoyun",
+      img: "tickets/haoyun-10.webp",
+      ratio: "660 / 1000",
+      widthPx: 368,
+      foilMode: "haoyun-emboss",
       foilTone: "gold",
-      foilStyle: "gold-ingot",
-      foilLabel: "倒三角10行我的号码 + 左下中奖号码",
-      ruleShort: "1:1 真实倒三角 10 行！对中左下角「中奖号码」即中，刮出「10」×10倍！",
-      type: "step-rows",
-      shape: "inverted", // 8,7,6,5,4,3,2,2,1,1
-      rowSizes: [8, 7, 6, 5, 4, 3, 2, 2, 1, 1],
-      winPos: "bottom-left",
-      specialToken: "10",
-      specialMult: 10,
-      baitAmounts: [10, 20, 50, 100, 200, 500, 1000, 10000, 400000],
+      zones: [
+        {
+          id: "main",
+          x: 0.075, y: 0.200, w: 0.830, h: 0.598,
+          poly: [[0.075, 0.200], [0.905, 0.200], [0.898, 0.382], [0.625, 0.798], [0.355, 0.798], [0.075, 0.382]],
+        },
+        { id: "winbox", x: 0.088, y: 0.635, w: 0.165, h: 0.130 },
+      ],
+      security: { x: 0.095, y: 0.895, w: 0.435, h: 0.082 },
+      ruleShort: "任意「我的号码」与左下角「中奖号码」相同即中该行奖金；刮出「10」中该行10倍",
+      decoyPrizes: [10, 20, 40, 50, 60, 100, 200, 500, 1000, 10000, 400000],
       tiers: [
         { level: "一等奖", prize: 400000, count: 1 },
-        { level: "二等奖", prize: 10000, count: 15 },
-        { level: "三等奖", prize: 1000, count: 150 },
-        { level: "四等奖", prize: 500, count: 400 },
-        { level: "五等奖", prize: 200, count: 1500 },
-        { level: "六等奖", prize: 100, count: 6000 },
-        { level: "七等奖", prize: 50, count: 16000 },
-        { level: "八等奖", prize: 20, count: 105000 },
-        { level: "九等奖", prize: 10, count: 180000 },
+        { level: "二等奖", prize: 10000, count: 5 },
+        { level: "三等奖", prize: 1000, count: 60 },
+        { level: "四等奖", prize: 500, count: 200 },
+        { level: "五等奖", prize: 200, count: 900 },
+        { level: "六等奖", prize: 100, count: 4000 },
+        { level: "七等奖", prize: 60, count: 10000 },
+        { level: "八等奖", prize: 40, count: 25000 },
+        { level: "九等奖", prize: 20, count: 110000 },
+        { level: "十等奖", prize: 10, count: 151000 },
       ],
     },
     {
@@ -286,523 +269,350 @@
       isTc: true,
       price: 10,
       maxPrize: 250000,
-      maxLabel: "25万元",
-      accent: "#059669",
-      bgA: "#ecfdf5",
-      bgB: "#fefce8",
-      grad: "linear-gradient(135deg, #16a34a, #065f46)",
-      foilTone: "silver",
-      foilStyle: "clover",
-      foilLabel: "正阶梯10场游戏 · 刮出相同号或🐟×10",
-      ruleShort: "1:1 真实正阶梯 10 场 + 右上中奖号码！刮出「🐟双鱼」中该场 ×10倍！",
-      type: "step-rows",
-      shape: "stair", // 1..8
-      rowSizes: [1, 2, 3, 4, 5, 6, 7, 8],
-      winPos: "top-right",
-      specialToken: "🐟",
-      specialMult: 10,
-      baitAmounts: [10, 20, 30, 50, 100, 500, 1000, 10000, 250000],
+      maxLabel: "最高 25万",
+      type: "shibei",
+      img: "tickets/shibei-10.webp",
+      ratio: "675 / 1020",
+      widthPx: 368,
+      foilMode: "image",
+      foilTone: "gold",
+      zones: [
+        { id: "winbox", x: 0.7956, y: 0.054, w: 0.1733, h: 0.1092 },
+        {
+          id: "main",
+          x: 0.025, y: 0.185, w: 0.945, h: 0.631,
+          poly: [[0.595, 0.185], [0.970, 0.185], [0.970, 0.816], [0.025, 0.816], [0.025, 0.720]],
+        },
+      ],
+      security: { x: 0.02, y: 0.86, w: 0.42, h: 0.115 },
+      ruleShort: "正阶梯10场游戏！任意号码与右上角「中奖号码」相同即中该场奖金；出现「双鱼」中10倍",
+      decoyPrizes: [10, 20, 30, 50, 100, 200, 500, 1000, 10000, 250000],
       tiers: [
         { level: "一等奖", prize: 250000, count: 1 },
-        { level: "二等奖", prize: 10000, count: 20 },
-        { level: "三等奖", prize: 1000, count: 200 },
-        { level: "四等奖", prize: 500, count: 500 },
-        { level: "五等奖", prize: 100, count: 8000 },
-        { level: "六等奖", prize: 50, count: 18000 },
-        { level: "七等奖", prize: 30, count: 30000 },
-        { level: "八等奖", prize: 20, count: 60000 },
-        { level: "九等奖", prize: 10, count: 180000 },
-      ],
-    },
-    {
-      id: "fajiangjin-2",
-      name: "发奖金",
-      org: "中国福利彩票 · 刮刮乐",
-      orgShort: "福彩",
-      isTc: false,
-      price: 2,
-      maxPrize: 30000,
-      maxLabel: "3万元",
-      accent: "#ea580c",
-      bgA: "#fff7ed",
-      bgB: "#fefce8",
-      grad: "linear-gradient(135deg, #f97316, #c2410c)",
-      foilTone: "silver",
-      foilStyle: "classic",
-      foilLabel: "九宫格 · 3个相同金额即中",
-      ruleShort: "刮开覆盖膜，出现 3 个相同金额即中得该金额！国民 2 元解压神票",
-      type: "match-3",
-      cols: 3,
-      cells: 9,
-      baitAmounts: [2, 4, 10, 20, 50, 100, 200, 1000, 30000],
-      tiers: [
-        { level: "一等奖", prize: 30000, count: 1 },
-        { level: "二等奖", prize: 1000, count: 30 },
-        { level: "三等奖", prize: 200, count: 200 },
-        { level: "四等奖", prize: 100, count: 500 },
-        { level: "五等奖", prize: 50, count: 1200 },
-        { level: "六等奖", prize: 20, count: 4500 },
-        { level: "七等奖", prize: 10, count: 16000 },
-        { level: "八等奖", prize: 4, count: 100000 },
-        { level: "九等奖", prize: 2, count: 220000 },
-      ],
-    },
-    {
-      id: "horse-50",
-      name: "骏马迎春·丙午",
-      org: "2026丙午生肖 · 典藏黑金",
-      orgShort: "生肖",
-      isTc: false,
-      price: 50,
-      maxPrize: 1000000,
-      maxLabel: "100万元",
-      accent: "#b45309",
-      bgA: "#fffbeb",
-      bgB: "#fef2f2",
-      grad: "linear-gradient(135deg, #d97706, #451a03)",
-      foilTone: "gold",
-      foilStyle: "gold-ingot",
-      foilLabel: "2026丙午黑金典藏 · 双玩法最高100万",
-      ruleShort: "玩法1：对中奖号码 · 玩法2：刮出「🐎」×1 /「👑」×5 /「🏆」×10",
-      type: "dual-horse",
-      baitAmounts: [50, 100, 200, 500, 1000, 5000, 10000, 100000, 1000000],
-      tiers: [
-        { level: "一等奖", prize: 1000000, count: 1 },
-        { level: "二等奖", prize: 100000, count: 10 },
-        { level: "三等奖", prize: 10000, count: 100 },
-        { level: "四等奖", prize: 5000, count: 200 },
-        { level: "五等奖", prize: 1000, count: 1500 },
-        { level: "六等奖", prize: 500, count: 4000 },
-        { level: "七等奖", prize: 200, count: 15000 },
-        { level: "八等奖", prize: 100, count: 90000 },
-        { level: "九等奖", prize: 50, count: 260000 },
+        { level: "二等奖", prize: 10000, count: 6 },
+        { level: "三等奖", prize: 1000, count: 70 },
+        { level: "四等奖", prize: 500, count: 240 },
+        { level: "五等奖", prize: 200, count: 1000 },
+        { level: "六等奖", prize: 100, count: 4000 },
+        { level: "七等奖", prize: 50, count: 16000 },
+        { level: "八等奖", prize: 30, count: 40000 },
+        { level: "九等奖", prize: 20, count: 100000 },
+        { level: "十等奖", prize: 10, count: 140000 },
       ],
     },
   ];
 
-  // =========================================================================
-  // 2. Utilities
-  // =========================================================================
-  const CN_MONEY_MAP = {
-    2: "贰元", 4: "肆元", 5: "伍元", 10: "壹拾元", 15: "壹拾伍元",
-    20: "贰拾元", 25: "贰拾伍元", 30: "叁拾元", 40: "肆拾元", 50: "伍拾元",
-    60: "陆拾元", 100: "壹佰元", 200: "贰佰元", 250: "贰佰伍", 500: "伍佰元",
-    1000: "壹仟元", 5000: "伍仟元", 10000: "壹万元", 30000: "叁万元",
-    50000: "伍万元", 100000: "壹拾万元", 250000: "贰拾伍万", 300000: "叁拾万元",
-    400000: "肆拾万元", 800000: "捌拾万元", 1000000: "壹佰万元",
-  };
-
-  function cnMoney(n) {
-    if (CN_MONEY_MAP[n]) return CN_MONEY_MAP[n];
-    if (n >= 10000) return `${Math.round(n / 10000)}万元`;
-    return `${n}元`;
-  }
-
-  function fmtPrize(n) {
-    return "¥" + Number(n || 0).toLocaleString("en-US");
-  }
-
-  function secretCodeFor(prize) {
-    if (!prize) return ["V00", "NUL", "ZRO", "K00"][randInt(0, 3)];
-    if (prize === 2) return "TWO";
-    if (prize === 4) return "FOR";
-    if (prize === 5) return "FIV";
-    if (prize === 10) return "TEN";
-    if (prize === 20) return "TWY";
-    if (prize === 30) return "THY";
-    if (prize === 40) return "FRY";
-    if (prize === 50) return "FIF";
-    if (prize === 60) return "SIX";
-    if (prize === 100) return "OHD";
-    if (prize === 200) return "THD";
-    if (prize === 500) return "FHD";
-    if (prize === 1000) return "OTS";
-    if (prize >= 10000) return "BIG";
-    return "WIN";
-  }
-
-  function secureRand() {
+  // --------------------------------------------------------------------------
+  // Cryptographically Fair RNG + Exact Statutory Pool Draw
+  // --------------------------------------------------------------------------
+  function randInt(max) {
     if (window.crypto && window.crypto.getRandomValues) {
       const a = new Uint32Array(1);
       window.crypto.getRandomValues(a);
-      return a[0] / 4294967296;
+      return a[0] % max;
     }
-    return Math.random();
+    return Math.floor(Math.random() * max);
   }
+  function pick(arr) { return arr[randInt(arr.length)]; }
+  function fmtPrize(n) { return `¥${Number(n).toLocaleString("en-US")}`; }
 
-  function randInt(min, max) {
-    return Math.floor(secureRand() * (max - min + 1)) + min;
-  }
-  function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = randInt(0, i);
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function genSerial(ticket) {
-    const p1 = ticket.isTc ? "TC" : "FC";
-    const batch = String(randInt(2601, 2699));
-    const mid = String(randInt(100000, 999999));
-    const idx = String(randInt(1, 50)).padStart(3, "0");
-    return `${p1}-${batch}-${mid}-${idx}`;
-  }
-
-  // =========================================================================
-  // 3. Exact 65% RTP Prize Sampler & 1:1 Ticket Face Generators
-  // =========================================================================
   function drawPrizeTier(ticket) {
-    const r = Math.floor(secureRand() * POOL_SIZE);
+    const r = randInt(POOL_SIZE);
     let acc = 0;
-    for (const t of ticket.tiers) {
-      acc += t.count;
-      if (r < acc) return { prize: t.prize, level: t.level };
+    for (const tier of ticket.tiers) {
+      acc += tier.count;
+      if (r < acc) return { prize: tier.prize, level: tier.level };
     }
     return { prize: 0, level: "未中奖" };
   }
 
-  function splitPrizeIntoHits(totalPrize, ticket, maxHits = 3) {
-    if (totalPrize <= 0) return [];
-    const base = ticket.price;
-    const winSyms = ticket.winSymbols || [{ sym: "喜", mult: 1 }];
-    const tripleSym = winSyms.find((s) => s.mult === 3);
-    const doubleSym = winSyms.find((s) => s.mult === 2);
+  function secretCodeFor(prize) {
+    if (prize === 0) return pick(["V00", "N0W", "ZRO", "NIL"]);
+    const map = { 10: "TEN", 20: "TWY", 30: "THY", 40: "FRT", 50: "FTY", 60: "SXY", 70: "SVY", 100: "HUN", 200: "THD", 500: "FHD", 1000: "ONE" };
+    return map[prize] || (prize >= 100000 ? "TOP" : "BIG");
+  }
 
-    const roll = secureRand();
-    if (tripleSym && totalPrize >= base * 3 && totalPrize % 3 === 0 && roll < 0.28) {
-      const u = totalPrize / 3;
-      if (u >= 10) return [{ sym: tripleSym.sym, mult: 3, shownAmt: u, realAmt: totalPrize }];
-    }
-    if (doubleSym && totalPrize >= base && totalPrize % 2 === 0 && roll < 0.45) {
-      const half = totalPrize / 2;
-      if (half >= Math.max(5, base / 2)) {
-        return [{ sym: doubleSym.sym, mult: 2, shownAmt: half, realAmt: totalPrize }];
+  function makeSerial(ticket) {
+    const prefix = ticket.isTc ? "20-0777" : "J0790";
+    const seg = () => String(randInt(90000) + 10000);
+    return `${prefix}-${seg()}-${seg()}-${String(randInt(900) + 100)}`;
+  }
+
+  function splitPrize(total, maxSlots, mults) {
+    if (total <= 0) return [];
+    for (const m of mults) {
+      if (m > 1 && total % m === 0 && total / m >= 10 && randInt(100) < 34) {
+        return [{ base: total / m, mult: m }];
       }
     }
-    if (maxHits >= 2 && totalPrize >= base * 2 && totalPrize <= 1000 && roll > 0.58) {
-      const parts = [];
-      let rem = totalPrize;
-      const numHits = Math.min(maxHits, totalPrize >= base * 3 ? randInt(2, 3) : 2);
-      for (let i = 0; i < numHits - 1; i++) {
-        const unit = Math.max(base, Math.floor(rem / (numHits - i) / base) * base);
-        if (unit > 0 && rem - unit >= base) {
-          parts.push(unit);
-          rem -= unit;
-        }
+    if (maxSlots >= 2 && total >= 20 && total <= 500 && randInt(100) < 30) {
+      const halves = [
+        [total / 2, total / 2],
+        [Math.floor(total * 0.4 / 10) * 10, total - Math.floor(total * 0.4 / 10) * 10],
+      ].filter((p) => p[0] >= 10 && p[1] >= 10 && p[0] % 10 === 0 && p[1] % 10 === 0);
+      if (halves.length) {
+        const pair = pick(halves);
+        return [{ base: pair[0], mult: 1 }, { base: pair[1], mult: 1 }];
       }
-      if (rem > 0) parts.push(rem);
-      return parts.map((p) => {
-        if (doubleSym && p % 2 === 0 && p / 2 >= base / 2 && secureRand() < 0.35) {
-          return { sym: doubleSym.sym, mult: 2, shownAmt: p / 2, realAmt: p };
-        }
-        return { sym: winSyms[0].sym, mult: 1, shownAmt: p, realAmt: p };
-      });
     }
-    return [{ sym: winSyms[0].sym, mult: 1, shownAmt: totalPrize, realAmt: totalPrize }];
+    return [{ base: total, mult: 1 }];
   }
 
   function generateTicketFace(ticket) {
-    const drawn = drawPrizeTier(ticket);
-    const totalPrize = drawn.prize;
-    const serial = genSerial(ticket);
+    const draw = drawPrizeTier(ticket);
+    const totalPrize = draw.prize;
+    const serial = makeSerial(ticket);
     const secret = secretCodeFor(totalPrize);
 
-    if (ticket.type === "symbol-grid") {
-      const hits = splitPrizeIntoHits(totalPrize, ticket, Math.min(4, Math.floor(ticket.cells / 4)));
-      const cells = hits.map((h) => ({ sym: h.sym, mult: h.mult, amt: h.shownAmt, winAmt: h.realAmt, isWin: true }));
-      while (cells.length < ticket.cells) {
-        cells.push({ sym: pick(ticket.decoySymbols), mult: 1, amt: pick(ticket.baitAmounts), winAmt: 0, isWin: false });
-      }
-      return { ticket, serial, secret, totalPrize, level: drawn.level, cells: shuffle(cells) };
-    }
-
-    // 福彩《7乐无穷》16局 / 7局：3同图符即中，7百搭任意图符，3个7双倍！
-    if (ticket.type === "lucky7-rows") {
-      const rows = [];
-      const winRowMap = {};
-      if (totalPrize > 0) {
-        // Decide single or 2-row split
-        if (totalPrize >= ticket.price * 2 && totalPrize <= 200 && secureRand() < 0.32) {
-          const idxs = shuffle([...Array(ticket.rowsCount).keys()]).slice(0, 2);
-          winRowMap[idxs[0]] = ticket.price;
-          winRowMap[idxs[1]] = totalPrize - ticket.price;
-        } else {
-          winRowMap[randInt(0, ticket.rowsCount - 1)] = totalPrize;
-        }
-      }
-
-      for (let i = 0; i < ticket.rowsCount; i++) {
-        const wPrize = winRowMap[i] || 0;
-        if (wPrize > 0) {
-          // Can we show triple 7 (×2)?
-          if (wPrize >= ticket.price * 2 && wPrize % 2 === 0 && secureRand() < 0.35) {
-            rows.push({ idx: i + 1, syms: ["7", "7", "7"], amt: wPrize / 2, mult: 2, isWin: true, winAmt: wPrize });
-          } else {
-            const sym = pick(ticket.symbols);
-            // 45% chance to use wild "7" for thrilling authentic 7乐无穷 experience!
-            const useWild = secureRand() < 0.48;
-            const syms = useWild ? shuffle([sym, sym, "7"]) : [sym, sym, sym];
-            rows.push({ idx: i + 1, syms, amt: wPrize, mult: 1, isWin: true, winAmt: wPrize });
-          }
-        } else {
-          // Non-winning triple: MUST NOT be 3-of-a-kind even with "7" wildcard!
-          // (Safe rule: if includes one "7", other two MUST be distinct non-7 symbols; never include two "7"s!)
-          const pool = shuffle(ticket.symbols);
-          let syms;
-          if (secureRand() < 0.25) {
-            // Near-miss with one "7" and two different symbols
-            syms = shuffle(["7", pool[0], pool[1]]);
-          } else if (secureRand() < 0.55) {
-            // Near-miss pair + third different symbol
-            syms = shuffle([pool[0], pool[0], pool[1]]);
-          } else {
-            syms = [pool[0], pool[1], pool[2]];
-          }
-          rows.push({ idx: i + 1, syms, amt: pick(ticket.baitAmounts), mult: 1, isWin: false, winAmt: 0 });
-        }
-      }
-      return { ticket, serial, secret, totalPrize, level: drawn.level, rows };
-    }
-
-    if (ticket.type === "match-3") {
+    // 1. 喜相逢 10 / 20
+    if (ticket.type === "xxf") {
+      const wins = splitPrize(totalPrize, 2, [2]);
+      const winIdxs = new Set();
+      while (winIdxs.size < wins.length) winIdxs.add(randInt(ticket.cells));
+      const idxList = [...winIdxs];
       const cells = [];
-      const others = ticket.baitAmounts.filter((a) => a !== totalPrize);
-      if (totalPrize > 0) {
-        for (let i = 0; i < 3; i++) cells.push({ amt: totalPrize, isWin: true, winAmt: i === 0 ? totalPrize : 0 });
-      }
-      const counts = {};
-      while (cells.length < 9) {
-        const cand = pick(others);
-        if ((counts[cand] || 0) < 2) {
-          counts[cand] = (counts[cand] || 0) + 1;
-          cells.push({ amt: cand, isWin: false, winAmt: 0 });
-        }
-      }
-      return { ticket, serial, secret, totalPrize, level: drawn.level, cells: shuffle(cells) };
-    }
-
-    // 1:1 Stepped Triangle rows: 好运十倍 (inverted 8..1) & 十倍幸运 (stair 1..8)
-    if (ticket.type === "step-rows") {
-      const poolNums = [];
-      for (let n = 1; n <= 69; n++) {
-        if (ticket.specialToken === "10" && n === 10) continue;
-        poolNums.push(String(n).padStart(2, "0"));
-      }
-      const shuffled = shuffle(poolNums);
-      const winNum = shuffled[0];
-      const nonWin = shuffled.slice(1);
-      const rowSizes = ticket.rowSizes;
-      const rowWins = new Array(rowSizes.length).fill(null);
-
-      if (totalPrize > 0) {
-        const useSpecial = totalPrize >= ticket.price * 10 && totalPrize % 10 === 0 && secureRand() < 0.45;
-        if (useSpecial) {
-          const rIdx = randInt(0, rowSizes.length - 1);
-          rowWins[rIdx] = { shownAmt: totalPrize / 10, mult: 10, special: true, realAmt: totalPrize };
-        } else if (totalPrize >= ticket.price * 2 && totalPrize <= 500 && secureRand() < 0.35) {
-          const idxs = shuffle([...Array(rowSizes.length).keys()]).slice(0, 2);
-          rowWins[idxs[0]] = { shownAmt: ticket.price, mult: 1, special: false, realAmt: ticket.price };
-          rowWins[idxs[1]] = { shownAmt: totalPrize - ticket.price, mult: 1, special: false, realAmt: totalPrize - ticket.price };
+      for (let i = 0; i < ticket.cells; i++) {
+        const wi = idxList.indexOf(i);
+        if (wi >= 0) {
+          const w = wins[wi];
+          cells.push({ icon: w.mult === 2 ? "xixi" : "xi", amt: w.base, mult: w.mult, isWin: true });
         } else {
-          const rIdx = randInt(0, rowSizes.length - 1);
-          rowWins[rIdx] = { shownAmt: totalPrize, mult: 1, special: false, realAmt: totalPrize };
+          cells.push({ icon: pick(XXF_DECOY_ICONS), amt: pick(ticket.decoyPrizes), mult: 1, isWin: false });
         }
       }
+      return { ticket, totalPrize, level: draw.level, serial, secret, cells };
+    }
 
-      const rows = rowSizes.map((sz, r) => {
-        const rw = rowWins[r];
-        const nums = shuffle(nonWin).slice(0, sz).map((n) => ({ text: n, isHit: false, isSpecial: false }));
-        if (rw) {
-          const slot = randInt(0, nums.length - 1);
-          nums[slot] = rw.special
-            ? { text: ticket.specialToken, isHit: true, isSpecial: true }
-            : { text: winNum, isHit: true, isSpecial: false };
-          return { idx: r + 1, nums, amt: rw.shownAmt, mult: rw.mult, isWin: true, winAmt: rw.realAmt };
+    // 2. 福彩《7乐无穷》10元 (16 rows: 3 symbols + prize; 7 wildcard; 3×7 = ×2)
+    if (ticket.type === "lucky7-10") {
+      const wins = splitPrize(totalPrize, 2, [2]);
+      const winRows = new Set();
+      while (winRows.size < wins.length) winRows.add(randInt(16));
+      const winList = [...winRows];
+      const rows = [];
+      for (let r = 0; r < 16; r++) {
+        const wi = winList.indexOf(r);
+        if (wi >= 0) {
+          const w = wins[wi];
+          let syms;
+          if (w.mult === 2) syms = ["7", "7", "7"];
+          else {
+            const sym = pick(L7_DECOY_ICONS);
+            syms = randInt(100) < 42 ? [sym, "7", sym] : [sym, sym, sym];
+          }
+          rows.push({ idx: r + 1, syms, amt: w.base, mult: w.mult, isWin: true });
+        } else {
+          const a = pick(L7_DECOY_ICONS);
+          let b = pick(L7_DECOY_ICONS);
+          while (b === a) b = pick(L7_DECOY_ICONS);
+          const c = pick(L7_DECOY_ICONS);
+          rows.push({ idx: r + 1, syms: [a, b, c], amt: pick(ticket.decoyPrizes), mult: 1, isWin: false });
         }
-        return { idx: r + 1, nums, amt: pick(ticket.baitAmounts), mult: 1, isWin: false, winAmt: 0 };
-      });
-      return { ticket, serial, secret, totalPrize, level: drawn.level, winNums: [winNum], rows };
+      }
+      return { ticket, totalPrize, level: draw.level, serial, secret, rows };
     }
 
-    // Dual-mode 2026 Horse Zodiac ¥50
-    const poolNums = shuffle(Array.from({ length: 45 }, (_, i) => String(i + 1).padStart(2, "0")));
-    const winNums = poolNums.slice(0, 3);
-    const nonWin = poolNums.slice(3);
-    const horseDecoys = ["福", "旺", "禄", "财", "顺", "吉", "祥", "瑞", "兴", "发"];
-    let z1Prize = 0;
-    let z2Prize = 0;
-    if (totalPrize > 0) {
-      if (totalPrize >= 100 && secureRand() < 0.4) { z1Prize = 50; z2Prize = totalPrize - 50; }
-      else if (secureRand() < 0.5) z1Prize = totalPrize;
-      else z2Prize = totalPrize;
-    }
-    const winRowIdx = z1Prize > 0 ? randInt(0, 3) : -1;
-    const rows = Array.from({ length: 4 }, (_, r) => {
-      const nums = shuffle(nonWin).slice(0, 3).map((n) => ({ text: n, isHit: false, isSpecial: false }));
-      if (r === winRowIdx) {
-        nums[randInt(0, 2)] = { text: pick(winNums), isHit: true, isSpecial: false };
-        return { idx: r + 1, nums, amt: z1Prize, mult: 1, isWin: true, winAmt: z1Prize };
+    // 3. 体彩《幸运大7·草坪版》20元 (4×5=20 cells, 7/77/777 = 1×/2×/3×)
+    if (ticket.type === "turf7") {
+      const wins = splitPrize(totalPrize, 2, [3, 2]);
+      const winIdxs = new Set();
+      while (winIdxs.size < wins.length) winIdxs.add(randInt(20));
+      const idxList = [...winIdxs];
+      const cells = [];
+      for (let i = 0; i < 20; i++) {
+        const wi = idxList.indexOf(i);
+        if (wi >= 0) {
+          const w = wins[wi];
+          const num = w.mult === 3 ? 777 : w.mult === 2 ? 77 : 7;
+          cells.push({ num, text: String(num), amt: w.base, mult: w.mult, isWin: true });
+        } else {
+          let n = randInt(49) + 1;
+          while (n === 7 || n === 17 || n === 27 || n === 37 || n === 47) n = randInt(49) + 1;
+          cells.push({ num: n, text: String(n).padStart(2, "0"), amt: pick(ticket.decoyPrizes), mult: 1, isWin: false });
+        }
       }
-      return { idx: r + 1, nums, amt: pick(ticket.baitAmounts), mult: 1, isWin: false, winAmt: 0 };
-    });
-    const z2Cells = [];
-    if (z2Prize > 0) {
-      if (z2Prize >= 500 && z2Prize % 10 === 0 && secureRand() < 0.45) z2Cells.push({ sym: "🏆", mult: 10, amt: z2Prize / 10, winAmt: z2Prize, isWin: true });
-      else if (z2Prize >= 250 && z2Prize % 5 === 0 && secureRand() < 0.45) z2Cells.push({ sym: "👑", mult: 5, amt: z2Prize / 5, winAmt: z2Prize, isWin: true });
-      else z2Cells.push({ sym: "🐎", mult: 1, amt: z2Prize, winAmt: z2Prize, isWin: true });
+      return { ticket, totalPrize, level: draw.level, serial, secret, cells };
     }
-    while (z2Cells.length < 6) {
-      z2Cells.push({ sym: pick(horseDecoys), mult: 1, amt: pick(ticket.baitAmounts), winAmt: 0, isWin: false });
+
+    // 4. 好运十倍 (Inverted trapezoid 10 rows, 10=×10) & 十倍幸运 (Staircase 10 rows, fish=×10)
+    const isHaoyun = ticket.type === "haoyun";
+    const rowCounts = isHaoyun ? HAOYUN_ROWS.map((x) => x.n) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    let winNum = randInt(58) + 1;
+    while (isHaoyun && winNum === 10) winNum = randInt(58) + 1;
+    const winStr = String(winNum).padStart(2, "0");
+
+    const wins = splitPrize(totalPrize, 2, [10]);
+    const winRows = new Set();
+    while (winRows.size < wins.length) winRows.add(randInt(10));
+    const winList = [...winRows];
+
+    const rows = [];
+    for (let r = 0; r < 10; r++) {
+      const cnt = rowCounts[r];
+      const wi = winList.indexOf(r);
+      const used = new Set();
+      const nums = [];
+      for (let k = 0; k < cnt; k++) {
+        let n = randInt(58) + 1;
+        while (n === winNum || (isHaoyun && n === 10) || used.has(n)) n = randInt(58) + 1;
+        used.add(n);
+        nums.push({ n, text: String(n).padStart(2, "0"), isHit: false, isSpecial: false });
+      }
+      if (wi >= 0) {
+        const w = wins[wi];
+        const pos = randInt(cnt);
+        if (w.mult === 10) {
+          nums[pos] = isHaoyun
+            ? { n: 10, text: "10", isHit: true, isSpecial: true }
+            : { n: -1, text: "FISH", isHit: true, isSpecial: true };
+        } else {
+          nums[pos] = { n: winNum, text: winStr, isHit: true, isSpecial: false };
+        }
+        rows.push({ idx: r + 1, nums, amt: w.base, mult: w.mult, isWin: true });
+      } else {
+        rows.push({ idx: r + 1, nums, amt: pick(ticket.decoyPrizes), mult: 1, isWin: false });
+      }
     }
-    return { ticket, serial, secret, totalPrize, level: drawn.level, winNums, rows, z2Cells: shuffle(z2Cells) };
+    return { ticket, totalPrize, level: draw.level, serial, secret, winNum, winStr, rows };
   }
 
-  // =========================================================================
-  // 4. Web Audio Real-Time Sound Engine
-  // =========================================================================
+  // --------------------------------------------------------------------------
+  // Procedural Web Audio Engine (Velocity-Reactive Scraping, Tear, Flip, Win)
+  // --------------------------------------------------------------------------
   class ScratchAudio {
-    constructor() {
-      this.ctx = null; this.muted = false; this.noiseBuf = null;
-      this.scrapeNode = null; this.scrapeGain = null; this.scrapeFilter = null; this.stopTimer = null;
-    }
+    constructor() { this.ctx = null; this.muted = false; this.noiseBuf = null; this.scrapeNode = null; this.scrapeGain = null; this.stopTimer = null; }
     ensure() {
       if (this.muted) return null;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
       if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
         this.ctx = new AC();
-        const len = Math.floor(this.ctx.sampleRate * 1.5);
-        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < len; i++) {
-          const white = Math.random() * 2 - 1;
-          last = (last + 0.08 * white) / 1.08;
-          const grit = Math.random() < 0.04 ? (Math.random() * 2 - 1) * 0.9 : 0;
-          data[i] = (white * 0.45 + last * 0.8 + grit) * 0.6;
-        }
-        this.noiseBuf = buf;
       }
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      if (!this.noiseBuf) {
+        const len = Math.floor(this.ctx.sampleRate * 1.2);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+      }
       return this.ctx;
     }
-    pulseScrape(speedPx) {
-      const ctx = this.ensure();
-      if (!ctx || !this.noiseBuf) return;
-      const now = ctx.currentTime;
-      if (!this.scrapeNode) {
-        const src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
-        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 1.6;
-        const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1100;
-        const gain = ctx.createGain(); gain.gain.value = 0.0001;
-        src.connect(bp); bp.connect(hp); hp.connect(gain); gain.connect(ctx.destination);
-        src.start();
-        this.scrapeNode = src; this.scrapeFilter = bp; this.scrapeGain = gain;
-      }
-      const norm = Math.min(1, Math.max(0.08, speedPx / 38));
-      this.scrapeGain.gain.cancelScheduledValues(now);
-      this.scrapeGain.gain.setTargetAtTime(0.04 + norm * 0.14, now, 0.02);
-      this.scrapeFilter.frequency.setTargetAtTime(1800 + norm * 2400 + (Math.random() - 0.5) * 350, now, 0.025);
-      clearTimeout(this.stopTimer);
-      this.stopTimer = setTimeout(() => this.stopScrape(), 65);
-    }
-    stopScrape() {
-      if (!this.ctx || !this.scrapeGain) return;
-      const now = this.ctx.currentTime;
-      this.scrapeGain.gain.cancelScheduledValues(now);
-      this.scrapeGain.gain.setTargetAtTime(0.0001, now, 0.03);
-    }
-    playTear() {
-      const ctx = this.ensure();
-      if (!ctx || !this.noiseBuf) return;
-      const now = ctx.currentTime;
-      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass";
-      bp.frequency.setValueAtTime(1400, now); bp.frequency.exponentialRampToValueAtTime(3800, now + 0.16); bp.Q.value = 1.2;
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + 0.21);
-    }
-    playFlip() {
-      const ctx = this.ensure();
-      if (!ctx || !this.noiseBuf) return;
-      const now = ctx.currentTime;
-      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(900, now); bp.frequency.exponentialRampToValueAtTime(2200, now + 0.12);
-      const g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.09, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + 0.15);
-    }
-    playWinFanfare(isBig = false) {
+    pulseScrape(speed = 10) {
       const ctx = this.ensure();
       if (!ctx) return;
+      if (!this.scrapeNode) {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf; src.loop = true;
+        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3400; bp.Q.value = 1.6;
+        const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1500;
+        const g = ctx.createGain(); g.gain.value = 0.0001;
+        src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ctx.destination);
+        src.start();
+        this.scrapeNode = src; this.scrapeGain = g; this.scrapeFilter = bp;
+      }
+      const now = ctx.currentTime;
+      const level = Math.min(0.11, 0.025 + speed * 0.0028);
+      this.scrapeFilter.frequency.setTargetAtTime(2600 + Math.min(2600, speed * 55), now, 0.03);
+      this.scrapeGain.gain.setTargetAtTime(level, now, 0.015);
+      clearTimeout(this.stopTimer);
+      this.stopTimer = setTimeout(() => this.stopScrape(), 95);
+    }
+    stopScrape() {
+      if (this.scrapeGain && this.ctx) this.scrapeGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.03);
+    }
+    playTear() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1600, now); bp.frequency.exponentialRampToValueAtTime(5200, now + 0.14);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(now); src.stop(now + 0.17);
+    }
+    playFlip() {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource(); src.buffer = this.noiseBuf;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(1400, now); lp.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      src.start(now); src.stop(now + 0.16);
+    }
+    playWinFanfare(isBig) {
+      const ctx = this.ensure(); if (!ctx) return;
       const now = ctx.currentTime;
       const notes = isBig ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98] : [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, i) => {
         const osc = ctx.createOscillator(); const g = ctx.createGain();
-        osc.type = isBig ? "triangle" : "sine"; const t0 = now + i * 0.075;
-        osc.frequency.setValueAtTime(freq, t0);
-        g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(isBig ? 0.16 : 0.12, t0 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + (isBig ? 0.5 : 0.34));
-        osc.connect(g); g.connect(ctx.destination); osc.start(t0); osc.stop(t0 + (isBig ? 0.52 : 0.36));
+        osc.type = isBig ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.085);
+        g.gain.setValueAtTime(0.001, now + i * 0.085);
+        g.gain.linearRampToValueAtTime(isBig ? 0.14 : 0.1, now + i * 0.085 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.36);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + i * 0.085); osc.stop(now + i * 0.085 + 0.38);
       });
     }
     playLoseSoft() {
-      const ctx = this.ensure();
-      if (!ctx) return;
+      const ctx = this.ensure(); if (!ctx) return;
       const now = ctx.currentTime;
-      [330, 261.6].forEach((freq, i) => {
+      [330, 277].forEach((freq, i) => {
         const osc = ctx.createOscillator(); const g = ctx.createGain();
-        osc.type = "sine"; const t0 = now + i * 0.09; osc.frequency.setValueAtTime(freq, t0);
-        g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.06, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
-        osc.connect(g); g.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.24);
+        osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        g.gain.setValueAtTime(0.055, now + i * 0.12); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.2);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + i * 0.12); osc.stop(now + i * 0.12 + 0.22);
       });
     }
   }
 
-  // =========================================================================
-  // 5. Persistent Experience Wallet & Tool SVGs
-  // =========================================================================
-  function defaultStats() {
-    return { balance: 1000, bought: 0, spent: 0, won: 0, winCount: 0, bestWin: 0, bestTicket: "", history: [] };
-  }
+  // --------------------------------------------------------------------------
+  // Persistent Wallet & History
+  // --------------------------------------------------------------------------
+  function defaultStats() { return { balance: 1000, spent: 0, won: 0, bought: 0, winCount: 0, bestWin: 0, bestTicket: "", history: [] }; }
   function loadStats() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STATS_KEY) || "null");
-      if (raw && typeof raw === "object") {
-        return { ...defaultStats(), ...raw, history: Array.isArray(raw.history) ? raw.history.slice(0, 60) : [] };
-      }
-    } catch {}
-    return defaultStats();
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return defaultStats(); return Object.assign(defaultStats(), JSON.parse(raw)); }
+    catch { return defaultStats(); }
   }
   function saveStats(st) {
-    try {
-      localStorage.setItem(STATS_KEY, JSON.stringify(st));
-      if (window.desktopWidget && window.desktopWidget.broadcastStorage) window.desktopWidget.broadcastStorage();
-    } catch {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); if (window.CloudSync && typeof window.CloudSync.markDirty === "function") window.CloudSync.markDirty(); }
+    catch {}
   }
 
   const TOOL_SVGS = {
-    coin: `<svg viewBox="0 0 64 64" width="44" height="44"><defs><radialGradient id="sgCoinG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="82%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#64748b"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#sgCoinG)" stroke="#475569" stroke-width="2.5"/><circle cx="32" cy="32" r="24" fill="none" stroke="#f1f5f9" stroke-width="1.5" stroke-dasharray="3 2"/><text x="32" y="38" text-anchor="middle" font-size="22" font-weight="900" fill="#334155" font-family="serif">1元</text><text x="32" y="51" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">YI YUAN</text></svg>`,
-    scraper: `<svg viewBox="0 0 64 64" width="48" height="48"><defs><linearGradient id="sgScrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></linearGradient></defs><path d="M12 10 L52 10 Q56 10 56 15 L50 48 Q49 54 42 54 L22 54 Q15 54 14 48 L8 15 Q8 10 12 10 Z" fill="url(#sgScrG)" stroke="#fde047" stroke-width="2.5"/><rect x="15" y="45" width="34" height="6" rx="2" fill="#e2e8f0"/><text x="32" y="33" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">刮片</text></svg>`,
-    finger: `<svg viewBox="0 0 64 64" width="40" height="40"><circle cx="32" cy="32" r="16" fill="rgba(254,215,170,0.9)" stroke="#9a3412" stroke-width="2.5"/><path d="M22 25 Q32 16 42 25 L41 31 Q32 25 23 31 Z" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/></svg>`,
+    coin: `<svg viewBox="0 0 44 44" width="44" height="44"><defs><radialGradient id="sgC" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="85%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#64748b"/></radialGradient></defs><circle cx="22" cy="22" r="19.5" fill="url(#sgC)" stroke="#e2e8f0" stroke-width="2"/><circle cx="22" cy="22" r="15.5" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2"/><text x="22" y="27" text-anchor="middle" font-size="14" font-weight="900" fill="#334155">1元</text></svg>`,
+    scraper: `<svg viewBox="0 0 44 44" width="44" height="44"><rect x="6" y="10" width="32" height="24" rx="4" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><rect x="6" y="15" width="32" height="5" fill="#78350f"/><text x="22" y="30" text-anchor="middle" font-size="9" font-weight="900" fill="#fffbeb">刮卡器</text></svg>`,
+    finger: `<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="13" fill="rgba(253,186,116,0.9)" stroke="#fff7ed" stroke-width="2"/><circle cx="22" cy="18" r="6" fill="rgba(255,255,255,0.45)"/></svg>`,
   };
 
-  // =========================================================================
-  // 6. Mountable 1:1 Scratch Hall Component
-  // =========================================================================
+  // Image preload cache for zero-flicker foil painting
+  const IMG_CACHE = new Map();
+  function loadImg(src) {
+    if (IMG_CACHE.has(src)) return IMG_CACHE.get(src);
+    const p = new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+    IMG_CACHE.set(src, p);
+    return p;
+  }
+
+  // --------------------------------------------------------------------------
+  // Mount Controller
+  // --------------------------------------------------------------------------
   function mount(container, opts = {}) {
     if (!container) return null;
-    const standalone = Boolean(opts.standalone);
+    const standalone = !!opts.standalone;
     const audio = new ScratchAudio();
     let stats = loadStats();
-    let activeTicketId = opts.ticketId || TICKETS[0].id;
-    let gemVariant = "sapphire"; // sapphire | ruby for lucky7-10
+    let activeTicketId = (opts.ticketId && TICKETS.some((t) => t.id === opts.ticketId)) ? opts.ticketId : TICKETS[0].id;
+    let gemVariant = "sapphire";
     let currentFace = null;
     let revealed = false;
     let isFlipped = false;
-    let scratchedRatio = 0;
     let tool = "coin";
     let sideTab = "tiers";
     let bookState = null;
@@ -816,12 +626,15 @@
     let fxCtx = null;
     let foilW = 0;
     let foilH = 0;
+    let initialOpaque = 1;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let securityScratched = false;
     let sweepTimer = null;
     let toastTimer = null;
+    let resizeObs = null;
 
     const getTicket = () => TICKETS.find((t) => t.id === activeTicketId) || TICKETS[0];
+    const getTicketImgSrc = (t) => (t.id === "lucky7-10" && gemVariant === "ruby" ? t.imgRuby : t.img);
 
     container.innerHTML = `
       <div class="sg-root ${standalone ? "sg-standalone" : ""}" id="sgRoot">
@@ -830,10 +643,10 @@
             <div class="sg-brand-badge">刮</div>
             <div>
               <div class="sg-brand-title">
-                <span>1:1 真实刮刮乐体验厅</span>
-                <span class="sg-rtp-pill">10款真票 · 含幸运7全系 · 65%返奖率</span>
+                <span>1:1 真票切图刮刮乐体验厅</span>
+                <span class="sg-rtp-pill">6款王牌真票 · 0px精准套印 · 65%返奖率</span>
               </div>
-              <div class="sg-brand-sub">还原真实正反面票样 · 喜字/四叶草/宝石定制覆膜 · 水波纹防伪底纸 · 3D翻看背面</div>
+              <div class="sg-brand-sub">高清真票原图切图 · 真实防伪水波纹/等高线底纸 · 黑线描图符与拼音喷码 · 3D翻看官方背面</div>
             </div>
           </div>
           <div class="sg-wallet-bar">
@@ -864,6 +677,7 @@
             </div>
 
             <div class="sg-book-banner" data-sg="bookBanner" hidden></div>
+            <div class="sg-ticket-subbar" data-sg="ticketSubbar"></div>
             <div class="sg-ticket-stage" data-sg="ticketStage"></div>
 
             <div class="sg-progress-hint">
@@ -897,7 +711,7 @@
               </div>
               <div class="sg-kpi-grid" data-sg="kpiGrid"></div>
               <div class="sg-notice-tip">
-                💡 <b>1:1 真实还原提示：</b>点击上方 <b>「🔄 翻看背面」</b> 可翻转查看与实体店一致的白底黑字官方背面（含完整奖级表、购票须知、可填写兑奖签名栏与条形码）。所有票种严格按法定 <b>65.00% 返奖率</b> 随机出票！
+                💡 <b>实体票工艺提示：</b>按住硬币只在覆膜区刮开，票面外框/插画区不会误伤；点击票面下方<b>「保安区」</b>有实体店彩蛋，点击<b>「🔄 翻看背面」</b>可查看 1:1 白底黑字官方背面并签名留念！
               </div>
             </div>
           </div>
@@ -919,15 +733,13 @@
 
     function renderShelf() {
       q("shelf").innerHTML = TICKETS.map((t) => `
-        <button type="button" class="sg-ticket-tab ${t.id === activeTicketId ? "active" : ""}"
-          data-sg-pick="${t.id}"
-          style="--tab-accent:${t.accent};--tab-bg-a:${t.bgA};--tab-bg-b:${t.bgB};--tab-grad:${t.grad}">
-          <div class="sg-tab-badge"><span>¥${t.price}</span><small>${t.orgShort}</small></div>
+        <button type="button" class="sg-ticket-tab ${t.id === activeTicketId ? "active" : ""}" data-sg-pick="${t.id}">
+          <div class="sg-tab-thumb"><img src="${getTicketImgSrc(t)}" alt="${t.name}" loading="lazy" /></div>
           <div class="sg-tab-info">
             <div class="sg-tab-name">${t.name}</div>
             <div class="sg-tab-meta">
+              <span class="sg-tab-price">¥${t.price}</span>
               <span class="sg-tab-org ${t.isTc ? "is-tc" : ""}">${t.orgShort}</span>
-              ${t.isNew ? '<span class="sg-tab-new">新</span>' : ""}
               <span>${t.maxLabel}</span>
             </div>
           </div>
@@ -963,7 +775,7 @@
       root.querySelectorAll("[data-sg-stab]").forEach((b) => b.classList.toggle("active", b.dataset.sgStab === sideTab));
       if (sideTab === "tiers") {
         const totalWin = t.tiers.reduce((a, b) => a + b.count, 0);
-        q("sideTitle").textContent = `《${t.name}》真实奖级表`;
+        q("sideTitle").textContent = `《${t.name}》官方奖级表`;
         q("sideSub").textContent = `面值 ¥${t.price} · 中奖面 ${((totalWin / POOL_SIZE) * 100).toFixed(2)}% · 返奖率 65.00%`;
         q("sideBody").innerHTML = `
           <table class="sg-tier-table">
@@ -978,12 +790,12 @@
           </table>`;
       } else {
         q("sideTitle").textContent = "最近刮票历史记录";
-        q("sideSub").textContent = `共记录最近 ${stats.history.length} 张（自动保存）`;
+        q("sideSub").textContent = `共记录最近 ${stats.history.length} 张（支持口令云同步）`;
         q("sideBody").innerHTML = !stats.history.length
           ? `<div style="padding:24px 0;text-align:center;color:#94a3b8;font-size:12px;">还没有刮票记录，快用硬币刮开第一张吧！</div>`
           : `<div class="sg-hist-list">${stats.history.map((h) => `
               <div class="sg-hist-item ${h.prize > 0 ? "is-win" : ""}">
-                <div class="sg-hist-left"><div class="sg-hist-name">${h.name} · ¥${h.price}</div><div class="sg-hist-meta">${h.time} · ${h.level}${h.tax > 0 ? ` · 扣税¥${h.tax}` : ""}</div></div>
+                <div><div class="sg-hist-name">${h.name} · ¥${h.price}</div><div class="sg-hist-meta">${h.time} · ${h.level}${h.tax > 0 ? ` · 扣税¥${h.tax}` : ""}</div></div>
                 <div class="sg-hist-amt ${h.prize > 0 ? "win" : "lose"}">${h.prize > 0 ? `+${fmtPrize(h.prize)}` : "未中奖"}</div>
               </div>`).join("")}</div>`;
       }
@@ -997,363 +809,381 @@
       el.innerHTML = `<span>📦 整本连刮：第 <b>${bookState.idx} / ${bookState.total}</b> 张</span><span>投入 ¥${bookState.spent} · 已中 <b>¥${bookState.won}</b> (${net >= 0 ? "+" : ""}${net})</span>`;
     }
 
-    function buildBannerHtml(t) {
-      if (t.id === "lucky7-20") {
-        return `
-          <div class="sg-turf7-hero">
-            <div class="sg-turf7-glyph">7</div>
-            <div class="sg-turf7-side">
-              <div class="sg-turf7-name">幸运大 7 · 草坪版</div>
-              <div class="sg-turf7-sub">刮出「7」×1 ·「77」×2 ·「777」×3</div>
-            </div>
-          </div>`;
-      }
-      if (t.id === "lucky7-10" || t.id === "lucky7-5") {
-        return `
-          <div class="sg-gem7-hero">
-            <span style="font-size:20px;">💎</span>
-            <span class="sg-gem7-num">7</span>
-            <span class="sg-t-title" style="font-size:25px;letter-spacing:3px;">乐无穷</span>
-            <span style="font-size:20px;">💎</span>
-          </div>
-          <div class="sg-t-subtitle">${t.ruleShort}</div>`;
-      }
-      return `
-        ${t.idioms ? `<div class="sg-xxf-idioms">${t.idioms.map((w) => `<span class="sg-xxf-idiom-tag">${w}</span>`).join("")}</div>` : ""}
-        <div class="sg-t-title">${t.name}</div>
-        <div class="sg-t-subtitle">${t.ruleShort}</div>`;
+    function renderSubbar() {
+      const t = getTicket();
+      const gemBtn = t.id === "lucky7-10"
+        ? `<button type="button" class="sg-variant-btn" data-sg-act="toggle-gem">${gemVariant === "sapphire" ? "💎 切换红宝石版" : "💎 切换蓝宝石版"}</button>`
+        : "";
+      q("ticketSubbar").innerHTML = `<span>🎯 ${t.ruleShort}</span>${gemBtn}`;
     }
 
-    function buildUnderlayHtml(face) {
+    function zoneStyle(z) {
+      const base = `left:${(z.x * 100).toFixed(3)}%;top:${(z.y * 100).toFixed(3)}%;width:${(z.w * 100).toFixed(3)}%;height:${(z.h * 100).toFixed(3)}%;`;
+      if (!z.poly) return base;
+      const pts = z.poly.map(([px, py]) => `${(((px - z.x) / z.w) * 100).toFixed(2)}% ${(((py - z.y) / z.h) * 100).toFixed(2)}%`).join(", ");
+      return `${base}clip-path:polygon(${pts});`;
+    }
+
+    function scatterSecretHtml(secret) {
+      const ch = secret.split("");
+      return `
+        <span class="sg-sec-ch" style="left:19%;top:45%">${ch[0] || "V"}</span>
+        <span class="sg-sec-ch" style="left:53%;top:38%">${ch[1] || "0"}</span>
+        <span class="sg-sec-ch" style="left:77%;top:53%">${ch[2] || "0"}</span>`;
+    }
+
+    function buildZonesHtml(face) {
       const t = face.ticket;
-      if (t.type === "symbol-grid") {
-        return `
-          <div class="sg-cell-grid cols-${t.cols}">
-            ${face.cells.map((c) => `
-              <div class="sg-cell ${t.sizeClass || ""}" data-win-cell="${c.isWin ? "1" : "0"}">
-                ${c.mult > 1 ? `<span class="sg-cell-mult">×${c.mult}</span>` : ""}
-                <div class="sg-cell-sym">${c.sym}</div>
-                <div class="sg-cell-amt">${fmtPrize(c.amt)}</div>
-                ${t.cols <= 5 ? `<div class="sg-cell-amt-cn">${cnMoney(c.amt)}</div>` : ""}
-              </div>`).join("")}
-          </div>
-          <div class="sg-secret-code">${face.secret}</div>`;
-      }
+      const paperCls = t.isTc ? "sg-paper-tc" : "sg-paper-fc";
 
-      if (t.type === "lucky7-rows") {
+      // 1. 喜相逢 10 / 20
+      if (t.type === "xxf") {
+        const z = t.zones[0];
         return `
-          <div class="sg-l7-grid ${t.twoCols ? "" : "cols-1"}">
-            ${face.rows.map((r) => `
-              <div class="sg-l7-row" data-win-cell="${r.isWin ? "1" : "0"}">
-                <span class="sg-l7-idx">${String(r.idx).padStart(2, "0")}</span>
-                <div class="sg-l7-syms">
-                  ${r.syms.map((s) => `<span class="sg-l7-tok ${s === "7" ? "is-7" : ""}">${s}</span>`).join("")}
-                </div>
-                <span class="sg-l7-prize">${fmtPrize(r.amt)}${r.mult > 1 ? "×2" : ""}</span>
-              </div>`).join("")}
-          </div>
-          <div class="sg-secret-code">${face.secret}</div>`;
-      }
-
-      if (t.type === "match-3") {
-        return `
-          <div class="sg-cell-grid cols-3">
-            ${face.cells.map((c) => `
-              <div class="sg-cell is-match3" data-win-cell="${c.isWin ? "1" : "0"}">
-                <div class="sg-cell-sym">${fmtPrize(c.amt)}</div>
-                <div class="sg-cell-amt-cn" style="margin-top:4px;font-size:10px;">${cnMoney(c.amt)}</div>
-              </div>`).join("")}
-          </div>
-          <div class="sg-secret-code">${face.secret}</div>`;
-      }
-
-      if (t.type === "step-rows") {
-        const winBadge = `
-          <div class="sg-win-badge-box ${t.isTc ? "is-tc" : ""}">
-            <span class="sg-win-badge-lb">中奖号码</span>
-            <span class="sg-win-ball">${face.winNums[0]}</span>
-          </div>`;
-        const rowsHtml = face.rows.map((r) => `
-          <div class="sg-step-row" data-win-cell="${r.isWin ? "1" : "0"}">
-            <span class="sg-row-idx">${t.isTc ? `游戏${r.idx}` : `第${r.idx}行`}</span>
-            <div class="sg-row-nums ${t.shape === "stair" ? "is-right" : ""}">
-              ${r.nums.map((n) => `<span class="sg-num-tok" data-hit-tok="${n.isHit ? "1" : "0"}" data-sp-tok="${n.isSpecial ? "1" : "0"}">${n.text}</span>`).join("")}
+          <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(z)}">
+            <div class="sg-grid-xxf ${t.rows === 5 ? "r5c5" : "r2c5"}">
+              ${face.cells.map((c) => `
+                <div class="sg-p-cell" data-win-cell="${c.isWin ? "1" : "0"}">
+                  ${PRINT_ICONS[c.icon]}
+                  <div class="sg-p-amt">${fmtPrize(c.amt)}</div>
+                  <div class="sg-p-py">${prizePinyin(c.amt)}</div>
+                </div>`).join("")}
             </div>
-            <span class="sg-row-prize">${fmtPrize(r.amt)}${r.mult > 1 ? "×10" : ""}</span>
-          </div>`).join("");
-
-        return `
-          ${t.winPos === "top-right" ? `<div class="sg-step-top"><span style="font-size:10px;font-weight:800;color:#065f46;">我的号码（正阶梯 8 场）</span>${winBadge}</div>` : ""}
-          <div class="sg-step-rows">${rowsHtml}</div>
-          ${t.winPos === "bottom-left" ? `<div class="sg-step-bottom">${winBadge}<span style="font-size:10px;font-weight:800;color:#991b1b;">🏺 聚宝盆 · 刮出「10」中十倍</span></div>` : ""}
-          <div class="sg-secret-code">${face.secret}</div>`;
+            ${scatterSecretHtml(face.secret)}
+          </div>`;
       }
 
-      // Dual horse 50
+      // 2. 福彩《7乐无穷》10元 (2 separate column zones keeping real 01..16 numbers on ticket!)
+      if (t.type === "lucky7-10") {
+        const renderCol = (z, slice, showSec) => `
+          <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(z)}">
+            <div class="sg-l7-col">
+              ${slice.map((r) => `
+                <div class="sg-l7-r" data-win-cell="${r.isWin ? "1" : "0"}">
+                  <div class="sg-l7-syms">
+                    ${r.syms.map((s) => s === "7"
+                      ? `<div class="sg-l7-sym is-7">7</div>`
+                      : `<div class="sg-l7-sym">${PRINT_ICONS[s]}</div>`).join("")}
+                  </div>
+                  <div class="sg-l7-pr">
+                    <div class="sg-p-amt">${fmtPrize(r.amt)}</div>
+                    <div class="sg-p-py">${prizePinyin(r.amt)}</div>
+                  </div>
+                </div>`).join("")}
+            </div>
+            ${showSec ? scatterSecretHtml(face.secret) : ""}
+          </div>`;
+        return renderCol(t.zones[0], face.rows.slice(0, 8), true) + renderCol(t.zones[1], face.rows.slice(8, 16), false);
+      }
+
+      // 3. 体彩《幸运大7》20元草坪版 (4×5 Grid)
+      if (t.type === "turf7") {
+        const z = t.zones[0];
+        return `
+          <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(z)}">
+            <div class="sg-grid-t7">
+              ${face.cells.map((c) => `
+                <div class="sg-t7-cell" data-win-cell="${c.isWin ? "1" : "0"}">
+                  <div class="sg-t7-num ${c.mult > 1 ? "is-777" : ""}">${c.text}</div>
+                  <div class="sg-t7-num-py">${numPinyin(c.num)}</div>
+                  <div class="sg-t7-amt">${fmtPrize(c.amt)}</div>
+                  <div class="sg-p-py">${prizePinyin(c.amt)}</div>
+                </div>`).join("")}
+            </div>
+            ${scatterSecretHtml(face.secret)}
+          </div>`;
+      }
+
+      // 4. 福彩《好运十倍》10元 (Inverted trapezoid 10 rows + Bottom-left 中奖号码)
+      if (t.type === "haoyun") {
+        const zm = t.zones[0], zw = t.zones[1];
+        const rowsHtml = face.rows.map((r, i) => {
+          const spec = HAOYUN_ROWS[i];
+          const topPct = i * 10;
+          const leftPct = ((spec.l - zm.x) / zm.w) * 100;
+          const widthPct = ((spec.r - spec.l) / zm.w) * 100;
+          return `
+            <div class="sg-hy-row" data-win-cell="${r.isWin ? "1" : "0"}"
+                 style="top:${topPct}%;height:10%;left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%;">
+              <div class="sg-hy-nums">
+                ${r.nums.map((nm) => `
+                  <div class="sg-hy-tok" data-hit-tok="${nm.isHit ? "1" : "0"}" data-sp-tok="${nm.isSpecial ? "1" : "0"}">
+                    <b>${nm.text}</b><small>${numPinyin(nm.n)}</small>
+                  </div>`).join("")}
+              </div>
+              <div class="sg-hy-pr">
+                <div class="sg-p-amt">${fmtPrize(r.amt)}</div>
+                <div class="sg-p-py">${prizePinyin(r.amt)}</div>
+              </div>
+            </div>`;
+        }).join("");
+        return `
+          <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(zm)}">
+            ${rowsHtml}
+            ${scatterSecretHtml(face.secret)}
+          </div>
+          <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(zw)}">
+            <div class="sg-winbox-inner"><b>${face.winStr}</b><small>${numPinyin(face.winNum)}</small></div>
+          </div>`;
+      }
+
+      // 5. 体彩《十倍幸运》10元 (Top-right 中奖号码 + 10-row staircase)
+      const zw = t.zones[0], zm = t.zones[1];
       return `
-        <div class="sg-zone-header"><span class="sg-zone-tag">玩法一 · 幸运马蹄（中奖号码）</span></div>
-        <div class="sg-win-nums-bar">${face.winNums.map((n) => `<div class="sg-win-ball">${n}</div>`).join("")}</div>
-        <div class="sg-step-rows">
-          ${face.rows.map((r) => `
-            <div class="sg-step-row" data-win-cell="${r.isWin ? "1" : "0"}">
-              <span class="sg-row-idx">马蹄${r.idx}</span>
-              <div class="sg-row-nums">${r.nums.map((n) => `<span class="sg-num-tok" data-hit-tok="${n.isHit ? "1" : "0"}">${n.text}</span>`).join("")}</div>
-              <span class="sg-row-prize">${fmtPrize(r.amt)}</span>
-            </div>`).join("")}
+        <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(zw)}">
+          <div class="sg-winbox-inner"><b>${face.winStr}</b><small>${numPinyin(face.winNum)}</small></div>
         </div>
-        <div class="sg-dual-divider">
-          <div class="sg-zone-header"><span class="sg-zone-tag">玩法二 · 马到成功（🐎×1 · 👑×5 · 🏆×10）</span></div>
-          <div class="sg-cell-grid cols-3">
-            ${face.z2Cells.map((c) => `
-              <div class="sg-cell is-compact" data-win-cell="${c.isWin ? "1" : "0"}">
-                ${c.mult > 1 ? `<span class="sg-cell-mult">×${c.mult}</span>` : ""}
-                <div class="sg-cell-sym">${c.sym}</div>
-                <div class="sg-cell-amt">${fmtPrize(c.amt)}</div>
+        <div class="sg-zone-underlay ${paperCls}" style="${zoneStyle(zm)}">
+          <div class="sg-sb-rows">
+            ${face.rows.map((r) => `
+              <div class="sg-sb-row" data-win-cell="${r.isWin ? "1" : "0"}">
+                <div class="sg-sb-nums">
+                  ${r.nums.map((nm) => `
+                    <div class="sg-sb-tok" data-hit-tok="${nm.isHit ? "1" : "0"}" data-sp-tok="${nm.isSpecial ? "1" : "0"}">
+                      ${nm.text === "FISH" ? PRINT_ICONS.fish : `<b>${nm.text}</b><small>${numPinyin(nm.n)}</small>`}
+                    </div>`).join("")}
+                </div>
+                <div class="sg-sb-pr">
+                  <div class="sg-p-amt">${fmtPrize(r.amt)}</div>
+                  <div class="sg-p-py">${prizePinyin(r.amt)}</div>
+                </div>
               </div>`).join("")}
           </div>
-        </div>
-        <div class="sg-secret-code">${face.secret}</div>`;
+          ${scatterSecretHtml(face.secret)}
+        </div>`;
     }
 
-    // 1:1 Authentic Official White-Paper Back Side (福彩 vs 体彩)
+    // 1:1 Official White-Paper Back Face (Matching Real 福彩/体彩 Back Specification)
     function buildBackHtml(face) {
       const t = face.ticket;
-      const charity = (t.price * 0.2).toFixed(1);
       const notices = t.isTc
         ? [
-            "本彩票为即开型体育彩票，不记名、不挂失，为兑奖唯一凭证。",
-            "未满 18 周岁未成年人不得购买彩票及兑奖。",
-            "保安区覆盖膜刮开无效，兑奖前请勿损毁或私自刮开保安区。",
-            "兑奖期限为本款彩票停止销售之日起 60 个自然日内，逾期作弃奖处理。",
-            "单注中奖金额超过 10,000 元须依法缴纳 20% 个人偶然所得税。",
-            "彩票销售资金中 65% 返奖、20% 为体育彩票公益金、15% 为发行费。",
+            "本彩票为即开型体育彩票，凡购票者即视为同意并遵守本彩票游戏规则及本须知全部内容。",
+            "保安区是验奖专用区域，供验奖时刮开使用，购票者不得刮开。",
+            "非因购票者原因造成覆膜撕不开或符码残缺，由销售网点确认后收回并退换等值彩票。",
+            "彩票是兑奖唯一凭证，因污损无法识别或保安区裸露的不予兑奖。",
+            "严禁向未满 18 周岁未成年人销售彩票和兑奖。",
+            "兑奖期自停售公告之日起 60 个自然日内；单注超 10,000 元依法纳税 20%。",
+            "本票法定返奖率 65%，其中 20% 筹集为国家体育彩票公益金。",
           ]
         : [
-            "本彩票为中国福利彩票即开型彩票，妥善保管，因污损无法识别不予兑奖。",
-            "严禁向未满 18 周岁未成年人销售彩票和兑奖。",
-            "保安区印有验奖二维码及验证码，刮开无效，网点有权拒绝兑付。",
-            "自停止销售公告之日起 60 个自然日内凭原票兑奖，逾期视为弃奖。",
-            "中奖金额 10,000 元及以下可在任意福彩网点通兑；超万元须依法纳税 20%。",
-            "本票法定返奖率 65%，其中 20% 筹集为社会福利公益金。",
+            "本彩票为即开型福利彩票，凡购票者即视为同意并遵守本彩票游戏规则及本须知全部内容。",
+            "保安区是验奖专用区域，供验奖时刮开使用，购票者不得刮开。",
+            "非因购票者原因造成刮开区覆盖膜撕不开、兑奖符号残缺不清的，由销售单位确认退换。",
+            "彩票是兑奖的唯一凭证，因污损无法识别或保安区裸露的，不予兑奖。",
+            "未成年人不得购买彩票、不得参与兑奖。",
+            "中奖金额以保安区内二维条形码验证为准；单注超 10,000 元依法缴纳 20% 个税。",
+            "中国福利彩票发行管理中心为本彩票发行机构，法定返奖率 65%，公益金 20%。",
           ];
 
       return `
-        <div class="sg-back-card ${t.isTc ? "is-tc" : ""}">
-          <div class="sg-back-corner-cut">${t.isTc ? "🔞 禁止未成年人购彩" : "✂ 剪角作废"}</div>
+        <div class="sg-back-card">
+          <div class="sg-back-cut">${t.isTc ? "🔞 未成年禁购" : "✂ 剪角作废"}</div>
           <div class="sg-back-watermark">¥${t.price}</div>
 
-          <div class="sg-back-head">
-            <div class="sg-back-org">${t.isTc ? "中国体育彩票 · 顶呱刮" : "中国福利彩票 · 刮刮乐"}《${t.name}》</div>
-            <div class="sg-back-charity">❤️ 感谢您为公益事业贡献 ¥${charity} 元</div>
-          </div>
-
-          <div class="sg-back-grid">
+          <div class="sg-back-top">
             <div>
-              <div class="sg-back-sec-title">${t.isTc ? "购彩须知" : "购票须知"}</div>
-              <ol class="sg-back-list">${notices.map((n) => `<li>${n}</li>`).join("")}</ol>
-              <div class="sg-back-sec-title" style="margin-top:6px;">游戏规则</div>
-              <div style="font-size:9.5px;color:#334155;">${t.ruleShort}。本游戏共设 ${t.tiers.length} 个奖级，最高奖金 ${t.maxLabel}。</div>
+              <div class="sg-back-h">${t.isTc ? "购 彩 须 知" : "购 票 须 知"}</div>
+              <ol class="sg-back-ol">${notices.map((n) => `<li>${n}</li>`).join("")}</ol>
             </div>
             <div>
-              <div class="sg-back-sec-title">奖级构成表（100万张/组）</div>
-              <table class="sg-back-table">
-                <thead><tr><th>奖级</th><th style="text-align:right">奖金(元)</th><th style="text-align:right">注数</th></tr></thead>
+              <div class="sg-back-h">奖级构成表</div>
+              <table class="sg-back-tbl">
+                <thead><tr><th>奖级</th><th>中奖金额</th></tr></thead>
                 <tbody>
-                  ${t.tiers.map((tr) => `<tr><td>${tr.level}</td><td class="r">${tr.prize.toLocaleString()}</td><td class="r">${tr.count.toLocaleString()}</td></tr>`).join("")}
+                  ${t.tiers.map((tr, i) => `<tr><td>${i + 1}</td><td class="r">${tr.prize.toLocaleString()}元</td></tr>`).join("")}
                 </tbody>
               </table>
+              <div style="text-align:right;font-size:10px;font-weight:800;margin-top:3px;">${t.name}</div>
+            </div>
+          </div>
+
+          <div class="sg-back-mid">
+            <div>
+              <div class="sg-back-h">游 戏 规 则</div>
+              <div class="sg-back-rules">刮开覆盖膜，${t.ruleShort}。本游戏共设 ${t.tiers.length} 个奖级，最高奖金 ${t.maxLabel}。</div>
+            </div>
+            <div class="sg-back-barcode-wrap">
+              <div class="sg-back-barcode"></div>
+              <div class="sg-back-bnum">${face.serial}</div>
             </div>
           </div>
 
           <div class="sg-back-sign">
-            <label>兑奖人姓名：<input type="text" placeholder="中奖可在此签名" /></label>
-            <label>联系电话：<input type="text" placeholder="选填" /></label>
-            <label style="grid-column:1 / -1;">身份证号码：<input type="text" placeholder="单票超万元凭有效身份证件至中心兑奖" /></label>
+            <label>兑奖人姓名：<input type="text" placeholder="中奖可在此签名留念" /></label>
+            <label>身份证号码：<input type="text" placeholder="单票超万元凭有效身份证件至中心兑奖" /></label>
           </div>
 
           <div class="sg-back-foot">
-            <div>
-              <div class="sg-back-slogan">${t.isTc ? "公益体彩 乐善人生 · 相信自己 顶呱刮" : "扶老 · 助残 · 救孤 · 济困"}</div>
-              <div style="font-size:9px;color:#94a3b8;margin-top:2px;">${t.isTc ? "国家体育总局体育彩票管理中心监制" : "中国福利彩票发行管理中心监制"} · 仅供模拟娱乐</div>
-            </div>
-            <div>
-              <div class="sg-barcode-bars"></div>
-              <div class="sg-barcode-num">${face.serial}</div>
+            <div class="sg-back-slogan">${t.isTc ? "公益体彩 乐善人生" : "扶老 助残 救孤 济困"}</div>
+            <div class="sg-back-orgfoot">
+              <span>${t.isTc ? "国家体育总局体育彩票管理中心发行" : "中国福利彩票发行管理中心发行"}</span>
+              <span>模拟体验</span>
             </div>
           </div>
         </div>`;
     }
 
-    // Paint 1:1 Authentic Custom Foil Coating per Ticket on Canvas!
-    function paintFoil(canvas, ticket) {
+    // Clip Helper for Rectangle or Polygon Zone
+    function clipZone(ctx, z, w, h) {
+      ctx.beginPath();
+      if (z.poly) {
+        z.poly.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px * w, py * h);
+          else ctx.lineTo(px * w, py * h);
+        });
+        ctx.closePath();
+      } else {
+        ctx.rect(z.x * w, z.y * h, z.w * w, z.h * h);
+      }
+      ctx.clip();
+    }
+
+    // Paint 0px Coordinate-Locked Authentic Foil Coating!
+    async function paintFoil(canvas, ticket) {
       const rect = canvas.getBoundingClientRect();
       foilW = Math.max(200, Math.round(rect.width));
-      foilH = Math.max(150, Math.round(rect.height));
+      foilH = Math.max(260, Math.round(rect.height));
       canvas.width = Math.round(foilW * dpr);
       canvas.height = Math.round(foilH * dpr);
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, foilW, foilH);
       ctx.globalCompositeOperation = "source-over";
 
-      // 1. Metallic latex foil base
-      const g = ctx.createLinearGradient(0, 0, foilW, foilH);
-      if (ticket.foilTone === "gold") {
-        g.addColorStop(0, "#d8bc7c"); g.addColorStop(0.28, "#f3df9e");
-        g.addColorStop(0.52, "#c6a35c"); g.addColorStop(0.76, "#ecd694"); g.addColorStop(1, "#b48d44");
-      } else {
-        g.addColorStop(0, "#aeb6c2"); g.addColorStop(0.25, "#dfe5ed");
-        g.addColorStop(0.5, "#9ca5b3"); g.addColorStop(0.78, "#d4dbe4"); g.addColorStop(1, "#8d97a6");
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, foilW, foilH);
+      const img = ticket.foilMode === "image" ? await loadImg(getTicketImgSrc(ticket)) : null;
 
-      // 2. Brushed diagonal sheen + micro metallic grain
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 1;
-      for (let x = -foilH; x < foilW + foilH; x += 6) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + foilH * 0.45, foilH); ctx.stroke();
-      }
-      for (let i = 0; i < 600; i++) {
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.18)" : "rgba(15,23,42,0.09)";
-        ctx.fillRect(Math.random() * foilW, Math.random() * foilH, 1.4, 1.4);
-      }
+      for (const z of ticket.zones) {
+        ctx.save();
+        clipZone(ctx, z, foilW, foilH);
+        const zx = z.x * foilW, zy = z.y * foilH, zw = z.w * foilW, zh = z.h * foilH;
 
-      // 3. Custom 1:1 Authentic Printed Foil Medallions per Real Ticket!
-      if (ticket.foilStyle === "xi-coins") {
-        // Real 喜相逢: circular royal-blue-rimmed red-gold "喜" medallions!
-        const cols = ticket.cols;
-        const rows = Math.ceil(ticket.cells / cols);
-        const cw = foilW / cols;
-        const ch = foilH / rows;
-        const rad = Math.min(cw, ch) * 0.37;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const cx = c * cw + cw / 2;
-            const cy = r * ch + ch / 2;
-            ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-            ctx.fillStyle = "#b91c1c"; ctx.fill();
-            ctx.lineWidth = Math.max(1.5, rad * 0.13); ctx.strokeStyle = "#1d4ed8"; ctx.stroke();
-            ctx.beginPath(); ctx.arc(cx, cy, rad * 0.82, 0, Math.PI * 2);
-            ctx.lineWidth = 1; ctx.strokeStyle = "#fde047"; ctx.stroke();
-            ctx.fillStyle = "#fef08a";
-            ctx.font = `900 ${Math.max(10, Math.round(rad * 1.05))}px "STKaiti", "KaiTi", serif`;
+        if (ticket.foilMode === "image" && img) {
+          // 100% REAL ORIGINAL PRINTED FOIL FROM OFFICIAL PHOTO — 0px SEAM!
+          ctx.drawImage(
+            img,
+            z.x * img.naturalWidth, z.y * img.naturalHeight,
+            z.w * img.naturalWidth, z.h * img.naturalHeight,
+            zx, zy, zw, zh
+          );
+          // Subtle metallic latex micro-sheen
+          const sheen = ctx.createLinearGradient(zx, zy, zx + zw, zy + zh);
+          sheen.addColorStop(0, "rgba(255,255,255,0.08)");
+          sheen.addColorStop(0.5, "rgba(255,255,255,0)");
+          sheen.addColorStop(1, "rgba(0,0,0,0.06)");
+          ctx.fillStyle = sheen;
+          ctx.fillRect(zx, zy, zw, zh);
+        } else if (ticket.foilMode === "turf7-coins") {
+          // Authentic 体彩《7》20元 silver-white metallic latex with 4×5 bold dark-ink "¥" circles!
+          const g = ctx.createLinearGradient(zx, zy, zx + zw, zy + zh);
+          g.addColorStop(0, "#cfd6de"); g.addColorStop(0.35, "#e7ecf1");
+          g.addColorStop(0.65, "#bfc8d2"); g.addColorStop(1, "#dce3ea");
+          ctx.fillStyle = g;
+          ctx.fillRect(zx, zy, zw, zh);
+          // Subtle diagonal brushed silver texture
+          ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1;
+          for (let x = zx - zh; x < zx + zw + zh; x += 6) {
+            ctx.beginPath(); ctx.moveTo(x, zy); ctx.lineTo(x + zh * 0.4, zy + zh); ctx.stroke();
+          }
+          // 4×5 crisp black circular "¥" medallions dead-center over every cell!
+          const cw = zw / 5, ch = zh / 4, rad = Math.min(cw, ch) * 0.36;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 5; c++) {
+              const cx = zx + c * cw + cw / 2, cy = zy + r * ch + ch / 2;
+              ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+              ctx.fillStyle = "#18202c"; ctx.fill();
+              ctx.lineWidth = 1.4; ctx.strokeStyle = "#f1f5f9"; ctx.stroke();
+              ctx.fillStyle = "#e2e8f0";
+              ctx.font = `900 ${Math.round(rad * 1.15)}px Arial, sans-serif`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText("¥", cx, cy + 1);
+            }
+          }
+        } else {
+          // Authentic 福彩《好运十倍》brushed gold-silver embossed foil clipped to exact trapezoid & winbox!
+          const g = ctx.createLinearGradient(zx, zy, zx + zw, zy + zh);
+          g.addColorStop(0, "#d9bf7a"); g.addColorStop(0.3, "#f5e3a8");
+          g.addColorStop(0.55, "#c5a154"); g.addColorStop(0.82, "#ebd48e"); g.addColorStop(1, "#b1893e");
+          ctx.fillStyle = g;
+          ctx.fillRect(zx, zy, zw, zh);
+          ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1;
+          for (let x = zx - zh; x < zx + zw + zh; x += 5) {
+            ctx.beginPath(); ctx.moveTo(x, zy); ctx.lineTo(x + zh * 0.45, zy + zh); ctx.stroke();
+          }
+          if (z.id === "winbox") {
+            ctx.strokeStyle = "#991b1b"; ctx.lineWidth = 2;
+            ctx.strokeRect(zx + 3, zy + 3, zw - 6, zh - 6);
+            ctx.fillStyle = "#7f1d1d";
+            ctx.font = `900 ${Math.max(11, Math.round(zw * 0.24))}px "Microsoft YaHei", sans-serif`;
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText("喜", cx, cy + 1);
+            ctx.fillText("中奖", zx + zw / 2, zy + zh * 0.36);
+            ctx.fillText("号码", zx + zw / 2, zy + zh * 0.66);
+          } else {
+            // Embossed golden "¥" coins along each of the 10 rows
+            const rowH = zh / 10;
+            for (let i = 0; i < 10; i++) {
+              const spec = HAOYUN_ROWS[i];
+              const rx0 = spec.l * foilW, rx1 = spec.r * foilW, ry = zy + i * rowH + rowH / 2;
+              const slots = spec.n + 1;
+              const sw = (rx1 - rx0) / slots;
+              for (let k = 0; k < slots; k++) {
+                const cx = rx0 + k * sw + sw / 2;
+                ctx.beginPath(); ctx.arc(cx, ry, Math.min(sw, rowH) * 0.34, 0, Math.PI * 2);
+                ctx.fillStyle = k === slots - 1 ? "rgba(185,28,28,0.58)" : "rgba(120,53,15,0.26)";
+                ctx.fill();
+                ctx.fillStyle = "#fffbeb";
+                ctx.font = `900 ${Math.max(8, Math.round(rowH * 0.42))}px sans-serif`;
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(k === slots - 1 ? "奖" : "¥", cx, ry + 0.5);
+              }
+            }
           }
         }
-      } else if (ticket.foilStyle === "gem7") {
-        // Real 7乐无穷: sapphire/ruby/purple gem tokens printed on foil
-        const isRuby = ticket.id === "lucky7-10" && gemVariant === "ruby";
-        const isPurp = ticket.id === "lucky7-5";
-        const fillC = isPurp ? "rgba(107,33,168,0.68)" : isRuby ? "rgba(159,18,57,0.72)" : "rgba(30,58,138,0.72)";
-        const cols = ticket.twoCols ? 6 : 4;
-        const rows = ticket.twoCols ? 8 : 7;
-        const cw = foilW / cols;
-        const ch = foilH / rows;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const x = c * cw + 3; const y = r * ch + 2;
-            ctx.fillStyle = fillC;
-            ctx.fillRect(x, y, cw - 6, ch - 4);
-            ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 1;
-            ctx.strokeRect(x, y, cw - 6, ch - 4);
-            ctx.fillStyle = "#fef08a";
-            ctx.font = "900 11px sans-serif";
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            const isPrizeCol = (ticket.twoCols && (c === 2 || c === 5)) || (!ticket.twoCols && c === 3);
-            ctx.fillText(isPrizeCol ? "奖金" : "7", x + (cw - 6) / 2, y + (ch - 4) / 2);
-          }
-        }
-      } else if (ticket.foilStyle === "turf7") {
-        // Real 体彩《7》草坪版: crisp silver-emerald embossed "7" grid
-        const cols = 5, rows = 4;
-        const cw = foilW / cols, ch = foilH / rows;
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const cx = c * cw + cw / 2, cy = r * ch + ch / 2;
-            ctx.strokeStyle = "rgba(21,128,61,0.28)"; ctx.lineWidth = 1.2;
-            ctx.strokeRect(c * cw + 4, r * ch + 4, cw - 8, ch - 8);
-            ctx.fillStyle = "rgba(21,128,61,0.52)";
-            ctx.font = "900 22px 'Arial Black', sans-serif";
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText("7", cx, cy);
-          }
-        }
-      } else if (ticket.foilStyle === "clover") {
-        // Real 十倍幸运: golden stars + green four-leaf clover foil stamps
-        ctx.fillStyle = "rgba(21,128,61,0.22)";
-        ctx.font = "700 16px sans-serif";
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        for (let y = 18; y < foilH; y += 28) {
-          for (let x = 22; x < foilW; x += 34) {
-            ctx.fillText((x + y) % 2 === 0 ? "🍀" : "★", x, y);
-          }
-        }
-      } else {
-        ctx.strokeStyle = "rgba(51,65,85,0.14)"; ctx.lineWidth = 1;
-        for (let y = 14; y < foilH; y += 28) {
-          for (let x = 14; x < foilW; x += 28) {
-            ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke();
-          }
-        }
+        ctx.restore();
       }
 
-      // 4. Subtle translucent center instruction pill on foil
-      ctx.save();
-      const pillW = Math.min(foilW - 24, 290);
-      const pillH = 34;
-      const px = (foilW - pillW) / 2;
-      const py = (foilH - pillH) / 2;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.56)";
-      ctx.beginPath();
-      ctx.roundRect(px, py, pillW, pillH, 17);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.fillStyle = "#fef3c7";
-      ctx.font = "800 12px 'PingFang SC', 'Microsoft YaHei', sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(ticket.foilLabel, foilW / 2, foilH / 2);
-      ctx.restore();
-
+      // Measure initial opaque foil pixels for accurate % progress across ANY zone shape!
+      const raw = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let op = 0;
+      for (let i = 3; i < raw.length; i += 64) { if (raw[i] > 128) op++; }
+      initialOpaque = Math.max(1, op);
       foilCtx = ctx;
     }
 
     function scratchStroke(x0, y0, x1, y1) {
       if (!foilCtx || revealed || isFlipped) return;
-      const radius = tool === "scraper" ? 26 : tool === "finger" ? 13 : 19;
+      const radius = tool === "scraper" ? 24 : tool === "finger" ? 12 : 17;
       const dx = x1 - x0, dy = y1 - y0;
       const dist = Math.hypot(dx, dy);
-      const steps = Math.max(1, Math.ceil(dist / 3.5));
+      const steps = Math.max(1, Math.ceil(dist / 3.2));
 
       foilCtx.save();
       foilCtx.globalCompositeOperation = "destination-out";
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         const px = x0 + dx * t, py = y0 + dy * t;
-        foilCtx.beginPath(); foilCtx.arc(px, py, radius * 0.86, 0, Math.PI * 2); foilCtx.fill();
+        foilCtx.beginPath(); foilCtx.arc(px, py, radius * 0.85, 0, Math.PI * 2); foilCtx.fill();
         const lobes = tool === "scraper" ? 5 : 4;
         for (let k = 0; k < lobes; k++) {
           const ang = Math.random() * Math.PI * 2;
-          const off = radius * (0.28 + Math.random() * 0.42);
+          const off = radius * (0.26 + Math.random() * 0.42);
           foilCtx.beginPath();
-          foilCtx.arc(px + Math.cos(ang) * off, py + Math.sin(ang) * off, radius * (0.22 + Math.random() * 0.25), 0, Math.PI * 2);
+          foilCtx.arc(px + Math.cos(ang) * off, py + Math.sin(ang) * off, radius * (0.2 + Math.random() * 0.24), 0, Math.PI * 2);
           foilCtx.fill();
         }
       }
       foilCtx.restore();
 
       const tone = currentFace && currentFace.ticket.foilTone === "gold" ? "gold" : "silver";
-      const flakeCount = Math.min(8, Math.max(2, Math.round(dist / 4)));
+      const flakeCount = Math.min(7, Math.max(2, Math.round(dist / 4.5)));
       for (let i = 0; i < flakeCount; i++) {
         const ang = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.4;
-        const spd = 1.2 + Math.random() * 3.8;
+        const spd = 1.1 + Math.random() * 3.4;
         particles.push({
           x: x1 + (Math.random() - 0.5) * radius, y: y1 + (Math.random() - 0.5) * radius,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.4,
-          w: 2.2 + Math.random() * 4.5, h: 1.4 + Math.random() * 2.4,
-          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.32, life: 1, tone,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.3,
+          w: 2 + Math.random() * 4, h: 1.3 + Math.random() * 2.2,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.3, life: 1, tone,
         });
       }
       audio.pulseScrape(dist);
@@ -1364,23 +1194,22 @@
 
     function updateScratchedProgress() {
       if (!foilCtx || !foilW || !foilH || revealed) return;
-      const img = foilCtx.getImageData(0, 0, Math.round(foilW * dpr), Math.round(foilH * dpr)).data;
-      const stride = 16 * 4;
-      let cleared = 0, total = 0;
-      for (let i = 3; i < img.length; i += stride) { total++; if (img[i] < 96) cleared++; }
-      scratchedRatio = total ? cleared / total : 0;
-      const pct = Math.min(100, Math.round((scratchedRatio / 0.68) * 100));
+      const data = foilCtx.getImageData(0, 0, Math.round(foilW * dpr), Math.round(foilH * dpr)).data;
+      let remain = 0;
+      for (let i = 3; i < data.length; i += 64) { if (data[i] > 128) remain++; }
+      const ratio = Math.max(0, Math.min(1, 1 - remain / initialOpaque));
+      const pct = Math.min(100, Math.round((ratio / 0.68) * 100));
       q("progFill").style.width = `${pct}%`;
       q("progText").textContent = `${pct}%`;
-      if (scratchedRatio >= 0.66) finalizeReveal();
+      if (ratio >= 0.66) finalizeReveal();
     }
 
     function spawnConfetti(big) {
       const colors = ["#fde047", "#ef4444", "#fb923c", "#34d399", "#60a5fa", "#f472b6", "#fffbeb"];
       for (let i = 0; i < (big ? 110 : 52); i++) {
         confetti.push({
-          x: foilW * (0.15 + Math.random() * 0.7), y: foilH * 0.35,
-          vx: (Math.random() - 0.5) * (big ? 9 : 6), vy: -3 - Math.random() * (big ? 8 : 5),
+          x: foilW * (0.15 + Math.random() * 0.7), y: foilH * 0.45,
+          vx: (Math.random() - 0.5) * (big ? 9 : 6), vy: -3.5 - Math.random() * (big ? 8 : 5),
           w: 4 + Math.random() * 5, h: 3 + Math.random() * 4,
           rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.28, color: pick(colors), life: 1,
         });
@@ -1394,7 +1223,7 @@
         if (!fxCtx) { rafId = null; return; }
         fxCtx.clearRect(0, 0, foilW, foilH);
         for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.vx *= 0.97; p.rot += p.vrot; p.life -= 0.032;
+          const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.vx *= 0.97; p.rot += p.vrot; p.life -= 0.034;
           if (p.life <= 0 || p.y > foilH + 16) { particles.splice(i, 1); continue; }
           fxCtx.save(); fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot); fxCtx.globalAlpha = Math.max(0, p.life);
           fxCtx.fillStyle = p.tone === "gold" ? (i % 2 === 0 ? "#f0dc9c" : "#b48d44") : (i % 2 === 0 ? "#e2e8f0" : "#64748b");
@@ -1419,10 +1248,10 @@
       clearTimeout(sweepTimer);
 
       const stage = q("ticketStage");
-      const playShell = stage.querySelector(".sg-play-shell");
-      const foilCanvas = stage.querySelector(".sg-foil-canvas");
-      const coinEl = stage.querySelector(".sg-coin-cursor");
-      if (playShell) playShell.classList.add("is-revealed");
+      const tk = stage.querySelector(".sg-real-ticket");
+      const foilCanvas = stage.querySelector('[data-sg="foilCanvas"]');
+      const coinEl = stage.querySelector('[data-sg="coinCursor"]');
+      if (tk) tk.classList.add("is-revealed");
       if (foilCanvas) { foilCanvas.style.opacity = "0"; foilCanvas.style.pointerEvents = "none"; }
       if (coinEl) coinEl.classList.remove("is-visible");
 
@@ -1456,7 +1285,7 @@
       const isBig = prize >= t.price * 5;
       if (prize > 0) {
         rib.className = `sg-result-ribbon ${isBig ? "is-jackpot" : "is-win"}`;
-        rib.innerHTML = `<div><div>${isBig ? "🎆 爆出大奖！！" : "🎉 恭喜中奖！"} · ${currentFace.level}${tax > 0 ? `（税后实得 ${fmtPrize(netPrize)}，代扣20%个税 ${fmtPrize(tax)}）` : ""}</div></div><div class="sg-res-amt">+${fmtPrize(prize)}</div>`;
+        rib.innerHTML = `<div>${isBig ? "🎆 爆出大奖！！" : "🎉 恭喜中奖！"} · ${currentFace.level}${tax > 0 ? `（税后实得 ${fmtPrize(netPrize)}，代扣20%个税 ${fmtPrize(tax)}）` : ""}</div><div class="sg-res-amt">+${fmtPrize(prize)}</div>`;
         audio.playWinFanfare(isBig); spawnConfetti(isBig);
       } else {
         rib.className = "sg-result-ribbon is-lose";
@@ -1473,16 +1302,30 @@
     }
 
     function animateSweepReveal() {
-      if (revealed || !foilCtx) return;
+      if (revealed || !foilCtx || !currentFace) return;
       if (isFlipped) toggleFlip(false);
       clearTimeout(sweepTimer);
-      let y = 18, dir = 1;
+      const zones = currentFace.ticket.zones;
+      const strokes = [];
+      for (const z of zones) {
+        const x0 = z.x * foilW + 8, x1 = (z.x + z.w) * foilW - 8;
+        const y0 = z.y * foilH + 10, y1 = (z.y + z.h) * foilH - 6;
+        let dir = 1;
+        for (let y = y0; y <= y1 + 10; y += 22) {
+          strokes.push(dir > 0 ? [x0, y, x1, y + 4] : [x1, y, x0, y + 4]);
+          dir *= -1;
+        }
+      }
+      let idx = 0;
       const step = () => {
         if (revealed) return;
-        scratchStroke(dir > 0 ? 12 : foilW - 12, y, dir > 0 ? foilW - 12 : 12, y + 6);
-        y += 28; dir *= -1;
-        if (y < foilH + 10) sweepTimer = setTimeout(step, 20);
-        else finalizeReveal();
+        if (idx < strokes.length) {
+          const s = strokes[idx++];
+          scratchStroke(s[0], s[1], s[2], s[3]);
+          sweepTimer = setTimeout(step, 18);
+        } else {
+          finalizeReveal();
+        }
       };
       step();
     }
@@ -1509,77 +1352,78 @@
         stats.balance -= t.price; stats.spent += t.price; saveStats(stats);
       }
 
-      revealed = false; isFlipped = false; scratchedRatio = 0; securityScratched = false;
+      revealed = false; isFlipped = false; securityScratched = false;
       checkCounter = 0; particles = []; confetti = []; clearTimeout(sweepTimer);
+      if (resizeObs) { resizeObs.disconnect(); resizeObs = null; }
 
       const flipBtn = root.querySelector('[data-sg-act="flip-card"]');
       if (flipBtn) flipBtn.textContent = "🔄 翻看背面";
 
       currentFace = generateTicketFace(t);
       audio.playTear();
+      renderSubbar();
 
       q("resultRibbon").hidden = true;
       q("progFill").style.width = "0%";
       q("progText").textContent = "0%";
 
-      const variantAttr = t.id === "lucky7-10" ? `data-variant="${gemVariant}"` : "";
-      const variantSwitch = t.id === "lucky7-10"
-        ? `<button type="button" class="sg-variant-btn" data-sg-act="toggle-gem">${gemVariant === "sapphire" ? "💎 切换红宝石版" : "💎 切换蓝宝石版"}</button>`
-        : "";
+      const sec = t.security;
+      const secStyle = `left:${(sec.x * 100).toFixed(2)}%;top:${(sec.y * 100).toFixed(2)}%;width:${(sec.w * 100).toFixed(2)}%;height:${(sec.h * 100).toFixed(2)}%;`;
 
       const stage = q("ticketStage");
       stage.innerHTML = `
-        <div class="sg-flipper" data-sg="flipper">
+        <div class="sg-flipper" data-sg="flipper" style="--tk-width:${t.widthPx}px;--tk-ratio:${t.ratio};">
           <div class="sg-face-front">
-            <div class="sg-ticket" data-skin="${t.id}" ${variantAttr}>
-              <div class="sg-ticket-pattern" aria-hidden="true"></div>
-              <div class="sg-t-head">
-                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-                  <div class="sg-t-org"><span>${t.isTc ? "🏅" : "🧧"}</span><span>${t.org}</span></div>
-                  ${variantSwitch}
-                </div>
-                <div class="sg-t-price-stamp">
-                  <span class="sg-t-price-pill">面值 ¥${t.price}</span>
-                  <span class="sg-t-max">最高奖金 ${t.maxLabel}</span>
-                </div>
-              </div>
-              <div class="sg-t-banner">${buildBannerHtml(t)}</div>
-
-              <div class="sg-play-shell ${t.isTc ? "is-tc-paper" : ""}" data-sg="playShell">
-                <div class="sg-underlay">${buildUnderlayHtml(currentFace)}</div>
-                <canvas class="sg-foil-canvas" data-sg="foilCanvas"></canvas>
-                <canvas class="sg-fx-canvas" data-sg="fxCanvas"></canvas>
-                <div class="sg-coin-cursor" data-sg="coinCursor">
-                  <div class="sg-coin-inner" data-sg="coinInner">${TOOL_SVGS[tool]}</div>
-                </div>
-              </div>
-
-              <div class="sg-t-footer">
-                <div>
-                  <div class="sg-t-serial">NO.${currentFace.serial}</div>
-                  <div class="sg-t-rules-mini">1:1 实体票工艺复刻 · 点击上方「🔄 翻看背面」查看官方背面</div>
-                </div>
-                <div class="sg-security-box" data-sg-act="security-scratch" title="实体店验奖保安区（好奇点点看）">保安区<br/>刮开无效</div>
+            <div class="sg-real-ticket" data-skin="${t.id}" ${t.id === "lucky7-10" ? `data-variant="${gemVariant}"` : ""}>
+              <img class="sg-ticket-img" data-sg="ticketImg" src="${getTicketImgSrc(t)}" alt="${t.name}" draggable="false" />
+              ${buildZonesHtml(currentFace)}
+              <canvas class="sg-foil-canvas" data-sg="foilCanvas"></canvas>
+              <canvas class="sg-fx-canvas" data-sg="fxCanvas"></canvas>
+              <div class="sg-sec-hotspot" data-sg-act="security-scratch" style="${secStyle}" title="实体店验奖保安区（好奇点点看）"></div>
+              <div class="sg-coin-cursor" data-sg="coinCursor">
+                <div class="sg-coin-inner" data-sg="coinInner">${TOOL_SVGS[tool]}</div>
               </div>
             </div>
           </div>
-
-          <div class="sg-face-back">
-            ${buildBackHtml(currentFace)}
-          </div>
+          <div class="sg-face-back">${buildBackHtml(currentFace)}</div>
         </div>
       `;
 
-      setTimeout(() => {
+      setTimeout(async () => {
         const foilCanvas = stage.querySelector('[data-sg="foilCanvas"]');
         const fxCanvas = stage.querySelector('[data-sg="fxCanvas"]');
-        if (!foilCanvas || !fxCanvas) return;
-        paintFoil(foilCanvas, t);
+        const realTk = stage.querySelector(".sg-real-ticket");
+        if (!foilCanvas || !fxCanvas || !realTk) return;
+        await paintFoil(foilCanvas, t);
         fxCanvas.width = Math.round(foilW * dpr);
         fxCanvas.height = Math.round(foilH * dpr);
         fxCtx = fxCanvas.getContext("2d");
         fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         bindScratchPointer(stage);
+
+        // Keep Canvas 0px coordinate-locked across any window resize!
+        if (window.ResizeObserver) {
+          resizeObs = new ResizeObserver(() => {
+            if (revealed) return;
+            const r = foilCanvas.getBoundingClientRect();
+            const nw = Math.round(r.width), nh = Math.round(r.height);
+            if (nw > 120 && nh > 120 && (Math.abs(nw - foilW) > 3 || Math.abs(nh - foilH) > 3)) {
+              // Preserve current scratched state cleanly on resize
+              const snap = document.createElement("canvas");
+              snap.width = foilCanvas.width; snap.height = foilCanvas.height;
+              snap.getContext("2d").drawImage(foilCanvas, 0, 0);
+              foilW = nw; foilH = nh;
+              foilCanvas.width = Math.round(nw * dpr); foilCanvas.height = Math.round(nh * dpr);
+              foilCtx = foilCanvas.getContext("2d", { willReadFrequently: true });
+              foilCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              foilCtx.drawImage(snap, 0, 0, nw, nh);
+              fxCanvas.width = Math.round(nw * dpr); fxCanvas.height = Math.round(nh * dpr);
+              fxCtx = fxCanvas.getContext("2d");
+              fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+          });
+          resizeObs.observe(realTk);
+        }
       }, 0);
 
       renderTopStats();
@@ -1604,7 +1448,10 @@
 
       const getPos = (e) => {
         const rect = foilCanvas.getBoundingClientRect();
-        return { x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)), y: Math.max(0, Math.min(rect.height, e.clientY - rect.top)) };
+        return {
+          x: Math.max(0, Math.min(rect.width, e.clientX - rect.left)),
+          y: Math.max(0, Math.min(rect.height, e.clientY - rect.top)),
+        };
       };
       const updateCoin = (x, y, dx, dy, pressing) => {
         if (!coinEl || revealed || isFlipped) return;
@@ -1668,12 +1515,15 @@
       else if (act === "flip-card") toggleFlip();
       else if (act === "toggle-gem") {
         gemVariant = gemVariant === "sapphire" ? "ruby" : "sapphire";
-        const tk = root.querySelector(".sg-ticket[data-skin='lucky7-10']");
-        if (tk) tk.dataset.variant = gemVariant;
-        actBtn.textContent = gemVariant === "sapphire" ? "💎 切换红宝石版" : "💎 切换蓝宝石版";
+        renderShelf(); renderSubbar();
+        const t = getTicket();
+        const imgEl = root.querySelector('[data-sg="ticketImg"]');
+        const realTk = root.querySelector(".sg-real-ticket");
+        if (imgEl) imgEl.src = getTicketImgSrc(t);
+        if (realTk) realTk.dataset.variant = gemVariant;
         if (!revealed) {
           const fc = root.querySelector('[data-sg="foilCanvas"]');
-          if (fc) paintFoil(fc, getTicket());
+          if (fc) paintFoil(fc, t);
         }
       } else if (act === "refill") {
         stats.balance += 1000; saveStats(stats); renderTopStats();
@@ -1687,18 +1537,24 @@
         showToast("已重置战绩与体验金（¥1,000）");
       } else if (act === "security-scratch") {
         if (!securityScratched) {
-          securityScratched = true; actBtn.classList.add("is-scratched"); actBtn.innerHTML = "已刮开<br/>无效⚠️";
+          securityScratched = true; actBtn.classList.add("is-scratched"); actBtn.innerHTML = "保安区已刮开 · 实体店无效⚠️";
           showToast("⚠️ 保安区刮开无效！实体店验奖机会拒兑哦（本模拟器已宽大放行~）");
         }
       }
     });
+
+    // Preload all 7 real ticket images in background for instant switching
+    TICKETS.forEach((t) => { loadImg(t.img); if (t.imgRuby) loadImg(t.imgRuby); });
 
     renderShelf();
     renderTopStats();
     renderSidePanel();
     issueNewTicket(false);
 
-    return { selectTicket(id) { if (TICKETS.some((t) => t.id === id)) { activeTicketId = id; renderShelf(); issueNewTicket(false); } }, getTickets: () => TICKETS };
+    return {
+      selectTicket(id) { if (TICKETS.some((t) => t.id === id)) { activeTicketId = id; renderShelf(); issueNewTicket(false); } },
+      getTickets: () => TICKETS,
+    };
   }
 
   window.ScratchGame = { mount, TICKETS, POOL_SIZE, generateTicketFace, drawPrizeTier };
