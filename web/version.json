@@ -1,0 +1,11 @@
+{
+  "version": "1.3.11",
+  "releasedAt": "2026-12-13",
+  "notes": "升级 48 款分类事件与自定义分类图标选择器（支持关键词智能匹配，不再被置顶/到期覆盖）；修复服务端云同步遗漏倒数日数据、已完成历史删除失效、每年重复完成被误删、日历数字字体未联动、设置选图误收起、跨午夜不自动翻页及多屏断连防丢失等十余项问题。",
+  "setupUrl": "install/shenghuo-widget-setup-1.3.11.exe",
+  "setupSize": 82209293,
+  "setupSha256": "31e7dd4bfe56367cc473e14d0871361a98e7985405ee277be291da112c942f43",
+  "portableUrl": "install/shenghuo-widget-portable-1.3.11.exe",
+  "portableSize": 81958820,
+  "portableSha256": "621fe9c503e5ecbc7c1269c414ac856af35c113b418e81c8db983ca13bbc51ad"
+}

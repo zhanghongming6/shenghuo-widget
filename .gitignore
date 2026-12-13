@@ -1,0 +1,25 @@
+# Dependencies & local build tools
+node_modules/
+app/node_modules/
+_tools/
+_extract/
+
+# Build outputs & installers
+dist/
+*.exe
+*.blockmap
+!app/assets/desk-helper.exe
+
+# Runtime / secrets / DB / logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.bak*
+*.tmp
+.vault_pepper
+cache_snapshot.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

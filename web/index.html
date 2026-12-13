@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="teal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="same-origin" />
+  <meta name="theme-color" content="#F6F5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="生活晴雨表" />
+  <meta name="description" content="生活晴雨表：实时油价、国际克金价与钱金互换、全球股市、百度抖音微博热搜、实时天气、打工人下班发薪倒计时、节日倒计时、每日高分电影与Markdown备忘录。" />
+  <title>生活晴雨表 · 油价 / 金价 / 股市 / 热搜 / 摸鱼日历 / 备忘录</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="extras.css" />
+  <link rel="stylesheet" href="days.css?v=10" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            <path d="M10 14.5a2.5 2.5 0 0 0 2.5 2.5" opacity="0.65"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">生活晴雨表</div>
+          <div class="brand-sub">行情 · 摸鱼 · 影单 · 备忘</div>
+        </div>
+      </div>
+
+      <!-- Desktop 6-Module Switcher -->
+      <nav class="module-nav" id="moduleNav" aria-label="功能模块切换">
+        <button type="button" class="nav-pill active" data-module="oil">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span>油价</span>
+        </button>
+        <button type="button" class="nav-pill" data-module="gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5h5M9.5 12h5M12 9.5v6"/></svg>
+          <span>金价</span>
+        </button>
+        <button type="button" class="nav-pill" data-module="stocks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>股市</span>
+        </button>
+        <button type="button" class="nav-pill" data-module="hot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-2 6.5-2 9.5a4 4 0 0 0 8 0c0-3.5-2-5.5-2-9.5"/><path d="M8.5 11.5C6.5 13 6 15.5 7 18a5.5 5.5 0 0 0 10.5 0"/></svg>
+          <span>热搜</span>
+        </button>
+        <button type="button" class="nav-pill" data-module="life">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>摸鱼日历</span>
+        </button>
+        <button type="button" class="nav-pill" data-module="memo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>备忘录</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <!-- Live Weather Trigger Pill -->
+        <button type="button" id="weatherTrigger" class="weather-pill" aria-haspopup="dialog" title="点击查看实时天气与7天预报">
+          <span class="w-ico" id="weatherPillIcon">☀</span>
+          <span class="w-temp" id="weatherPillTemp">--°</span>
+          <span class="w-cond" id="weatherPillCond">天气</span>
+        </button>
+
+        <!-- City Picker -->
+        <button type="button" id="cityTrigger" class="city-trigger" aria-haspopup="dialog" aria-label="切换城市">
+          <svg class="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="currentCityLabel" class="city-name">济南</span>
+          <span id="currentProvinceLabel" class="city-prov">山东</span>
+        </button>
+
+        <!-- Games & 词间 Portal Launcher -->
+        <div class="popover-anchor">
+          <button type="button" id="portalTrigger" class="icon-pill-btn" title="站内游戏与词间传送门" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="btn-hide-sm">传送门</span>
+          </button>
+          <div class="floating-popover portal-popover" id="portalPopover" hidden>
+            <div class="popover-title">站内精品应用与游戏</div>
+            <div class="portal-menu-list" id="portalMenuList"></div>
+          </div>
+        </div>
+
+        <!-- Cloud Permanent Sync & Backup -->
+        <button type="button" id="syncTrigger" class="icon-pill-btn sync-pill-btn" title="云端永久保存与数据备份（换设备/切域名不丢失）" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <span class="sync-status-dot" id="syncStatusDot"></span>
+          <span class="btn-hide-sm" id="syncTriggerLabel">云同步</span>
+        </button>
+
+        <!-- Theme Color Switcher -->
+        <div class="popover-anchor">
+          <button type="button" id="themeTrigger" class="icon-pill-btn" title="更换主题色" aria-haspopup="true" aria-expanded="false">
+            <span class="theme-swatch-dot" id="activeThemeDot"></span>
+          </button>
+          <div class="floating-popover theme-popover" id="themePopover" hidden>
+            <div class="popover-title">选择界面主题色</div>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+        </div>
+
+        <!-- Refresh -->
+        <button type="button" id="refreshBtn" class="refresh-btn" title="同步最新实时数据" aria-label="刷新数据">
+          <svg class="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tablet / Mobile Scrollable 6-Module Bar -->
+    <div class="mobile-nav-strip">
+      <div class="container mobile-nav-scroll" id="mobileModuleNav" aria-label="移动端模块切换">
+        <button type="button" class="nav-pill active" data-module="oil">实时油价</button>
+        <button type="button" class="nav-pill" data-module="gold">实时金价</button>
+        <button type="button" class="nav-pill" data-module="stocks">全球股市</button>
+        <button type="button" class="nav-pill" data-module="hot">实时热搜</button>
+        <button type="button" class="nav-pill" data-module="life">摸鱼日历</button>
+        <button type="button" class="nav-pill" data-module="memo">MD备忘录</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Daily Quote Editorial Ribbon -->
+    <section class="quote-ribbon fade-in" aria-label="每日一句名言">
+      <div class="quote-badge">每日一言</div>
+      <div class="quote-content">
+        <span class="quote-text" id="dailyQuoteText">正在汲取今日灵感…</span>
+        <span class="quote-meta" id="dailyQuoteMeta"></span>
+      </div>
+      <div class="quote-actions">
+        <button type="button" class="quote-btn" id="copyQuoteBtn" title="复制名言">复制</button>
+        <button type="button" class="quote-btn" id="nextQuoteBtn" title="换一句名言">换一句</button>
+        <button type="button" class="quote-btn quote-digest-btn" data-shot-type="digest" title="一键生成今日油价+金价+股市+节日合集高清图">📸 今日一图</button>
+        <button type="button" class="quote-btn quote-install-btn" id="openInstallAppBtn" title="免签名安装到苹果/安卓手机和平板桌面">📱 装App</button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 1: 实时油价 (Oil Prices)
+         =================================================================== -->
+    <div class="module-view active" id="view-oil">
+      <div class="status-strip fade-in">
+        <div class="status-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="adjustDateText">最新调价：加载中…</span>
+          <span class="sep">·</span>
+          <span id="updatedAtText">同步时间：--</span>
+        </div>
+        <div class="status-right" id="nationalRankBadge">正在获取全国排名…</div>
+      </div>
+
+      <section class="hero-grid fade-in" aria-label="实时指导油价与下轮调价预测">
+        <div class="card prices-panel">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">
+                <span id="heroCityTitle">济南</span>今日实时指导油价
+              </h1>
+              <p class="panel-desc">点击任意油号卡片，联动下方品牌优惠与加油计算器</p>
+            </div>
+            <div class="panel-head-actions">
+              <span class="unit-tag">单位：元 / 升</span>
+              <button type="button" class="btn-outline-sm shot-trigger-btn" data-shot-type="oil" title="生成今日油价高清分享图">📸 一键截图</button>
+            </div>
+          </div>
+          <div class="grade-grid" id="gradeGrid" role="radiogroup" aria-label="选择油品标号"></div>
+        </div>
+
+        <aside class="card forecast-panel" id="forecastPanel">
+          <div class="forecast-top">
+            <span class="forecast-kicker">下轮调价窗口</span>
+            <span class="forecast-badge" id="forecastBadge">监测中</span>
+          </div>
+          <div class="forecast-date" id="forecastDate">--</div>
+          <div class="countdown-row" id="countdownRow" aria-label="调价倒计时">
+            <div class="cd-box"><span id="cdDays">--</span><small>天</small></div>
+            <div class="cd-colon">:</div>
+            <div class="cd-box"><span id="cdHours">--</span><small>时</small></div>
+            <div class="cd-colon">:</div>
+            <div class="cd-box"><span id="cdMins">--</span><small>分</small></div>
+            <div class="cd-colon">:</div>
+            <div class="cd-box"><span id="cdSecs">--</span><small>秒</small></div>
+          </div>
+          <p class="forecast-summary" id="forecastSummary">正在拉取最新成品油调价预测…</p>
+          <div class="advice-box" id="adviceBox">
+            <div class="advice-title" id="adviceTitle">加油策略建议</div>
+            <div class="advice-desc" id="adviceDesc">加载中…</div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="workspace-grid fade-in" aria-label="智能加油计算与品牌比价">
+        <div class="card calc-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">智能加油计算器</h2>
+              <p class="panel-desc">实时联动城市油价与所选品牌优惠</p>
+            </div>
+            <div class="price-mode-toggle" role="group" aria-label="计算单价来源">
+              <button type="button" class="mini-pill active" data-price-source="brand">品牌优惠价</button>
+              <button type="button" class="mini-pill" data-price-source="guide">发改委指导价</button>
+            </div>
+          </div>
+
+          <div class="active-rate-bar">
+            <div class="rate-info">
+              <span class="rate-dot" id="calcBrandDot"></span>
+              <div>
+                <div class="rate-label" id="calcContextTitle">济南 · 92#汽油 · 壳牌</div>
+                <div class="rate-sub" id="calcContextSub">挂牌 ¥-- · 优惠 -¥--/L</div>
+              </div>
+            </div>
+            <div class="rate-price-wrap">
+              <span class="rate-currency">¥</span>
+              <input type="number" id="customUnitPrice" class="rate-price-input" step="0.01" min="1" max="20" aria-label="当前计算单价" />
+              <span class="rate-unit">/L</span>
+            </div>
+          </div>
+
+          <div class="segmented-tabs" role="tablist" aria-label="计算模式">
+            <button type="button" class="seg-tab active" data-calc-tab="money2liter" role="tab" aria-selected="true">按金额算油量</button>
+            <button type="button" class="seg-tab" data-calc-tab="liter2money" role="tab" aria-selected="false">按油量算金额</button>
+            <button type="button" class="seg-tab" data-calc-tab="trip" role="tab" aria-selected="false">行程油费/AA</button>
+          </div>
+
+          <div class="calc-pane active" id="pane-money2liter">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="moneyInput">准备加油金额（元）</label>
+                <button type="button" class="text-link" id="fillTankByMoneyBtn">按加满一箱估算</button>
+              </div>
+              <div class="big-input-wrap">
+                <span class="big-prefix">¥</span>
+                <input type="number" id="moneyInput" class="big-input" value="200" min="1" max="5000" step="10" inputmode="decimal" />
+                <span class="big-suffix">元</span>
+              </div>
+              <div class="chip-row" id="moneyPresets">
+                <button type="button" class="chip" data-money="100">¥100</button>
+                <button type="button" class="chip active" data-money="200">¥200</button>
+                <button type="button" class="chip" data-money="300">¥300</button>
+                <button type="button" class="chip" data-money="400">¥400</button>
+                <button type="button" class="chip" data-money="500">¥500</button>
+              </div>
+            </div>
+
+            <div class="field-group compact-row">
+              <div class="field-label-row">
+                <label for="couponInput">叠加满减券 / 银行立减（元）</label>
+                <span class="hint-text">实付 = 金额 − 券</span>
+              </div>
+              <div class="coupon-bar">
+                <div class="chip-row" id="couponPresets">
+                  <button type="button" class="chip active" data-coupon="0">无券</button>
+                  <button type="button" class="chip" data-coupon="10">-¥10</button>
+                  <button type="button" class="chip" data-coupon="15">-¥15</button>
+                  <button type="button" class="chip" data-coupon="20">-¥20</button>
+                  <button type="button" class="chip" data-coupon="30">-¥30</button>
+                </div>
+                <input type="number" id="couponInput" class="inline-num-input" value="0" min="0" max="500" step="1" aria-label="自定义满减券金额" />
+              </div>
+            </div>
+
+            <div class="result-stage">
+              <div class="tank-card">
+                <div class="tank-visual" aria-hidden="true">
+                  <div class="tank-cap"></div>
+                  <div class="tank-body">
+                    <div class="tank-liquid" id="tankLiquid"><div class="tank-wave"></div></div>
+                    <div class="tank-scale"><span>F</span><span>½</span><span>E</span></div>
+                    <div class="tank-pct" id="tankPctText">0%</div>
+                  </div>
+                </div>
+                <div class="tank-size-row">
+                  <label for="tankSizeSelect">油箱</label>
+                  <select id="tankSizeSelect" class="mini-select">
+                    <option value="45">45L 紧凑型</option>
+                    <option value="50" selected>50L 家用轿车</option>
+                    <option value="55">55L B级轿车</option>
+                    <option value="60">60L 城市SUV</option>
+                    <option value="70">70L 中大型SUV</option>
+                  </select>
+                </div>
+              </div>
+              <div class="result-metrics">
+                <div class="primary-metric">
+                  <span class="metric-label">预计可加油量</span>
+                  <div class="metric-value-row">
+                    <strong id="m2lLiters">0.00</strong>
+                    <span>升 (L)</span>
+                  </div>
+                  <div class="metric-sub" id="m2lEffective">实际折合单价 ¥0.00/L · 实付 ¥200.00</div>
+                </div>
+                <div class="sub-metrics-grid">
+                  <div class="sub-metric save"><span>对比指导价立省</span><strong id="m2lSaved">¥0.00</strong></div>
+                  <div class="sub-metric"><span>预计可行驶</span><strong id="m2lRange">0 km</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-pane" id="pane-liter2money">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="literInput">计划加油升数（L）</label>
+                <span class="hint-text">按油表剩余快捷换算</span>
+              </div>
+              <div class="big-input-wrap">
+                <input type="number" id="literInput" class="big-input" value="40" min="1" max="300" step="1" inputmode="decimal" />
+                <span class="big-suffix">升 (L)</span>
+              </div>
+              <div class="chip-row" id="literPresets">
+                <button type="button" class="chip" data-liter="15">15L</button>
+                <button type="button" class="chip" data-liter="25">25L</button>
+                <button type="button" class="chip active" data-liter="40">40L</button>
+                <button type="button" class="chip" data-liter="50">50L 满箱</button>
+                <button type="button" class="chip" data-liter="60">60L SUV</button>
+              </div>
+            </div>
+
+            <div class="field-group compact-row">
+              <div class="field-label-row">
+                <label for="remainSlider">当前油表还剩多少？<strong id="remainPctDisplay">20%</strong>（自动算加满需加升数）</label>
+                <button type="button" class="text-link" id="applyRemainBtn">套用至升数</button>
+              </div>
+              <input type="range" id="remainSlider" class="range-slider" min="0" max="85" step="5" value="20" />
+              <div class="range-marks"><span>亮灯 5%</span><span>¼ 箱</span><span>半箱</span><span>¾ 箱</span></div>
+            </div>
+
+            <div class="l2m-result-card">
+              <div class="l2m-main">
+                <div>
+                  <span class="metric-label">预计实付油费</span>
+                  <div class="metric-value-row"><span class="yen-lg">¥</span><strong id="l2mTotal">0.00</strong></div>
+                </div>
+                <div class="l2m-compare">
+                  <div>指导价原需 <span id="l2mGuideTotal">¥0.00</span></div>
+                  <div class="save-pill" id="l2mSavedBadge">立省 ¥0.00</div>
+                </div>
+              </div>
+              <div class="l2m-foot-grid">
+                <div class="foot-stat"><span>预计续航</span><strong id="l2mRange">0 km</strong></div>
+                <div class="foot-stat"><span>折合每公里</span><strong id="l2mPerKm">¥0.00</strong></div>
+                <div class="foot-stat"><span>下轮调价差额</span><strong id="l2mNextDiff">--</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-pane" id="pane-trip">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="tripKmInput">单程行驶里程（公里）</label>
+                <label class="switch-inline"><input type="checkbox" id="roundTripCheck" checked /><span>计算往返 (×2)</span></label>
+              </div>
+              <div class="big-input-wrap">
+                <input type="number" id="tripKmInput" class="big-input" value="120" min="1" max="10000" step="10" inputmode="decimal" />
+                <span class="big-suffix">km</span>
+              </div>
+              <div class="chip-row" id="tripPresets"></div>
+            </div>
+
+            <div class="trip-controls-grid">
+              <div class="field-group compact-row">
+                <div class="field-label-row"><label for="mpgInput">百公里油耗 (L/100km)</label></div>
+                <div class="inline-control-row">
+                  <input type="number" id="mpgInput" class="inline-num-input wide" value="7.5" min="2" max="25" step="0.1" />
+                  <div class="mini-chips" id="mpgPresets">
+                    <button type="button" class="mini-chip" data-mpg="4.8">混动 4.8</button>
+                    <button type="button" class="mini-chip active" data-mpg="7.5">家轿 7.5</button>
+                    <button type="button" class="mini-chip" data-mpg="9.5">SUV 9.5</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group compact-row">
+                <div class="field-label-row"><label for="aaPeople">同乘 AA 分摊人数</label></div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="aaMinus" aria-label="减少人数">−</button>
+                  <span id="aaPeople" class="step-val">2 人</span>
+                  <button type="button" class="step-btn" id="aaPlus" aria-label="增加人数">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="trip-result-box">
+              <div class="trip-kpis">
+                <div class="trip-kpi"><span>总行程 / 耗油</span><strong id="tripDistanceFuel">240 km · 18.0 L</strong></div>
+                <div class="trip-kpi highlight"><span>总油费 / 人均 AA</span><strong id="tripCostAA">¥0.00 · ¥0.00/人</strong></div>
+              </div>
+              <div class="ev-compare-bar" id="evCompareBar">
+                <div class="ev-title">对比同程新能源电车（按 16 kWh/百公里）</div>
+                <div class="ev-vals">
+                  <span>家充谷电约 <strong id="evHomeCost">¥0</strong></span>
+                  <span>商业快充约 <strong id="evFastCost">¥0</strong></span>
+                  <span class="ev-diff" id="evDiffText">差额 ¥0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card brands-panel">
+          <div class="panel-header brands-header">
+            <div>
+              <h2 class="panel-title">品牌加油站实时比价</h2>
+              <p class="panel-desc" id="brandSubtitle">包含常见会员日/App直降优惠，点击任一品牌即可联动算油</p>
+            </div>
+            <label class="toggle-switch" title="切换显示优惠后到手价或挂牌价">
+              <input type="checkbox" id="showDiscountToggle" checked />
+              <span class="toggle-track"></span>
+              <span class="toggle-label">含优惠价</span>
+            </label>
+          </div>
+          <div class="brand-toolbar">
+            <div class="filter-pills" id="brandFilters" role="group" aria-label="品牌分类筛选">
+              <button type="button" class="filter-pill active" data-cat="all">全部品牌</button>
+              <button type="button" class="filter-pill" data-cat="state">国营央企</button>
+              <button type="button" class="filter-pill" data-cat="intl">外资品牌</button>
+              <button type="button" class="filter-pill" data-cat="value">高性价比</button>
+            </div>
+            <select id="brandSortSelect" class="mini-select" aria-label="排序方式">
+              <option value="default">推荐排序</option>
+              <option value="price_asc">到手价最低</option>
+              <option value="discount_desc">优惠力度最大</option>
+            </select>
+          </div>
+          <div class="brand-list" id="brandList"></div>
+          <p class="footnote-tip">
+            * 品牌优惠价格综合各品牌官方 App（易捷加油、好客e站、壳牌智享汇、小桔/团油等）及会员日常见直降区间估算，点击「自定义优惠」可录入常去油站的真实直降额。
+          </p>
+        </div>
+      </section>
+
+      <section class="insights-grid fade-in" aria-label="历史走势与全国油价排行">
+        <div class="card chart-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title"><span id="chartProvinceTitle">山东</span>近12轮调价走势</h2>
+              <p class="panel-desc">真实发改委调价历史曲线，悬停或点击节点查看每次涨跌</p>
+            </div>
+            <div class="chart-stats-pills" id="chartStatsPills"></div>
+          </div>
+          <div class="chart-canvas-wrap" id="chartWrap"></div>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+
+        <div class="card ranking-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">全国<span id="rankGradeTitle">92#</span>油价对比</h2>
+              <p class="panel-desc">点击任意省市快速切换查看当地油价</p>
+            </div>
+            <div class="price-mode-toggle" id="rankFilterGroup">
+              <button type="button" class="mini-pill active" data-rank-view="low">最低10省</button>
+              <button type="button" class="mini-pill" data-rank-view="high">最高10省</button>
+              <button type="button" class="mini-pill" data-rank-view="all">全部31省</button>
+            </div>
+          </div>
+          <div class="ranking-list" id="rankingList"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         MODULE 2: 实时金价 (含实时国际金价按克计算) & 钱换金 / 金换钱
+         =================================================================== -->
+    <div class="module-view" id="view-gold">
+      <div class="status-strip fade-in">
+        <div class="status-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>实时贵金属行情（每30秒自动同步）</span>
+          <span class="sep">·</span>
+          <span id="goldUpdatedAt">同步时间：--</span>
+        </div>
+        <div class="status-right gold-pill" id="goldFxBadge">离岸美元/人民币：--</div>
+      </div>
+
+      <section class="card fade-in" aria-label="实时黄金基准行情">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">今日实时金价基准（含实时国际克金价）</h2>
+            <p class="panel-desc">点击任意渠道卡片或金店品牌，自动带入下方「钱换金 / 金换钱」模拟器</p>
+          </div>
+          <div class="panel-head-actions">
+            <span class="unit-tag">1 盎司 ≈ 31.1035 克</span>
+            <button type="button" class="btn-outline-sm shot-trigger-btn" data-shot-type="gold" title="生成今日金价高清分享图">📸 一键截图</button>
+          </div>
+        </div>
+        <div class="gold-bench-grid five-cards" id="goldBenchGrid"></div>
+      </section>
+
+      <section class="workspace-grid fade-in">
+        <div class="card gold-calc-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">钱换金 · 金换钱 模拟器</h2>
+              <p class="panel-desc">支持上海金、实时国际克金价、银行金条、品牌首饰与回收价双向换算</p>
+            </div>
+          </div>
+
+          <div class="gold-channel-pills" id="goldChannelPills"></div>
+
+          <div class="active-rate-bar gold-rate-bar">
+            <div class="rate-info">
+              <span class="rate-dot" style="background:var(--gold-accent)"></span>
+              <div>
+                <div class="rate-label" id="goldCalcTitle">上海金 Au99.99 实时基准</div>
+                <div class="rate-sub" id="goldCalcSub">点击右侧金价可微调或手动输入门店报价</div>
+              </div>
+            </div>
+            <div class="rate-price-wrap">
+              <span class="rate-currency">¥</span>
+              <input type="number" id="goldUnitPriceInput" class="rate-price-input gold-input-color" step="0.5" min="100" max="5000" aria-label="每克金价" />
+              <span class="rate-unit">/克</span>
+            </div>
+          </div>
+
+          <div class="segmented-tabs two-cols" role="tablist" aria-label="黄金换算方向">
+            <button type="button" class="seg-tab active" data-gold-tab="money2gold" role="tab" aria-selected="true">钱换金（预算 → 克重）</button>
+            <button type="button" class="seg-tab" data-gold-tab="gold2money" role="tab" aria-selected="false">金换钱（克重 → 变现）</button>
+          </div>
+
+          <div class="gold-pane active" id="gold-pane-money2gold">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="goldBudgetInput">准备买金预算（元）</label>
+                <span class="hint-text">支持输入任意金额</span>
+              </div>
+              <div class="big-input-wrap">
+                <span class="big-prefix">¥</span>
+                <input type="number" id="goldBudgetInput" class="big-input" value="10000" min="100" max="10000000" step="500" inputmode="decimal" />
+                <span class="big-suffix">元</span>
+              </div>
+              <div class="chip-row" id="goldBudgetPresets">
+                <button type="button" class="chip" data-gbudget="1000">¥1,000</button>
+                <button type="button" class="chip" data-gbudget="5000">¥5,000</button>
+                <button type="button" class="chip active" data-gbudget="10000">¥1万</button>
+                <button type="button" class="chip" data-gbudget="50000">¥5万</button>
+                <button type="button" class="chip" data-gbudget="100000">¥10万</button>
+              </div>
+            </div>
+
+            <div class="field-group compact-row">
+              <div class="field-label-row">
+                <label for="goldCraftFeeInput">附加克工费 / 溢价（元/克）</label>
+                <span class="hint-text">买金条通常 ¥0，首饰约 ¥20~60/克</span>
+              </div>
+              <div class="coupon-bar">
+                <div class="chip-row" id="craftFeePresets">
+                  <button type="button" class="chip active" data-craft="0">无工费</button>
+                  <button type="button" class="chip" data-craft="15">+¥15</button>
+                  <button type="button" class="chip" data-craft="35">+¥35</button>
+                  <button type="button" class="chip" data-craft="60">+¥60</button>
+                </div>
+                <input type="number" id="goldCraftFeeInput" class="inline-num-input" value="0" min="0" max="500" step="5" aria-label="每克工费" />
+              </div>
+            </div>
+
+            <div class="gold-result-stage">
+              <div class="gold-ingot-badge" aria-hidden="true">
+                <div class="ingot-bar">Au999</div>
+                <span id="m2gVisualLabel">金条</span>
+              </div>
+              <div class="result-metrics">
+                <div class="primary-metric">
+                  <span class="metric-label">预计可购入黄金重量</span>
+                  <div class="metric-value-row"><strong class="gold-val" id="m2gGrams">0.00</strong><span>克 (g)</span></div>
+                  <div class="metric-sub" id="m2gAltUnits">≈ 0.000 盎司 · 0.00 两（50g/两）</div>
+                </div>
+                <div class="sub-metrics-grid">
+                  <div class="sub-metric"><span>实物参考</span><strong id="m2gObjectHint">--</strong></div>
+                  <div class="sub-metric"><span>若按回收价立卖</span><strong id="m2gRecycleVal">¥0</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gold-pane" id="gold-pane-gold2money">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="goldWeightInput">持有黄金重量</label>
+                <div class="price-mode-toggle" id="goldUnitToggle">
+                  <button type="button" class="mini-pill active" data-wunit="g">克 (g)</button>
+                  <button type="button" class="mini-pill" data-wunit="liang">两 (50g)</button>
+                  <button type="button" class="mini-pill" data-wunit="oz">盎司</button>
+                </div>
+              </div>
+              <div class="big-input-wrap">
+                <input type="number" id="goldWeightInput" class="big-input" value="20" min="0.1" max="100000" step="1" inputmode="decimal" />
+                <span class="big-suffix" id="goldWeightUnitSuffix">克 (g)</span>
+              </div>
+              <div class="chip-row" id="goldWeightPresets">
+                <button type="button" class="chip" data-gweight="1">1g 金豆</button>
+                <button type="button" class="chip" data-gweight="10">10g 项链</button>
+                <button type="button" class="chip active" data-gweight="20">20g 手镯</button>
+                <button type="button" class="chip" data-gweight="50">50g 金条</button>
+                <button type="button" class="chip" data-gweight="100">100g 金砖</button>
+              </div>
+            </div>
+
+            <div class="trip-controls-grid">
+              <div class="field-group compact-row">
+                <div class="field-label-row"><label for="goldPuritySelect">含金纯度</label></div>
+                <select id="goldPuritySelect" class="mini-select full-select">
+                  <option value="1.0" selected>足金 999 / 24K (100%)</option>
+                  <option value="0.99">足金 990 (99.0%)</option>
+                  <option value="0.916">22K 金 (91.6%)</option>
+                  <option value="0.75">18K 金 (75.0%)</option>
+                </select>
+              </div>
+              <div class="field-group compact-row">
+                <div class="field-label-row"><label for="goldBuyCostInput">买入均价（可选算盈亏）</label></div>
+                <input type="number" id="goldBuyCostInput" class="inline-num-input full-input" placeholder="如 580" min="0" max="5000" step="1" />
+              </div>
+            </div>
+
+            <div class="l2m-result-card gold-result-card">
+              <div class="l2m-main">
+                <div>
+                  <span class="metric-label">按当前渠道预计可换金额</span>
+                  <div class="metric-value-row"><span class="yen-lg gold-val">¥</span><strong class="gold-val" id="g2mTotal">0.00</strong></div>
+                </div>
+                <div class="l2m-compare">
+                  <div>大盘理论价值 <span id="g2mSpotVal">¥0.00</span></div>
+                  <div class="save-pill" id="g2mProfitBadge">输入买入价可算盈亏</div>
+                </div>
+              </div>
+              <div class="l2m-foot-grid">
+                <div class="foot-stat"><span>折算纯金克重</span><strong id="g2mPureGrams">0.00 g</strong></div>
+                <div class="foot-stat"><span>回收渠道估价</span><strong id="g2mRecycleEst">¥0</strong></div>
+                <div class="foot-stat"><span>等效人民币/两</span><strong id="g2mPerLiang">¥0</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gold-right-stack">
+          <div class="card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">主流品牌金店实时足金价</h2>
+                <p class="panel-desc">点击任一金店品牌，直接按该品牌金价进行钱金互换模拟</p>
+              </div>
+              <span class="unit-tag">元 / 克</span>
+            </div>
+            <div class="jewelry-grid" id="jewelryGrid"></div>
+          </div>
+
+          <div class="card chart-panel" id="goldChartCard">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">上海金 Au99.99 近18日走势</h2>
+                <p class="panel-desc">真实交易所收盘走势，悬停或点击查看每日价格</p>
+              </div>
+              <div class="chart-stats-pills" id="goldChartStats"></div>
+            </div>
+            <div class="chart-canvas-wrap" id="goldChartWrap"></div>
+            <div class="chart-tooltip" id="goldChartTooltip" hidden></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         MODULE 3: 实时全球股市波动
+         =================================================================== -->
+    <div class="module-view" id="view-stocks">
+      <div class="status-strip fade-in">
+        <div class="status-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>全球股指 · 主流个股 · 基金实时估值 · 7×24 财经快讯（红涨绿跌）</span>
+          <span class="sep">·</span>
+          <span id="stocksUpdatedAt">同步时间：--</span>
+        </div>
+        <div class="status-right" id="stocksBreadthBadge">加载市场概况…</div>
+      </div>
+
+      <!-- Clean 3-Tab Sub-Navigation inside Stocks Module -->
+      <div class="stocks-sub-nav fade-in" id="stocksSubTabs" role="tablist" aria-label="股市功能切换">
+        <button type="button" class="stocks-sub-btn active" role="tab" aria-selected="true" data-stocks-sub="markets">
+          🌍 指数与主流股
+        </button>
+        <button type="button" class="stocks-sub-btn" role="tab" aria-selected="false" data-stocks-sub="funds">
+          💰 基金与自选
+        </button>
+        <button type="button" class="stocks-sub-btn" role="tab" aria-selected="false" data-stocks-sub="news">
+          📰 股市热点新闻
+        </button>
+      </div>
+
+      <!-- Sub-Pane 1: Global Indices & Major Listed Stocks -->
+      <div class="stocks-sub-pane active" id="stocks-sub-markets">
+      <section class="card stocks-summary-card fade-in">
+        <div class="stocks-summary-top">
+          <div class="stocks-kpi-row">
+            <div class="skpi"><span>全球上涨</span><strong class="text-rise" id="stocksUpCount">--</strong></div>
+            <div class="skpi"><span>全球下跌</span><strong class="text-drop" id="stocksDownCount">--</strong></div>
+            <div class="skpi"><span>今日领涨</span><strong class="text-rise" id="stocksBest">--</strong></div>
+            <div class="skpi"><span>今日领跌</span><strong class="text-drop" id="stocksWorst">--</strong></div>
+          </div>
+          <div class="stocks-controls">
+            <div class="filter-pills" id="stockRegionFilters" role="group" aria-label="按地区筛选股市">
+              <button type="button" class="filter-pill active" data-region="all">全部市场</button>
+              <button type="button" class="filter-pill" data-region="cn">A股</button>
+              <button type="button" class="filter-pill" data-region="hk">港股</button>
+              <button type="button" class="filter-pill" data-region="us">美股</button>
+              <button type="button" class="filter-pill" data-region="asia">亚太</button>
+              <button type="button" class="filter-pill" data-region="eu">欧洲</button>
+            </div>
+            <select id="stockSortSelect" class="mini-select" aria-label="股指排序">
+              <option value="default">按地区分组</option>
+              <option value="pct_desc">涨幅从高到低</option>
+              <option value="pct_asc">跌幅从高到低</option>
+            </select>
+            <button type="button" class="btn-outline-sm shot-trigger-btn" data-shot-type="stocks" title="生成全球股市行情高清截图">📸 一键截图</button>
+          </div>
+        </div>
+        <div class="breadth-bar-track" aria-hidden="true">
+          <div class="breadth-up" id="breadthUpBar" style="width:50%"></div>
+          <div class="breadth-down" id="breadthDownBar" style="width:50%"></div>
+        </div>
+      </section>
+
+      <section class="stocks-grid fade-in" id="stocksGrid" aria-label="全球主要股市指数列表"></section>
+
+      <!-- Global Flagship Listed Stocks Section -->
+      <section class="card major-stocks-card fade-in" aria-label="全球主流上市股实时行情">
+        <div class="panel-header major-stocks-head">
+          <div>
+            <h2 class="panel-title">全球主流上市股 · 实时行情</h2>
+            <p class="panel-desc">覆盖 A股 / 港股 / 美股 / 中概 / 亚太欧洲 58 家核心巨头，点击任意个股或上方股指卡片查看实时分时与30日走势</p>
+          </div>
+          <div class="major-breadth-pill" id="majorStocksSummary">加载主流个股…</div>
+        </div>
+
+        <div class="major-stocks-toolbar">
+          <div class="filter-pills" id="majorMarketTabs" role="group" aria-label="按市场筛选主流上市股">
+            <button type="button" class="filter-pill active" data-market="featured">🔥 热门精选</button>
+            <button type="button" class="filter-pill" data-market="cn">A股核心</button>
+            <button type="button" class="filter-pill" data-market="hk">港股核心</button>
+            <button type="button" class="filter-pill" data-market="us">美股巨头</button>
+            <button type="button" class="filter-pill" data-market="cn_us">热门中概</button>
+            <button type="button" class="filter-pill" data-market="intl">亚太欧洲</button>
+            <button type="button" class="filter-pill" data-market="all">全部 58 只</button>
+          </div>
+
+          <div class="major-stocks-controls">
+            <input type="search" id="majorStockSearch" class="hot-search-input major-search-input" placeholder="搜名称 / 代码 / 板块，如 茅台、NVDA…" autocomplete="off" />
+            <select id="majorStockSort" class="mini-select" aria-label="个股排序">
+              <option value="default">按热度排序</option>
+              <option value="pct_desc">涨幅从高到低</option>
+              <option value="pct_asc">跌幅从高到低</option>
+              <option value="cap_desc">总市值最高</option>
+              <option value="turn_desc">成交额最高</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="major-stocks-grid" id="majorStocksGrid"></div>
+      </section>
+      </div>
+
+      <!-- Sub-Pane 2: Fund Search, Watchlist, Real-Time Valuation & Cumulative P/L -->
+      <div class="stocks-sub-pane" id="stocks-sub-funds">
+        <!-- Editable Portfolio & Cumulative P/L Summary -->
+        <section class="card fund-portfolio-card fade-in" id="fundPortfolioCard" aria-label="自选基金持仓与实时盈亏">
+          <div class="panel-header fund-port-head">
+            <div>
+              <h2 class="panel-title">我的自选基金 · 盘中精准预估与累计盈亏</h2>
+              <p class="panel-desc">09:30 开盘实时预估、15:00 收盘锁定；累计总盈亏与持仓金额仅在基金公司正式发布当日涨跌幅后自动精准结算入账</p>
+            </div>
+            <div class="panel-head-actions">
+              <label class="fund-cum-toggle" title="默认仅在官方正式公布涨跌幅后变更总盈亏；勾选可临时预览叠加盘中预估">
+                <input type="checkbox" id="includeTodayPnlToggle" />
+                <span>总盈亏预览预估</span>
+              </label>
+              <button type="button" class="btn-outline-sm" id="refreshFundsBtn">↻ 刷新估值</button>
+            </div>
+          </div>
+
+          <div class="fund-phase-banner is-pre" id="fundPhaseBanner">
+            <span class="fund-phase-dot" aria-hidden="true"></span>
+            <span class="fund-phase-text" id="fundPhaseText">正在获取交易时段状态…</span>
+          </div>
+
+          <div class="fund-kpi-grid">
+            <div class="fkpi">
+              <span class="fkpi-lbl">持有总金额</span>
+              <strong id="fundTotalAmount">¥0.00</strong>
+              <span class="fkpi-sub" id="fundWatchBreadth">0 只自选</span>
+            </div>
+            <div class="fkpi">
+              <span class="fkpi-lbl" id="fundTodayPnlLbl">今日预估盈亏（盘中参考）</span>
+              <strong id="fundTodayPnl">¥0.00</strong>
+              <span class="fkpi-sub" id="fundTodayPnlSub">录入持有金额后自动实时测算</span>
+            </div>
+            <div class="fkpi">
+              <span class="fkpi-lbl">累计总盈亏（官方净值结算）</span>
+              <strong id="fundCumPnl">¥0.00</strong>
+              <span class="fkpi-sub" id="fundsUpdatedAt">官方发布涨跌后自动更新总盈亏</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fund Search & Quick Add Bar -->
+        <section class="card fund-search-card fade-in" aria-label="基金查询与添加自选">
+          <div class="fund-search-wrap">
+            <div class="fund-search-bar">
+              <input type="search" id="fundSearchInput" class="hot-search-input fund-search-input" placeholder="输入 6 位基金代码或名称关键词搜索，如 161725、005827、白酒、半导体、黄金、纳斯达克…" autocomplete="off" />
+              <button type="button" class="btn-primary fund-search-btn" id="fundSearchBtn">🔍 查询基金</button>
+            </div>
+            <div class="fund-quick-picks" id="fundQuickPicks">
+              <span class="fqp-lbl">热门检索：</span>
+              <button type="button" class="chip" data-fund-quick="白酒">中证白酒</button>
+              <button type="button" class="chip" data-fund-quick="半导体">半导体芯片</button>
+              <button type="button" class="chip" data-fund-quick="沪深300">沪深300</button>
+              <button type="button" class="chip" data-fund-quick="纳斯达克">纳斯达克</button>
+              <button type="button" class="chip" data-fund-quick="黄金">黄金ETF</button>
+              <button type="button" class="chip" data-fund-quick="易方达">易方达</button>
+              <button type="button" class="chip" data-fund-quick="红利">红利低波</button>
+            </div>
+            <div class="fund-search-results" id="fundSearchResults" hidden></div>
+          </div>
+        </section>
+
+        <!-- Watchlist Fund Cards -->
+        <section class="fund-watchlist-grid fade-in" id="fundWatchlistGrid" aria-label="自选基金列表"></section>
+      </div>
+
+      <!-- Sub-Pane 3: Live 7x24 Stock Market Hot News -->
+      <div class="stocks-sub-pane" id="stocks-sub-news">
+        <section class="card stock-news-card fade-in" aria-label="股市热点新闻与7x24快讯">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">股市热点新闻 · 7×24 实时电报</h2>
+              <p class="panel-desc">聚合东方财富 7×24 快讯与新浪财经实时直播流，每分钟自动同步（重点重磅快讯标红提示）</p>
+            </div>
+            <div class="panel-head-actions">
+              <span class="unit-tag" id="stockNewsUpdatedAt">加载快讯中…</span>
+              <button type="button" class="btn-outline-sm" id="refreshStockNewsBtn">↻ 刷新快讯</button>
+            </div>
+          </div>
+
+          <div class="major-stocks-toolbar">
+            <div class="filter-pills" id="stockNewsFilters" role="group" aria-label="按新闻分类筛选">
+              <button type="button" class="filter-pill active" data-news-cat="all">全部快讯</button>
+              <button type="button" class="filter-pill" data-news-cat="important">🔥 重磅标红</button>
+              <button type="button" class="filter-pill" data-news-cat="cn">A股要闻</button>
+              <button type="button" class="filter-pill" data-news-cat="global">美股与全球</button>
+              <button type="button" class="filter-pill" data-news-cat="company">公司公告</button>
+            </div>
+            <input type="search" id="stockNewsSearch" class="hot-search-input major-search-input" placeholder="搜快讯关键词，如 AI、降息、业绩…" autocomplete="off" />
+          </div>
+
+          <div class="stock-news-timeline" id="stockNewsList">
+            <div style="padding:36px;text-align:center;color:var(--ink-muted)">正在拉取实时股市热点新闻…</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         MODULE 4: 实时热搜榜 (百度 / 抖音 / 微博)
+         =================================================================== -->
+    <div class="module-view" id="view-hot">
+      <div class="status-strip fade-in">
+        <div class="status-left">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>三大平台官方实时热搜（每3分钟自动同步 · 百度自动适配 PC/移动跳转）</span>
+          <span class="sep">·</span>
+          <span id="hotUpdatedAt">同步时间：--</span>
+        </div>
+        <div class="status-right">点击任意词条直达原平台热搜详情</div>
+      </div>
+
+      <section class="card hot-toolbar-card fade-in">
+        <div class="hot-toolbar-row">
+          <div class="hot-platform-tabs" id="hotPlatformTabs" role="tablist">
+            <button type="button" class="filter-pill active" data-hot-tab="all">三榜同屏</button>
+            <button type="button" class="filter-pill" data-hot-tab="baidu">百度热搜</button>
+            <button type="button" class="filter-pill" data-hot-tab="douyin">抖音热榜</button>
+            <button type="button" class="filter-pill" data-hot-tab="weibo">微博热搜</button>
+          </div>
+          <div class="hot-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="hotSearchInput" placeholder="搜索三榜关键词…" autocomplete="off" />
+          </div>
+        </div>
+      </section>
+
+      <section class="hot-boards-grid fade-in" id="hotBoardsGrid" aria-label="百度抖音微博实时热搜榜"></section>
+    </div>
+
+    <!-- ===================================================================
+         MODULE 5: 摸鱼日历 (打工人能量板 + 大陆全节日倒计时 + 每日高分电影 + 传送门)
+         =================================================================== -->
+    <div class="module-view" id="view-life">
+      <!-- Section 0: Days Matter 重要事件倒计时 & 整月嵌套日历 -->
+      <section class="card fade-in" id="daysMatterSection" aria-label="Days Matter 重要事件与整月日历" style="margin-bottom:16px">
+        <div id="mainDaysMatterMount"></div>
+      </section>
+
+      <!-- Section A: 打工人能量看板 -->
+      <section class="card work-pulse-card fade-in" aria-label="打工人实时能量面板">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">打工人实时能量看板</h2>
+            <p class="panel-desc" id="workSubtitle">下班倒计时、实时薪资跳动、发薪日与周末进度一目了然</p>
+          </div>
+          <button type="button" class="btn-outline-sm" id="openWorkSettingsBtn">⚙ 编辑薪资与考勤</button>
+        </div>
+
+        <div class="work-hero-grid">
+          <!-- Live Earnings & Off-Work Countdown -->
+          <div class="work-main-panel">
+            <div class="work-live-row">
+              <div class="work-earn-block">
+                <span class="work-kicker">今日实时已赚</span>
+                <div class="work-earn-num">
+                  <span class="earn-yen">¥</span>
+                  <strong id="todayEarnedVal">0.00</strong>
+                </div>
+                <div class="work-earn-sub" id="earnRateSub">每秒入账 ¥0.000 · 日薪约 ¥0</div>
+              </div>
+              <div class="work-off-block">
+                <span class="work-kicker" id="offWorkLabel">距离下班还有</span>
+                <div class="work-countdown-digits" id="offWorkCountdown">--:--:--</div>
+                <div class="work-earn-sub" id="workShiftMeta">09:00 ~ 18:00</div>
+              </div>
+            </div>
+            <div class="work-progress-wrap">
+              <div class="work-progress-head">
+                <span id="workProgressStatus">今日工作进度</span>
+                <strong id="workProgressPct">0.0%</strong>
+              </div>
+              <div class="work-progress-track">
+                <div class="work-progress-fill" id="workProgressFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Companion Mini Countdown Cards -->
+          <div class="work-side-cards">
+            <div class="mini-cd-card">
+              <span class="mini-cd-label">距离发薪日</span>
+              <strong class="mini-cd-val" id="paydayDays">-- 天</strong>
+              <span class="mini-cd-sub" id="paydaySub">每月 15 日发薪</span>
+            </div>
+            <div class="mini-cd-card">
+              <span class="mini-cd-label">距离周五</span>
+              <strong class="mini-cd-val" id="fridayDays">-- 天</strong>
+              <span class="mini-cd-sub" id="fridaySub">坚持住，周末在招手</span>
+            </div>
+            <div class="mini-cd-card accent">
+              <span class="mini-cd-label">下一个节日</span>
+              <strong class="mini-cd-val" id="nextHolidayDays">-- 天</strong>
+              <span class="mini-cd-sub" id="nextHolidaySub">--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: 节日倒计时 -->
+      <section class="card fade-in" aria-label="节日倒计时">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">节日倒计时</h2>
+            <p class="panel-desc">自动按最近日期排序，精准到时分秒实时跳动，覆盖全年法定节假日与传统佳节</p>
+          </div>
+          <div class="panel-head-actions">
+            <div class="filter-pills" id="holidayFilters">
+              <button type="button" class="filter-pill active" data-hfilter="all">全部节日</button>
+              <button type="button" class="filter-pill" data-hfilter="statutory">法定放假</button>
+              <button type="button" class="filter-pill" data-hfilter="traditional">传统佳节</button>
+            </div>
+            <button type="button" class="btn-outline-sm shot-trigger-btn" data-shot-type="holidays" title="生成节日倒计时高清分享图">📸 一键截图</button>
+          </div>
+        </div>
+        <div class="holiday-workdays-bar" id="holidayWorkdaysBar"></div>
+        <div class="holidays-grid" id="holidaysGrid"></div>
+      </section>
+
+      <!-- Section C: 每日高分电影推荐（含往期历史推荐与资源观看直达） -->
+      <section class="card cinema-section fade-in" aria-label="每日高分电影推荐">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">每日高分电影推荐</h2>
+            <p class="panel-desc">严选影史高分神作，每日轮换一部并保留往期历史影单</p>
+          </div>
+          <div class="cinema-head-actions">
+            <button type="button" class="btn-outline-sm" id="randomMovieBtn">🎲 随机换一部</button>
+            <button type="button" class="btn-outline-sm" id="todayMovieBtn">回到今日推荐</button>
+          </div>
+        </div>
+
+        <div class="movie-spotlight" id="movieSpotlight"></div>
+
+        <div class="movie-history-wrap">
+          <div class="movie-history-title">往期历史推荐（点击切换查看详情与观看入口）</div>
+          <div class="movie-history-strip" id="movieHistoryStrip"></div>
+        </div>
+      </section>
+
+      <!-- Section D: 站内游戏与词间传送门 -->
+      <section class="card fade-in" aria-label="站内游戏与词间传送门">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">站内精品游戏 & 词间传送门</h2>
+            <p class="panel-desc">同服务器部署的 AI 工具与精品网页游戏，点击即刻直达畅玩</p>
+          </div>
+        </div>
+        <div class="portal-cards-grid" id="portalCardsGrid"></div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         MODULE 6: Markdown 备忘录工作台 (含新手教程)
+         =================================================================== -->
+    <div class="module-view" id="view-memo">
+      <section class="card memo-shell fade-in" aria-label="Markdown 备忘录工作台">
+        <!-- Left Note List -->
+        <aside class="memo-sidebar" id="memoSidebar">
+          <div class="memo-side-head">
+            <button type="button" class="btn-primary memo-new-btn" id="memoNewBtn">+ 新建笔记</button>
+            <button type="button" class="btn-outline-sm" id="memoTutorialBtn" title="打开 Markdown 新手互动教程">📘 教程</button>
+          </div>
+          <div class="memo-search-wrap">
+            <input type="search" id="memoSearchInput" placeholder="搜索笔记标题或内容…" autocomplete="off" />
+          </div>
+          <div class="memo-list" id="memoList"></div>
+        </aside>
+
+        <!-- Right Editor + Preview Workspace -->
+        <div class="memo-main">
+          <div class="memo-top-bar">
+            <input type="text" id="memoTitleInput" class="memo-title-input" placeholder="输入笔记标题…" aria-label="笔记标题" />
+            <div class="memo-top-controls">
+              <div class="price-mode-toggle" id="memoViewToggle">
+                <button type="button" class="mini-pill active" data-mview="split">双栏</button>
+                <button type="button" class="mini-pill" data-mview="edit">编辑</button>
+                <button type="button" class="mini-pill" data-mview="preview">预览</button>
+              </div>
+              <button type="button" class="btn-outline-sm" id="memoExportBtn" title="导出为 .md 文件">导出 .md</button>
+              <label class="btn-outline-sm memo-import-label" title="导入本地 .md 文件">
+                导入
+                <input type="file" id="memoImportInput" accept=".md,.txt,text/markdown,text/plain" hidden />
+              </label>
+            </div>
+          </div>
+
+          <!-- Rich Markdown Formatting Toolbar -->
+          <div class="md-toolbar" id="mdToolbar" role="toolbar" aria-label="Markdown 格式工具栏">
+            <button type="button" class="md-btn" data-md="h1" title="一级标题">H1</button>
+            <button type="button" class="md-btn" data-md="h2" title="二级标题">H2</button>
+            <button type="button" class="md-btn" data-md="h3" title="三级标题">H3</button>
+            <span class="md-sep"></span>
+            <button type="button" class="md-btn" data-md="bold" title="粗体"><strong>B</strong></button>
+            <button type="button" class="md-btn" data-md="italic" title="斜体"><em>I</em></button>
+            <button type="button" class="md-btn" data-md="strike" title="删除线"><s>S</s></button>
+            <button type="button" class="md-btn" data-md="code" title="行内代码">&lt;/&gt;</button>
+            <button type="button" class="md-btn" data-md="codeblock" title="代码块">代码块</button>
+            <span class="md-sep"></span>
+            <button type="button" class="md-btn" data-md="ul" title="无序列表">• 列表</button>
+            <button type="button" class="md-btn" data-md="ol" title="有序列表">1. 列表</button>
+            <button type="button" class="md-btn" data-md="task" title="待办清单">☑ 待办</button>
+            <button type="button" class="md-btn" data-md="quote" title="引用块">❝ 引用</button>
+            <button type="button" class="md-btn" data-md="table" title="插入表格">表格</button>
+            <button type="button" class="md-btn" data-md="link" title="插入链接">链接</button>
+            <button type="button" class="md-btn" data-md="hr" title="分割线">—</button>
+            <span class="md-sep"></span>
+            <button type="button" class="md-btn md-btn-accent" data-md="snapshot" title="一键插入今日油价/金价/天气摘要">✨ 插入今日快照</button>
+          </div>
+
+          <!-- Editor + Live Preview Stage -->
+          <div class="memo-workspace mode-split" id="memoWorkspace">
+            <textarea id="memoEditor" class="memo-editor" spellcheck="false" placeholder="开始使用 Markdown 记录想法…（支持待办清单、表格、代码块、高亮提示等）"></textarea>
+            <div id="memoPreview" class="memo-preview md-prose"></div>
+          </div>
+
+          <div class="memo-footer-bar">
+            <span id="memoStatusText">已自动保存至本地</span>
+            <span id="memoStatsText">0 字 · 0 行</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>数据来源：<span id="dataSourceText">东方财富数据中心 · 国内成品油实时行情 · Open-Meteo 实时气象</span></div>
+      <div>生活晴雨表 · 适配 PC / 平板 / 手机</div>
+    </div>
+  </footer>
+
+  <!-- City Selector Modal -->
+  <div class="modal-backdrop" id="cityModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cityModalTitle">
+      <div class="modal-head">
+        <h3 id="cityModalTitle">选择城市（联动油价与实时天气）</h3>
+        <button type="button" class="icon-close" id="closeCityModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="citySearchInput" placeholder="搜索城市或省份，如 济南、青岛、北京、山东…" autocomplete="off" />
+      </div>
+      <div class="modal-body" id="cityModalBody">
+        <div class="city-section" id="hotCitiesSection">
+          <div class="city-section-title">热门城市</div>
+          <div class="city-tags" id="hotCityTags"></div>
+        </div>
+        <div class="city-groups" id="cityGroupsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Oil Brand Discount Modal -->
+  <div class="modal-backdrop" id="discountModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="discountModalTitle">
+      <div class="modal-head">
+        <h3 id="discountModalTitle">自定义油站优惠</h3>
+        <button type="button" class="icon-close" id="closeDiscountModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body discount-modal-body">
+        <p class="discount-modal-desc" id="discountModalDesc">设置你常去加油站的每升直降优惠金额，将自动保存至本机浏览器。</p>
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="customDiscountRange">每升优惠金额（元/升）</label>
+            <strong id="customDiscountVal" class="accent-num">-¥0.50 / L</strong>
+          </div>
+          <input type="range" id="customDiscountRange" class="range-slider" min="0" max="2.0" step="0.05" value="0.50" />
+          <div class="range-marks"><span>¥0</span><span>¥0.50</span><span>¥1.00</span><span>¥1.50</span><span>¥2.00</span></div>
+        </div>
+        <div class="discount-preview-box">
+          <span>调整后预估到手价</span>
+          <strong id="customDiscountPreview">¥7.48 / L</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="resetDiscountBtn">恢复参考优惠</button>
+          <button type="button" class="btn-primary" id="saveDiscountBtn">保存并应用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Detail Modal -->
+  <div class="modal-backdrop" id="weatherModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+      <div class="modal-head">
+        <h3 id="weatherModalTitle">实时天气详情</h3>
+        <button type="button" class="icon-close" id="closeWeatherModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body weather-modal-body" id="weatherModalBody">
+        <div style="padding:36px;text-align:center;color:var(--ink-muted)">正在获取实时气象数据…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workday & Salary Settings Modal -->
+  <div class="modal-backdrop" id="workSettingsModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="workSettingsTitle">
+      <div class="modal-head">
+        <h3 id="workSettingsTitle">编辑薪资与考勤</h3>
+        <button type="button" class="icon-close" id="closeWorkSettings" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body work-form-body">
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="wsSalary">税后月薪（元）</label>
+            <input type="number" id="wsSalary" class="form-input" min="1000" max="500000" step="500" />
+          </div>
+          <div class="field-group">
+            <label for="wsWorkDays">月计薪天数</label>
+            <input type="number" id="wsWorkDays" class="form-input" min="1" max="31" step="0.25" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="wsStart">上班时间</label>
+            <input type="time" id="wsStart" class="form-input" />
+          </div>
+          <div class="field-group">
+            <label for="wsEnd">下班时间</label>
+            <input type="time" id="wsEnd" class="form-input" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="wsPayday">每月发薪日（1~31号）</label>
+            <input type="number" id="wsPayday" class="form-input" min="1" max="31" step="1" />
+          </div>
+          <div class="field-group">
+            <label for="wsLunch">午休时长（小时）</label>
+            <input type="number" id="wsLunch" class="form-input" min="0" max="4" step="0.5" />
+          </div>
+        </div>
+          <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="resetWorkSettingsBtn">恢复默认</button>
+          <button type="button" class="btn-primary" id="saveWorkSettingsBtn">保存并生效</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock & Index Real-Time Detail Modal -->
+  <div class="modal-backdrop" id="stockDetailModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg stock-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="stockDetailModalTitle">
+      <div class="modal-head">
+        <div class="stock-modal-head-left">
+          <button type="button" class="btn-outline-sm stock-modal-back" id="stockModalBackBtn" hidden>← 返回指数</button>
+          <h3 id="stockDetailModalTitle">实时行情详情</h3>
+        </div>
+        <div class="stock-modal-head-right">
+          <button type="button" class="btn-outline-sm" id="stockModalRefreshBtn" title="刷新当前标的">↻ 刷新</button>
+          <button type="button" class="icon-close" id="closeStockDetailModal" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body stock-detail-body" id="stockDetailModalBody">
+        <div style="padding:36px;text-align:center;color:var(--ink-muted)">正在拉取实时行情…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cinema Poster & Stills Lightbox -->
+  <div class="media-lightbox" id="mediaLightbox" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="电影大图预览">
+    <button type="button" class="lb-close" id="lbCloseBtn" aria-label="关闭大图">✕</button>
+    <button type="button" class="lb-nav lb-prev" id="lbPrevBtn" aria-label="上一张">‹</button>
+    <div class="lb-stage">
+      <img id="lbImg" src="" alt="" />
+      <div class="lb-meta">
+        <span class="lb-caption" id="lbCaption"></span>
+        <span class="lb-counter" id="lbCounter">1 / 1</span>
+      </div>
+    </div>
+    <button type="button" class="lb-nav lb-next" id="lbNextBtn" aria-label="下一张">›</button>
+  </div>
+
+  <!-- Fund Full-Cycle Detail & Holdings Modal -->
+  <div class="modal-backdrop" id="fundDetailModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg stock-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="fundDetailTitle">
+      <div class="modal-head">
+        <div class="stock-modal-head-left">
+          <h3 id="fundDetailTitle">基金全周期业绩详情</h3>
+        </div>
+        <div class="stock-modal-head-right">
+          <button type="button" class="btn-outline-sm" id="fundModalWatchBtn">+ 加入自选</button>
+          <button type="button" class="btn-outline-sm" id="fundModalEditPosBtn">✏️ 持仓</button>
+          <button type="button" class="btn-outline-sm" id="fundModalRefreshBtn" title="刷新估值">↻</button>
+          <button type="button" class="icon-close" id="closeFundDetailModal" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body stock-detail-body" id="fundDetailModalBody">
+        <div style="padding:36px;text-align:center;color:var(--ink-muted)">正在拉取基金档案…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editable Fund Position & Cumulative P/L Modal -->
+  <div class="modal-backdrop" id="fundPositionModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="fundPosTitle">
+      <div class="modal-head">
+        <h3 id="fundPosTitle">编辑持仓与累计盈亏</h3>
+        <button type="button" class="icon-close" id="closeFundPositionModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body work-form-body">
+        <div class="field-group">
+          <label for="fpAmountInput">持有金额（元，用于实时测算今日预估盈亏）</label>
+          <input type="number" id="fpAmountInput" class="form-input" min="0" step="100" placeholder="例如 10000" />
+          <div class="chip-row" id="fpAmountPresets" style="margin-top:8px">
+            <button type="button" class="chip" data-fp-amt="5000">¥5,000</button>
+            <button type="button" class="chip" data-fp-amt="10000">¥10,000</button>
+            <button type="button" class="chip" data-fp-amt="30000">¥30,000</button>
+            <button type="button" class="chip" data-fp-amt="50000">¥50,000</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="fpCumPnlInput">历史累计盈亏（元，盈利填正数，亏损填负数）</label>
+          <input type="number" id="fpCumPnlInput" class="form-input" step="10" placeholder="例如 1280.5 或 -450" />
+        </div>
+        <div class="field-group">
+          <label for="fpNoteInput">自定义备注（选填）</label>
+          <input type="text" id="fpNoteInput" class="form-input" maxlength="20" placeholder="如：定投计划 / 长线底仓" />
+        </div>
+        <div class="fp-preview-box" id="fpLivePreview">按当前实时预测，今日预估盈亏：¥0.00</div>
+        <div class="fp-settle-note" id="fpSettleNote">💡 晚间官方净值发布后，将按官方涨跌百分比自动更新持有金额与累计盈亏（盘中预估不改动总盈亏）。</div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="clearFundPosBtn">清空持仓</button>
+          <button type="button" class="btn-primary" id="saveFundPosBtn">保存持仓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- One-Click Shareable Screenshot Modal -->
+  <div class="modal-backdrop" id="shareShotModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg share-shot-dialog" role="dialog" aria-modal="true" aria-labelledby="shareShotTitle">
+      <div class="modal-head">
+        <div class="share-shot-head-left">
+          <h3 id="shareShotTitle">高清截图预览</h3>
+        </div>
+        <div class="share-shot-head-right">
+          <div class="filter-pills share-style-pills" id="shareShotStyleGroup" role="group" aria-label="截图主题风格">
+            <button type="button" class="filter-pill active" data-shot-style="auto">跟随主题</button>
+            <button type="button" class="filter-pill" data-shot-style="light">清爽白底</button>
+            <button type="button" class="filter-pill" data-shot-style="dark">深邃暗夜</button>
+          </div>
+          <button type="button" class="icon-close" id="closeShareShotModal" aria-label="关闭">✕</button>
+        </div>
+      </div>
+      <div class="modal-body share-shot-body">
+        <div class="share-shot-stage">
+          <img id="shareShotPreviewImg" class="share-shot-img" src="" alt="高清截图预览" />
+        </div>
+        <div class="share-shot-footer">
+          <span class="share-shot-tip">2x 高清无损 PNG · 手机端长按图片也可直接存入相册</span>
+          <div class="share-shot-actions">
+            <button type="button" class="btn-secondary" id="shareShotCopyBtn">📋 复制图片</button>
+            <button type="button" class="btn-primary" id="shareShotDownloadBtn">⬇️ 保存高清 PNG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Permanent Sync & Backup Modal -->
+  <div class="modal-backdrop" id="cloudSyncModal" hidden aria-hidden="true">
+    <div class="modal-dialog sync-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="cloudSyncTitle">
+      <div class="modal-head">
+        <h3 id="cloudSyncTitle">☁️ 云端永久保存与数据备份</h3>
+        <button type="button" class="icon-close" id="closeCloudSyncModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body sync-modal-body">
+        <div class="sync-status-banner is-off" id="syncStatusBanner"></div>
+
+        <div class="sync-scope-wrap">
+          <div class="sync-section-label">当前已纳入永久保存的数据</div>
+          <div class="sync-scope-pills" id="syncScopePills"></div>
+        </div>
+
+        <div class="sync-pass-card">
+          <label class="sync-section-label" for="syncPassInput">专属同步口令（仅凭此口令跨设备读写，请妥善记住）</label>
+          <div class="sync-pass-row">
+            <div class="sync-pass-input-wrap">
+              <input type="password" id="syncPassInput" class="form-input sync-pass-input" minlength="6" maxlength="64" autocomplete="off" placeholder="输入 6~64 位私密口令（如字母+数字）" />
+              <button type="button" class="sync-eye-btn" id="syncPassToggle" title="显示或隐藏口令" aria-label="显示或隐藏口令">👁️</button>
+            </div>
+            <button type="button" class="btn-outline-sm" id="syncGenPassBtn">🎲 随机强口令</button>
+          </div>
+          <label class="sync-remember-row" id="syncRememberWrap">
+            <input type="checkbox" id="syncRememberCheck" checked />
+            <span>在本机记住口令并开启自动云同步（每次修改 2 秒内自动存至服务器）</span>
+          </label>
+
+          <div class="sync-action-row" id="syncConnectActions">
+            <button type="button" class="btn-primary" id="syncConnectBtn">☁️ 开启云端永久同步</button>
+          </div>
+          <div class="sync-action-row sync-active-actions" id="syncActiveActions" hidden>
+            <button type="button" class="btn-primary-sm" id="syncPushNowBtn">⬆️ 立即上传同步</button>
+            <button type="button" class="btn-outline-sm" id="syncPullNowBtn">⬇️ 从云端拉取</button>
+            <button type="button" class="btn-outline-sm sync-disconnect-btn" id="syncDisconnectBtn">🔓 断开本机口令</button>
+          </div>
+        </div>
+
+        <div class="sync-choice-box" id="syncConflictBox" hidden></div>
+
+        <div class="sync-backup-card">
+          <div class="sync-backup-head">
+            <div>
+              <div class="sync-section-label">本地文件离线兜底（双重保险）</div>
+              <div class="sync-backup-hint">随时导出一份 `.json` 备份存到电脑或微信，换域名/离线也能一键恢复。</div>
+            </div>
+          </div>
+          <div class="sync-backup-actions">
+            <button type="button" class="btn-outline-sm" id="syncExportJsonBtn">📥 导出全部数据 (.json)</button>
+            <button type="button" class="btn-outline-sm" id="syncImportJsonBtn">📤 导入恢复备份 (.json)</button>
+            <input type="file" id="syncImportFileInput" accept=".json,application/json" hidden />
+          </div>
+        </div>
+
+        <p class="sync-privacy-note">🔒 安全说明：口令经 PBKDF2 高强度单向哈希处理，服务器不保存明文口令且自带防爆破限流；历史覆盖自动保留最近 5 个版本。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile & Tablet Native-Style Fixed Bottom TabBar -->
+  <nav class="bottom-tabbar" id="bottomTabBar" aria-label="底部功能菜单">
+    <div class="bottom-tabbar-inner">
+      <button type="button" class="btab-item active" data-module="oil">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+        <span class="btab-lbl">油价</span>
+      </button>
+      <button type="button" class="btab-item" data-module="gold">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5h5M9.5 12h5M12 9.5v6"/></svg></span>
+        <span class="btab-lbl">金价</span>
+      </button>
+      <button type="button" class="btab-item" data-module="stocks">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+        <span class="btab-lbl">股市</span>
+      </button>
+      <button type="button" class="btab-item" data-module="hot">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-2 6.5-2 9.5a4 4 0 0 0 8 0c0-3.5-2-5.5-2-9.5"/><path d="M8.5 11.5C6.5 13 6 15.5 7 18a5.5 5.5 0 0 0 10.5 0"/></svg></span>
+        <span class="btab-lbl">热搜</span>
+      </button>
+      <button type="button" class="btab-item" data-module="life">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span class="btab-lbl">日历</span>
+      </button>
+      <button type="button" class="btab-item" data-module="memo">
+        <span class="btab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="btab-lbl">备忘</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install App (iOS Zero-Signing .mobileconfig & Android PWA) Modal -->
+  <div class="modal-backdrop" id="installAppModal" hidden aria-hidden="true">
+    <div class="modal-dialog install-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="installAppTitle">
+      <div class="modal-head">
+        <h3 id="installAppTitle">📱 安装「生活晴雨表」与桌面挂件</h3>
+        <button type="button" class="icon-close" id="closeInstallAppModal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body install-modal-body">
+        <div class="install-app-hero">
+          <img src="icons/apple-touch-icon.png" alt="生活晴雨表图标" class="install-app-icon" />
+          <div class="install-app-meta">
+            <div class="install-app-name">生活晴雨表 <span class="install-badge">全屏免签名</span></div>
+            <div class="install-app-sub">桌面独立图标 · 全屏无地址栏 · 底部原生导航 · 永久不掉签自动更新</div>
+          </div>
+        </div>
+
+        <div class="install-notice is-warn" id="installWechatTip" hidden>
+          ⚠️ 检测到微信内置浏览器：请点右上角 <b>「···」</b>，选择 <b>「在 Safari / 默认浏览器中打开」</b> 后再安装。
+        </div>
+        <div class="install-notice is-ok" id="installStandaloneBanner" hidden>
+          ✅ 当前已处于桌面独立全屏 App 模式，随时点桌面图标即可打开！
+        </div>
+
+        <div class="filter-pills install-platform-tabs" id="installPlatformTabs" role="tablist">
+          <button type="button" class="filter-pill active" role="tab" aria-selected="true" data-install-tab="ios">🍎 苹果 / iPad</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-install-tab="android">🤖 安卓</button>
+          <button type="button" class="filter-pill" role="tab" aria-selected="false" data-install-tab="desktop">🖥️ 电脑桌面挂件</button>
+        </div>
+
+        <!-- iOS / iPadOS Pane -->
+        <div class="install-pane" id="installPaneIos">
+          <div class="install-card">
+            <div class="install-card-title">方式一：一键下载苹果免签名安装包（推荐）</div>
+            <p class="install-card-desc">采用苹果官方 WebClip 描述文件机制，无需开发者签名、永久不掉签，长按桌面图标可随时卸载。</p>
+            <a href="install/shenghuo-qingyubiao.mobileconfig" class="btn-primary install-dl-btn" id="iosProfileDownloadBtn">
+              🍎 下载苹果免签名安装包 (.mobileconfig)
+            </a>
+            <ol class="install-steps">
+              <li>使用系统 <b>Safari 浏览器</b> 点击上方按钮，弹窗点 <b>「允许」</b></li>
+              <li>打开手机 <b>「设置」</b> → 顶部点 <b>「已下载描述文件」</b>（或 通用 → VPN与设备管理）</li>
+              <li>点右上角 <b>「安装」</b> → 桌面即出现高清图标，点开全屏沉浸式使用</li>
+            </ol>
+          </div>
+
+          <div class="install-card install-card-subtle">
+            <div class="install-card-title">方式二：Safari 2 秒直接安装（免下文件）</div>
+            <p class="install-card-desc">在 Safari 底部点 <b>分享按钮 ⬆️</b> → 向下滑选择 <b>「添加到主屏幕」</b> → 点「添加」，同样全屏独立运行、永久有效。</p>
+          </div>
+        </div>
+
+        <!-- Android Pane -->
+        <div class="install-pane" id="installPaneAndroid" hidden>
+          <div class="install-card">
+            <div class="install-card-title">安卓手机 / 平板安装到桌面</div>
+            <button type="button" class="btn-primary install-dl-btn" id="androidNativeInstallBtn" hidden>
+              ⚡ 一键安装到桌面
+            </button>
+            <p class="install-card-desc" id="androidNativeHint">按下方 2 步从浏览器菜单即可免费装到桌面全屏运行。</p>
+            <ol class="install-steps">
+              <li>使用 <b>Chrome / Edge / 夸克 / 小米 / 华为浏览器</b> 打开本页</li>
+              <li>点击浏览器底部或右上角菜单 <b>「⋮ / ≡」</b> → 选择 <b>「安装应用」</b> 或 <b>「添加到主屏幕」</b></li>
+              <li>确认添加后，桌面将生成独立图标（开启顶部 <b>☁️ 云同步</b> 后手机电脑数据互通）</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Windows Desktop Widget Pane -->
+        <div class="install-pane" id="installPaneDesktop" hidden>
+          <div class="install-card">
+            <div class="install-card-title">🖥️ Windows 桌面挂件 v1.3.11（48款分类事件图标 · 云同步彻底修复 · 全面审查优化）</div>
+            <p class="install-card-desc">新增 48 款分类事件与自定义分类图标选择器（支持关键词智能匹配图标、不再被置顶/到期图标覆盖），彻底修复服务端云同步遗漏倒数日数据、已完成历史删除失效、每年重复完成被误删、设置页选图误收起、多屏切换防丢与原子防损写入等十余项隐患。</p>
+            <a href="install/shenghuo-widget-setup-1.3.11.exe" class="btn-primary install-dl-btn" id="winWidgetSetupBtn" download>
+              ⬇️ 下载 Windows 安装版 v1.3.11 (.exe · 推荐)
+            </a>
+            <div class="install-dl-subrow">
+              <a href="install/shenghuo-widget-portable-1.3.11.exe" class="install-dl-secondary" id="winWidgetPortableBtn" download>
+                📦 绿色免安装版 v1.3.11 (.exe)
+              </a>
+              <a href="widget.html" target="_blank" rel="noopener" class="install-dl-secondary" id="webWidgetPreviewBtn">
+                👀 网页先预览界面 ↗
+              </a>
+            </div>
+            <div class="install-smartscreen-tip" role="note">
+              <strong>🛡️ 遇「Windows 已保护你的电脑」提示怎么办？</strong><br />
+              因个人工具未购买付费代码签名证书，首次运行会触发 SmartScreen 提醒（非病毒）：点蓝窗里的 <b>「更多信息」→「仍要运行」</b> 即可；或右键安装包 → 属性 → 勾选 <b>「解除锁定」</b> 后再打开。
+            </div>
+            <ol class="install-steps">
+              <li>下载后双击安装，放行一次后日常开机自动启动不再弹窗</li>
+              <li>按住挂件左侧 <b>⠿</b> 拖动，拖到屏幕顶部自动吸附；点击右上角 <b>⚙️</b> 可调收起延迟、动画、告警阈值与云同步</li>
+              <li>全局快捷键：<b>Alt+Shift+W</b> 显隐，<b>Alt+Shift+E</b> 展开详情，<b>Alt+Shift+B</b> 老板键（纯硬件模式）</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="guard.js?v=7"></script>
+  <script src="app.js"></script>
+  <script src="modules.js"></script>
+  <script src="funds_news.js"></script>
+  <script src="life_memo.js"></script>
+  <script src="screenshot.js"></script>
+  <script src="sync.js?v=2"></script>
+  <script src="days_matter.js?v=13"></script>
+  <script>
+    if (window.DaysMatterApp && document.getElementById("mainDaysMatterMount")) {
+      window.DaysMatterApp.mount(document.getElementById("mainDaysMatterMount"), { standalone: false, defaultView: "calendar" });
+    }
+  </script>
+  <script src="pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>生活晴雨表挂件 · 离线</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif; overflow: hidden; }
+  .bar { height: 46px; box-sizing: border-box; margin: 0 6px; padding: 0 14px; display: flex; align-items: center; gap: 12px;
+    background: rgba(250, 249, 245, .92); border: 1px solid rgba(0,0,0,.08); border-top: none; border-radius: 0 0 14px 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.12); color: #3b3a36; font-size: 13px; -webkit-app-region: drag; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0a43a; flex: none; animation: p 1.4s infinite; }
+  @keyframes p { 50% { opacity: .35; } }
+  .msg { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .muted { color: #8b897f; }
+  button { -webkit-app-region: no-drag; border: 1px solid rgba(0,0,0,.1); background: #fff; border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; color: #2c6e63; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span class="dot"></span>
+    <span class="msg">生活晴雨表挂件暂时连不上服务器 <span class="muted" id="err"></span> · <span id="cd">10</span> 秒后自动重试</span>
+    <button id="retry">立即重试</button>
+  </div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("err").textContent = q.get("err") ? `（${q.get("err")}）` : "";
+  let n = 10;
+  const retry = () => window.desktopOffline && window.desktopOffline.retry();
+  document.getElementById("retry").onclick = retry;
+  setInterval(() => { n--; if (n <= 0) { n = 10; retry(); } document.getElementById("cd").textContent = n; }, 1000);
+</script>
+</body>
+</html>
