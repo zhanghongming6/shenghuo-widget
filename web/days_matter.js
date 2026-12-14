@@ -1141,7 +1141,12 @@
       const upHtml = upcoming.length
         ? upcoming.map(({ ev, c }) => {
             const col = resolveColorObj(ev, c, state.cats);
-            const pillTxt = c.isToday ? "今天到期" : c.isPast ? `逾期 ${c.absDays}天` : `${c.rel} ${c.absDays}天`;
+            const urgencyCls = c.isDue ? "is-due" : c.absDays <= 3 ? "is-soon" : c.absDays <= 7 ? "is-near" : "is-calm";
+            const pillHtml = c.isToday
+              ? `<b class="dm-up-num">今天</b><small>到期</small>`
+              : c.isPast
+              ? `<small>逾期</small><b class="dm-up-num">${c.absDays}</b><small>天</small>`
+              : `<small>剩</small><b class="dm-up-num">${c.absDays}</b><small>天</small>`;
             return `
               <div class="dm-up-item ${c.isDue ? "is-due" : ""}" data-open-id="${esc(ev.id)}">
                 <div class="dm-up-ic" style="background:${col.grad}">${esc(ev.emoji || "📌")}</div>
@@ -1149,7 +1154,7 @@
                   <div class="dm-up-title">${esc(ev.title)}${ev.time ? `<span>${esc(ev.time)}</span>` : ""}${c.isDue ? `<span class="dm-due-tag">置顶</span>` : ""}</div>
                   <div class="dm-up-desc">${esc(ev.desc || `${c.targetStr} ${c.weekStr}`)}</div>
                 </div>
-                <span class="dm-up-pill ${c.isDue ? "is-due" : ""}" style="border-color:${col.hex}66">${pillTxt}</span>
+                <span class="dm-up-pill ${urgencyCls}" style="border-color:${col.hex}66">${pillHtml}</span>
                 <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成（存至日历保留半年）">✓</button>
               </div>`;
           }).join("")
@@ -1336,7 +1341,7 @@
                   </div>
                   <div class="dm-tl-right">
                     <span class="dm-tl-lbl">${c.rel}</span>
-                    <div class="dm-tl-num">${c.isToday ? "今天" : `${c.absDays}<small>天</small>`}</div>
+                    <div class="dm-tl-num ${c.isDue ? "is-due" : c.absDays <= 3 ? "is-soon" : c.absDays <= 7 ? "is-near" : "is-calm"}">${c.isToday ? "今天" : `${c.absDays}<small>天</small>`}</div>
                     <div class="dm-tl-bar"><div class="dm-tl-fill" style="width:${c.pct}%;background:${c.isDue ? "linear-gradient(135deg,#fb923c,#f43f5e)" : col.grad}"></div></div>
                   </div>
                   <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">✓</button>

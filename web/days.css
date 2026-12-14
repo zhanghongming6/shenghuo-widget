@@ -804,12 +804,63 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 .dm-up-title span { font-weight: 500; color: var(--g-accent); margin-left: 5px; font-size: 10.5px; font-family: var(--g-num); }
 .dm-up-desc { font-size: 10px; color: var(--g-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 .dm-up-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
   font-size: 10.5px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 99px;
-  background: rgba(91, 157, 255, 0.18);
+  background: rgba(91, 157, 255, 0.16);
   border: 1px solid rgba(130, 185, 255, 0.3);
+  white-space: nowrap;
+  flex: none;
+}
+.dm-up-pill small {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+.dm-up-num {
+  font-family: var(--g-num);
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.2px;
+}
+.dm-up-pill.is-calm {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.45) !important;
+}
+.dm-up-pill.is-calm .dm-up-num,
+.dm-tl-num.is-calm { color: #60a5fa; }
+
+.dm-up-pill.is-near {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.55) !important;
+}
+.dm-up-pill.is-near .dm-up-num,
+.dm-tl-num.is-near { color: #38bdf8; }
+
+.dm-up-pill.is-soon {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.65) !important;
+}
+.dm-up-pill.is-soon .dm-up-num,
+.dm-tl-num.is-soon { color: #fbbf24; }
+
+.dm-up-pill.is-due .dm-up-num,
+.dm-tl-num.is-due { color: #ff7b72; }
+
+.dm-root[data-dmtheme="light"] .dm-up-pill.is-calm .dm-up-num,
+.dm-root[data-dmtheme="light"] .dm-tl-num.is-calm { color: #2563eb; }
+.dm-root[data-dmtheme="light"] .dm-up-pill.is-near .dm-up-num,
+.dm-root[data-dmtheme="light"] .dm-tl-num.is-near { color: #0284c7; }
+.dm-root[data-dmtheme="light"] .dm-up-pill.is-soon .dm-up-num,
+.dm-root[data-dmtheme="light"] .dm-tl-num.is-soon { color: #d97706; }
+.dm-root[data-dmtheme="light"] .dm-up-pill.is-due .dm-up-num,
+.dm-root[data-dmtheme="light"] .dm-tl-num.is-due { color: #dc2626; }
   color: var(--g-ink);
   white-space: nowrap;
   font-family: var(--g-num);
