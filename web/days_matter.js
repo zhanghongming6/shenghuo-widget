@@ -18,7 +18,12 @@
     "oil_app_custom_discounts_v1", "oil_app_tank_size_v1", "oil_app_mpg_v1",
   ];
   const HISTORY_MAX_MS = 180 * 24 * 60 * 60 * 1000; // 已完成历史保存半年（180天），可挂日历回顾
-  const UNIFIED_SIZE = { daysW: 560, daysH: 516 };
+  const UNIFIED_SIZE = { daysW: 640, daysH: 516 };
+  const LAYOUTS = [
+    { id: "split", label: "双区平分（推荐）" },
+    { id: "side", label: "右列长清单" },
+    { id: "classic", label: "经典左日期" },
+  ];
 
   // 中国大陆国务院办公厅放假与调休安排（2025-2028）
   const CN_OFF_RANGES = [
@@ -667,6 +672,7 @@
       query: "",
       searchOpen: false,
       view: opts.defaultView || (["calendar", "timeline", "card"].includes(pref.view) ? pref.view : "calendar"),
+      layout: LAYOUTS.some((l) => l.id === pref.layout) ? pref.layout : "split",
       theme: THEMES.some((t) => t.id === pref.theme) ? pref.theme : "dark",
       font: FONT_MAP[pref.font] ? pref.font : "apple",
       bgImage: typeof pref.bgImage === "string" ? pref.bgImage : "",
@@ -722,6 +728,7 @@
     function savePref(skipSync = false) {
       saveJSON(PREF_KEY, {
         view: state.view,
+        layout: state.layout,
         theme: state.theme,
         font: state.font,
         bgImage: state.bgImage,
@@ -1075,6 +1082,23 @@
       }
     }
 
+    function isCalendarOnToday() {
+      const t = new Date();
+      const todayStr = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+      return state.calYear === t.getFullYear() && state.calMonth === (t.getMonth() + 1) && state.selDate === todayStr;
+    }
+
+    function resetCalendarToToday(shouldRender = true) {
+      const t = new Date();
+      const todayStr = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+      const changed = !isCalendarOnToday();
+      state.calYear = t.getFullYear();
+      state.calMonth = t.getMonth() + 1;
+      state.selDate = todayStr;
+      if (changed && shouldRender) render();
+      return changed;
+    }
+
     function renderCalendarBoardHtml() {
       const t = new Date();
       const todayStr = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
@@ -1159,8 +1183,75 @@
 
       const todayMeta = getCnDayMeta(t.getFullYear(), t.getMonth() + 1, t.getDate());
       const todayBadge = todayMeta.isOff ? " · 休" : todayMeta.isWork ? " · 班" : "";
+      const calBlockHtml = `
+        <div class="dm-cal-block">
+          <div class="dm-cal-top">
+            <span class="dm-cal-label">${y}年 ${m}月</span>
+            <div class="dm-cal-nav">
+              <button type="button" class="dm-ibtn" data-cal-nav="-1" title="上个月">‹</button>
+              <button type="button" class="dm-ibtn" data-cal-nav="0" title="回到今天" style="width:auto;padding:0 7px;font-size:11px">今</button>
+              <button type="button" class="dm-ibtn" data-cal-nav="1" title="下个月">›</button>
+            </div>
+          </div>
+          <div class="dm-cal-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="dm-cal-grid">${grid}</div>
+        </div>`;
+      const upBlockHtml = `
+        <div class="dm-up-wrap">
+          <div class="dm-sec-h">
+            <span>即将到来的事件 <em class="dm-sec-cnt">${upcoming.length}</em></span>
+            <button type="button" class="dm-sec-link" data-view="timeline">查看全部 ›</button>
+          </div>
+          <div class="dm-up-list">${upHtml}</div>
+        </div>`;
+      const compactWeatherHtml = `
+        <div class="dm-mini-weather">
+          <span class="dm-mw-ic">${w ? weatherEmoji(w.icon, w.text) : "🌤"}</span>
+          <span class="dm-mw-temp">${w && w.temp != null ? `${Math.round(w.temp)}°` : "--"}</span>
+          <span class="dm-mw-meta">${esc(wCity)} · ${esc(w ? w.text : "加载中")}${hiLo ? ` ${hiLo}` : ""}${aqiTxt !== "--" ? ` · ${esc(aqiTxt)}` : ""}</span>
+          <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">↻</button>
+        </div>`;
+
+      if (state.layout === "split") {
+        return `
+          <div class="dm-board is-layout-split">
+            <div class="dm-top-banner">
+              <div class="dm-tb-left">
+                <div class="dm-tb-day"><span>${t.getDate()}</span><em>日</em></div>
+                <div class="dm-tb-info">
+                  <div class="dm-tb-wk">${WEEK[t.getDay()]} · ${t.getMonth() + 1}月${todayBadge}${todayMeta.lunarFull ? ` · 农历${esc(todayMeta.lunarFull)}` : ""}</div>
+                  <div class="dm-tb-quote" title="${esc(state.quote)}">“${esc(state.quote.slice(0, 26))}”</div>
+                </div>
+              </div>
+              ${compactWeatherHtml}
+            </div>
+            <div class="dm-split-cols">
+              <div class="dm-split-left">${calBlockHtml}</div>
+              <div class="dm-split-right">${upBlockHtml}</div>
+            </div>
+          </div>`;
+      }
+
+      if (state.layout === "side") {
+        return `
+          <div class="dm-board is-layout-side">
+            <div class="dm-side-left">
+              <div class="dm-side-head">
+                <div class="dm-tb-day is-sm"><span>${t.getDate()}</span><em>日</em></div>
+                <div class="dm-tb-info">
+                  <div class="dm-tb-wk">${WEEK[t.getDay()]} · ${t.getMonth() + 1}月${todayBadge}</div>
+                  <div class="dm-tb-quote">${todayMeta.lunarFull ? `农历${esc(todayMeta.lunarFull)}` : ""}${w && w.temp != null ? ` · ${weatherEmoji(w.icon, w.text)} ${Math.round(w.temp)}° ${esc(wCity)}` : ""}</div>
+                </div>
+                <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="刷新天气">↻</button>
+              </div>
+              ${calBlockHtml}
+            </div>
+            <div class="dm-side-right">${upBlockHtml}</div>
+          </div>`;
+      }
+
       return `
-        <div class="dm-board">
+        <div class="dm-board is-layout-classic">
           <div class="dm-hero-col">
             <div>
               <div class="dm-bigday-row"><span class="dm-bigday">${t.getDate()}</span><span class="dm-bigday-unit">日</span></div>
@@ -1171,25 +1262,8 @@
             ${weatherHtml}
           </div>
           <div class="dm-right-col">
-            <div>
-              <div class="dm-cal-top">
-                <span class="dm-cal-label">${y}年 ${m}月</span>
-                <div class="dm-cal-nav">
-                  <button type="button" class="dm-ibtn" data-cal-nav="-1" title="上个月">‹</button>
-                  <button type="button" class="dm-ibtn" data-cal-nav="0" title="回到今天" style="width:auto;padding:0 7px;font-size:11px">今</button>
-                  <button type="button" class="dm-ibtn" data-cal-nav="1" title="下个月">›</button>
-                </div>
-              </div>
-              <div class="dm-cal-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
-              <div class="dm-cal-grid">${grid}</div>
-            </div>
-            <div class="dm-up-wrap">
-              <div class="dm-sec-h">
-                <span>即将到来的事件</span>
-                <button type="button" class="dm-sec-link" data-view="timeline">查看全部 ›</button>
-              </div>
-              <div class="dm-up-list">${upHtml}</div>
-            </div>
+            ${calBlockHtml}
+            ${upBlockHtml}
           </div>
         </div>`;
     }
@@ -1475,6 +1549,7 @@
         const scrimA = Math.round(state.bgOverlayAlpha * 100);
         const scalePct = Math.round(state.scale * 100);
         const bgSrc = resolveBgImageSrc();
+        const layoutBtns = LAYOUTS.map((l) => `<button type="button" class="dm-set-pill ${state.layout === l.id ? "active" : ""}" data-dm-layout="${l.id}">${l.label}</button>`).join("");
         const themeBtns = THEMES.map((t) => `<button type="button" class="dm-set-pill ${state.theme === t.id ? "active" : ""}" data-dm-theme="${t.id}">${t.label}</button>`).join("");
         const fontBtns = FONTS.map((f) => `<button type="button" class="dm-set-pill ${state.font === f.id ? "active" : ""}" data-dm-font="${f.id}" style="font-family:${esc(f.stack)}">${f.label}</button>`).join("");
         const textBtns = TEXT_SWATCHES.map((s) => s.val
@@ -1489,6 +1564,7 @@
                 <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
               </div>
               <div class="dm-sheet-b">
+                <div class="dm-f"><label>日历页布局（双区平分 / 长清单可一次显示 7~9 条事件）</label><div class="dm-set-grid">${layoutBtns}</div></div>
                 <div class="dm-f"><label>主题风格</label><div class="dm-set-grid">${themeBtns}</div></div>
                 <div class="dm-f"><label>字体选择</label><div class="dm-set-grid">${fontBtns}</div></div>
                 <div class="dm-f"><label>文字颜色（搭配背景图手动可调）</label><div class="dm-swatch-row">${textBtns}</div></div>
@@ -1543,6 +1619,24 @@
                   </div>
                 </div>
                 <div style="display:flex;justify-content:flex-end"><button type="button" class="dm-btn primary" data-modal-close="1">完成</button></div>
+              </div>
+            </div>
+          </div>`;
+      }
+      if (m.type === "continue") {
+        return `
+          <div class="dm-sheet-mask" data-mask="1">
+            <div class="dm-sheet is-mini">
+              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">
+                <span>✓ 已保存日程</span>
+                <button type="button" class="dm-sheet-x" data-continue-today="1" title="回到今天">✕</button>
+              </div>
+              <div class="dm-sheet-b">
+                <div class="dm-cont-msg">已保存「<b>${esc(m.title)}</b>」（${esc(m.date)}），是否继续在 <b>${esc(m.ymLabel)}</b> 添加其他事件？</div>
+                <div class="dm-cont-acts">
+                  <button type="button" class="dm-btn" data-continue-today="1">完成并回到今天</button>
+                  <button type="button" class="dm-btn primary" data-continue-add="1">继续在本月添加</button>
+                </div>
               </div>
             </div>
           </div>`;
@@ -1785,6 +1879,19 @@
             prev.style.background = colObj.grad;
           }
         }
+        return;
+      }
+      const lyPick = e.target.closest("button[data-dm-layout]");
+      if (lyPick) { state.layout = lyPick.dataset.dmLayout; savePref(); render(); return; }
+      if (e.target.closest("button[data-continue-add]")) {
+        popModal();
+        render();
+        showToast(`留在 ${state.calYear}年${state.calMonth}月，点选日期可继续添加`);
+        return;
+      }
+      if (e.target.closest("button[data-continue-today]")) {
+        closeAllModals();
+        resetCalendarToToday(true);
         return;
       }
       const thBtn = e.target.closest("button[data-dm-theme]");
@@ -2129,7 +2236,24 @@
         }
         popModal();
         persistEvents();
-        showToast(id ? "已更新事件" : `已添加「${item.title}」`);
+        const tNow = new Date();
+        const isOtherMonth = dParts.length === 3 && (dParts[0] !== tNow.getFullYear() || dParts[1] !== (tNow.getMonth() + 1));
+        if (state.view === "calendar" && (isOtherMonth || state.calYear !== tNow.getFullYear() || state.calMonth !== (tNow.getMonth() + 1))) {
+          if (dParts.length === 3 && Number.isFinite(dParts[0]) && Number.isFinite(dParts[1])) {
+            state.calYear = dParts[0];
+            state.calMonth = dParts[1];
+            state.selDate = item.date;
+          }
+          pushModal({
+            type: "continue",
+            title: item.title,
+            date: item.date,
+            ymLabel: `${state.calYear}年${state.calMonth}月`,
+          });
+          render();
+        } else {
+          showToast(id ? "已更新事件" : `已添加「${item.title}」`);
+        }
         return;
       }
       const catForm = e.target.closest("[data-cat-form]");
@@ -2173,6 +2297,7 @@
       state.cats = loadCats();
       const p = loadJSON(PREF_KEY, null);
       if (p && typeof p === "object") {
+        if (LAYOUTS.some((l) => l.id === p.layout)) state.layout = p.layout;
         if (THEMES.some((t) => t.id === p.theme)) state.theme = p.theme;
         if (FONT_MAP[p.font]) state.font = p.font;
         if (typeof p.bgImage === "string") state.bgImage = p.bgImage;
@@ -2197,6 +2322,13 @@
       DW.getDaysState?.().then((st) => {
         state.desk = st;
         if (st && Number(st.daysW) > 0) {
+          const migratedW = localStorage.getItem("dm_migrated_w640_v1");
+          if (!migratedW && state.layout !== "classic" && Math.abs(Number(st.daysW) - 560) <= 4 && Math.abs(Number(st.daysH) - 516) <= 4) {
+            try { localStorage.setItem("dm_migrated_w640_v1", "1"); } catch {}
+            state.scale = 1;
+            DW.resizeDays?.(UNIFIED_SIZE.daysW, UNIFIED_SIZE.daysH, true).then((nst) => { state.desk = nst; render(); });
+            return;
+          }
           const detectedScale = Math.min(1.55, Math.max(0.72, Number(st.daysW) / UNIFIED_SIZE.daysW));
           if (Math.abs(detectedScale - state.scale) > 0.03) state.scale = detectedScale;
         }
@@ -2204,6 +2336,22 @@
       });
       DW.onDaysState?.((st) => { state.desk = st; render(); });
       DW.onStorageMaybeChanged?.(() => { reloadFromStorage(); fetchWeather(false); });
+    }
+
+    // Auto-snap calendar back to today when user switches to another app (blur) or hides tab while not editing
+    if (standalone) {
+      const autoReturnToday = () => {
+        const top = currentModal();
+        if (top && top.type !== "continue") return;
+        if (top && top.type === "continue") closeAllModals();
+        if (state.view === "calendar" && !isCalendarOnToday()) {
+          resetCalendarToToday(true);
+        } else if (top && top.type === "continue") {
+          render();
+        }
+      };
+      window.addEventListener("blur", autoReturnToday);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) autoReturnToday(); });
     }
 
     render();

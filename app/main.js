@@ -81,7 +81,7 @@ const DEFAULT_CFG = {
   daysSnap: "top-right", // top-right | bottom-right | top-left | bottom-left | left | right | top | bottom | free
   daysX: null,
   daysY: null,
-  daysW: 560,
+  daysW: 640,
   daysH: 516,
   daysOpacity: 0.96,
   daysDesktopLayer: true, // true = keep below other apps; false = always on top
@@ -392,7 +392,7 @@ function setDaysBoundsQuiet(b) {
 function computeDaysBounds(display = null, forceSnap = false) {
   const d = display || (daysWin && !daysWin.isDestroyed() ? screen.getDisplayMatching(daysWin.getBounds()) : currentDisplay());
   const wa = d.workArea;
-  const w = Math.min(Math.max(240, Number(cfg.daysW) || 560), wa.width - 24);
+  const w = Math.min(Math.max(240, Number(cfg.daysW) || 640), wa.width - 24);
   const h = Math.min(Math.max(260, Number(cfg.daysH) || 516), wa.height - 64);
   const snap = cfg.daysSnap || "top-right";
   let x;
