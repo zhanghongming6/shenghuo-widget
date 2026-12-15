@@ -1188,7 +1188,8 @@
   }
 
   function card(id, title, sub, go, body) {
-    return `<div class="card-h"><div class="card-t">${title}${sub ? `<span class="card-sub">${sub}</span>` : ""}</div>${go ? `<button class="card-go" data-go="${go}" type="button">完整版 ↗</button>` : ""}</div>${body}`;
+    const heading = title.replace(/^(\S+) /, `<span class="ui-old-icon">$1</span><svg class="ui-line-icon" style="display:none" width="16" height="16" aria-hidden="true"><use href="ui-v2/icons.svg?v=1#${id}"/></svg>`);
+    return `<div class="card-h"><div class="card-t">${heading}${sub ? `<span class="card-sub">${sub}</span>` : ""}</div>${go ? `<button class="card-go" data-go="${go}" type="button">完整版 ↗</button>` : ""}</div>${body}`;
   }
 
   const cardRenderers = {
@@ -1659,6 +1660,7 @@
         <div>
           <div class="set-sec">
             <h4>🎨 外观、字体与背景</h4>
+            <div class="ui-version-picker" role="group" aria-label="界面版本">界面版本<button type="button" data-ui-choice="modern">新版</button><button type="button" data-ui-choice="classic">经典版</button></div>
             <div class="wg-set-block"><span class="lbl">主题风格</span><div class="wg-pill-grid">${themeBtns}</div></div>
             <div class="set-row"><span class="lbl">强调色</span><div class="dots">${accents.map(([k, c]) => `<button type="button" data-accent="${k}" style="background:${c}" class="${cfg.accent === k ? "active" : ""}" title="${k}"></button>`).join("")}</div></div>
             <div class="wg-set-block"><span class="lbl">字体选择</span><div class="wg-pill-grid">${fontBtns}</div></div>
