@@ -779,7 +779,7 @@
     if (!hasNativeUpdater()) {
       const hasLegacy = S.updateInfo && S.updateInfo.version && S.updateInfo.version !== curVer;
       return `
-        <h4>🔄 软件内更新</h4>
+        <h4>${moduleIcon("sync", "🔄")} 软件内更新</h4>
         <div class="wg-upd-box">
           <div class="wg-upd-ver"><span>当前桌面壳 <b>v${esc(curVer)}</b></span><span class="wg-upd-badge">旧版壳</span></div>
           <div class="wg-upd-notes">${hasLegacy ? `发现新版本 v${esc(S.updateInfo.version)}：${esc(S.updateInfo.notes || "")}（升级到 v1.2.0+ 后即可支持软件内一键自动下载安装）` : "当前桌面壳版本不支持软件内自动安装，请先手动升级到 v1.2.0+。"}</div>
@@ -812,7 +812,7 @@
     }
 
     return `
-      <h4>🔄 软件内更新</h4>
+      <h4>${moduleIcon("sync", "🔄")} 软件内更新</h4>
       <div class="wg-upd-box">
         <div class="wg-upd-ver"><span>当前版本 <b>v${esc(curVer)}</b></span><span class="wg-upd-badge">${modeTag}</span></div>
         <div class="hw-tip" style="margin:0">${statusLine}</div>
@@ -950,7 +950,7 @@
   const V = (t, cls = "") => `<b class="v ${cls}">${esc(t)}</b>`;
   const D = (t, cls = "") => `<span class="d ${cls}">${esc(t)}</span>`;
   const SEP = '<span class="sep"></span>';
-  const IC = (t) => `<span class="ic">${t}</span>`;
+  const moduleIcon = (id, original) => `<svg class="ui-glyph" style="display:none" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#${id}"/></svg><span class="ui-original">${original}</span>`;
 
   function chipAlertState(id) {
     const hw = S.hw;
@@ -962,6 +962,10 @@
   }
 
   function chipHtml(id) {
+    const IC = (t) => {
+      const fixed = id !== "weather" && id !== "daysmatter" && t === MODULES[id]?.icon;
+      return `<span class="ic">${fixed ? moduleIcon(id, t) : t}</span>`;
+    };
     const hw = S.hw;
     switch (id) {
       case "weather": {
@@ -1188,7 +1192,7 @@
   }
 
   function card(id, title, sub, go, body) {
-    const heading = title.replace(/^(\S+) /, `<span class="ui-old-icon">$1</span><svg class="ui-line-icon" style="display:none" width="16" height="16" aria-hidden="true"><use href="ui-v2/icons.svg?v=1#${id}"/></svg>`);
+    const heading = title.replace(/^(\S+) /, `<span class="ui-old-icon">$1</span><svg class="ui-line-icon" style="display:none" width="16" height="16" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#${id}"/></svg>`);
     return `<div class="card-h"><div class="card-t">${heading}${sub ? `<span class="card-sub">${sub}</span>` : ""}</div>${go ? `<button class="card-go" data-go="${go}" type="button">完整版 ↗</button>` : ""}</div>${body}`;
   }
 
@@ -1630,7 +1634,7 @@
     const idxList = (S.stocks && S.stocks.indices) || [];
     const mods = cfg.modules.map((m, i) => `
       <div class="mod-item ${m.on ? "" : "off"}" data-mid="${m.id}">
-        <span class="mi">${MODULES[m.id].icon}</span><span class="mn">${MODULES[m.id].name}</span>
+        <span class="mi">${moduleIcon(m.id, MODULES[m.id].icon)}</span><span class="mn">${MODULES[m.id].name}</span>
         <span class="mv"><button type="button" data-move="-1" title="上移" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-move="1" title="下移" ${i === cfg.modules.length - 1 ? "disabled" : ""}>↓</button></span>
         ${sw(`mod:${m.id}`, m.on)}
       </div>`).join("");
@@ -1654,12 +1658,12 @@
     $("wgSettingsView").innerHTML = `
       <div class="set-grid">
         <div class="set-sec">
-          <h4>🧩 显示内容 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">开关 + 排序</span></h4>
+          <h4>${moduleIcon("detail", "🧩")} 显示内容 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">开关 + 排序</span></h4>
           <div class="mod-list">${mods}</div>
         </div>
         <div>
           <div class="set-sec">
-            <h4>🎨 外观、字体与背景</h4>
+            <h4>${moduleIcon("palette", "🎨")} 外观、字体与背景</h4>
             <div class="ui-version-picker" role="group" aria-label="界面版本">界面版本<button type="button" data-ui-choice="modern">新版</button><button type="button" data-ui-choice="classic">经典版</button></div>
             <div class="wg-set-block"><span class="lbl">主题风格</span><div class="wg-pill-grid">${themeBtns}</div></div>
             <div class="set-row"><span class="lbl">强调色</span><div class="dots">${accents.map(([k, c]) => `<button type="button" data-accent="${k}" style="background:${c}" class="${cfg.accent === k ? "active" : ""}" title="${k}"></button>`).join("")}</div></div>
@@ -1690,7 +1694,7 @@
           </div>
 
           <div class="set-sec" style="margin-top:10px">
-            <h4>📌 独立挂件、自动收起与位置</h4>
+            <h4>${moduleIcon("pin", "📌")} 独立挂件、自动收起与位置</h4>
             ${IS_DESKTOP ? `<div class="set-row"><span class="lbl">Days Matter 独立挂件 <span class="hint">贴底不挡窗口 · Alt+Shift+D</span></span>${sw("daysEnabled", d.daysEnabled !== false)}</div>` : ""}
             <div class="set-row"><span class="lbl">无操作自动收起 <span class="hint">移入顶端自动展出</span></span>${sw("autoHide", autoHideOn)}</div>
             <div class="set-row"><span class="lbl">自动收起延迟</span>${seg("autoHideDelay", [[3, "3秒"], [5, "5秒"], [10, "10秒"], [15, "15秒"]], autoHideDelay)}</div>
@@ -1713,7 +1717,7 @@
         <div>
           ${IS_DESKTOP ? `<div class="set-sec" id="wgUpdateSection" style="margin-bottom:10px">${renderUpdateSectionInner()}</div>` : ""}
           <div class="set-sec">
-            <h4>🔔 智能告警与活动提醒</h4>
+            <h4>${moduleIcon("bell", "🔔")} 智能告警与活动提醒</h4>
             ${IS_DESKTOP ? `
             <div class="set-row"><span class="lbl">记录最近活动 <span class="hint">纯本机存7天</span></span>${sw("activityEnabled", d.activityEnabled !== false)}</div>
             <div class="set-row"><span class="lbl">离开归来防失忆提醒</span>${sw("activityReturnRemind", d.activityReturnRemind !== false)}</div>
@@ -1727,7 +1731,7 @@
           </div>
 
           <div class="set-sec" style="margin-top:10px">
-            <h4>☁️ 云同步直连 <span class="hint" style="font-weight:400;font-size:.78em">与手机/主站互通</span></h4>
+            <h4>${moduleIcon("weather", "☁️")} 云同步直连 <span class="hint" style="font-weight:400;font-size:.78em">与手机/主站互通</span></h4>
             <div class="set-row"><label>同步口令</label><span style="display:inline-flex;align-items:center;gap:4px"><input type="password" id="wgSyncPassInput" value="${esc(savedPass)}" placeholder="6-64位口令" style="width:132px"/><button type="button" class="wg-mini-act" data-act="toggle-sync-pass" title="显示/隐藏口令" style="padding:3px 6px">👁</button></span></div>
             <div class="set-actions" style="margin-top:4px">
               <button class="btn" type="button" data-act="sync-pull">⬇️ 从云端拉取</button>
@@ -1736,7 +1740,7 @@
           </div>
 
           <div class="set-sec" style="margin-top:10px">
-            <h4>📡 数据偏好 & 摸鱼参数</h4>
+            <h4>${moduleIcon("net", "📡")} 数据偏好 & 摸鱼参数</h4>
             <div class="set-row"><label>城市（油价/天气）</label><input type="text" list="wgCityList" value="${esc(cfg.city || city())}" data-input="city" placeholder="济南"/><datalist id="wgCityList">${cityOpts}</datalist></div>
             <div class="set-row"><span class="lbl">金价口径</span>${seg("goldMode", [["au", "上海金"], ["intl", "国际克金"]], cfg.goldMode)}</div>
             <div class="set-row"><span class="lbl">节日倒计时</span>${seg("holidayMode", [["statutory", "法定"], ["all", "全部"]], cfg.holidayMode)}</div>

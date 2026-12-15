@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN" data-ui-version="modern" data-wtheme="light" data-accent="teal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生活晴雨表 · UI 2.1 组件规范</title>
+<link rel="stylesheet" href="../web/widget.css">
+<link rel="stylesheet" href="../web/ui-v2/design.css">
+<style>
+  html,body { height:auto; overflow:auto; user-select:text; }
+  body { min-height:100vh; background:var(--wg-bg-grad); padding:clamp(16px,5vw,80px); }
+  main { margin:auto; max-width:960px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .ui-version-picker button { white-space:nowrap; padding-inline:12px; }
+  small { color:var(--ink-sub); letter-spacing:.12em; }
+  h1 { font-size:clamp(24px,4vw,38px); margin:8px 0 20px; }
+  h2 { font-size:16px; margin:24px 0 10px; }
+  .samples { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); }
+  .sample-colors { display:flex; gap:12px; flex-wrap:wrap; }
+  .sample-colors span { flex:1; min-width:90px; }
+  .sample-colors span::before { content:""; display:block; background:var(--paint); height:34px; border-radius:6px; margin-bottom:8px; }
+  #icons { display:flex; gap:16px; flex-wrap:wrap; font-size:18px; color:var(--accent); }
+  .wg-pill-grid { grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); }
+  .set-row { padding-block:10px; }
+  footer { margin-top:24px; color:var(--ink-muted); line-height:1.8; }
+</style>
+</head>
+<body>
+<main>
+  <header><div><small>生活晴雨表　/　UI 2.1</small><h1>桌面组件规范</h1></div>
+    <div class="ui-version-picker">界面版本<button data-ui-choice="modern">新版</button><button data-ui-choice="classic">经典版</button></div>
+  </header>
+  <div class="wg-pill-grid" id="themes">
+    <button class="wg-pill-btn active" data-wg-theme="light">浅色</button>
+    <button class="wg-pill-btn" data-wg-theme="dark">深色</button>
+    <button class="wg-pill-btn" data-wg-theme="glass">深空玻璃</button>
+    <button class="wg-pill-btn" data-wg-theme="aurora">翡翠极光</button>
+    <button class="wg-pill-btn" data-wg-theme="sunset">暖暮晚霞</button>
+    <button class="wg-pill-btn" data-wg-theme="island">灵动岛黑</button>
+  </div>
+  <h2>01　主题色与文字层级</h2>
+  <div class="set-sec sample-colors">
+    <span style="--paint:var(--ink)">主文字</span><span style="--paint:var(--ink-sub)">次级文字</span>
+    <span style="--paint:var(--accent)">强调</span><span style="--paint:var(--rise)">上涨</span><span style="--paint:var(--drop)">下跌</span>
+  </div>
+  <h2>02　数据卡片与设置控件</h2>
+  <div class="samples">
+    <section class="card" data-card="oil">
+      <div class="card-h"><div class="card-t">今日油价 <span class="card-sub">示例数据</span></div></div>
+      <div class="hero"><span class="big">¥7.98</span><span class="unit">92# / 升</span><span class="down">−0.35</span></div>
+      <div class="kv"><div><div class="k">95# 汽油</div><div class="val">¥8.56</div></div><div><div class="k">98# 汽油</div><div class="val">¥9.56</div></div><div><div class="k">0# 柴油</div><div class="val">¥7.60</div></div></div>
+    </section>
+    <section class="set-sec">
+      <h4>显示内容</h4>
+      <div class="set-row">天气<label class="switch"><input type="checkbox" checked aria-label="天气"><span></span></label></div>
+      <div class="set-row">节日倒计时<label class="switch"><input type="checkbox" aria-label="节日倒计时"><span></span></label></div>
+    </section>
+  </div>
+  <h2>03　线性图标</h2>
+  <div class="set-sec" id="icons"></div>
+  <footer>卡片圆角 12px　/　控件圆角 8px　/　描边 1.8　/　过渡 160ms<br>本页仅预览组件，不读取或写入个人配置。</footer>
+</main>
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-wg-theme]').forEach(button => {
+    button.onclick = () => {
+      root.dataset.wtheme = button.dataset.wgTheme;
+      document.querySelector('#themes .active').classList.remove('active');
+      button.classList.add('active');
+    };
+  });
+  document.querySelectorAll('[data-ui-choice]').forEach(button => {
+    button.onclick = () => { root.dataset.uiVersion = button.dataset.uiChoice; };
+  });
+  document.querySelector('#icons').innerHTML = ['weather','oil','gold','stocks','funds','moyu','holiday','memo','hwcore','net','battery','bell','settings','sync'].map(id =>
+    `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>${id}</title><use href="../web/ui-v2/icons.svg#${id}"/></svg>`
+  ).join('');
+</script>
+</body>
+</html>
