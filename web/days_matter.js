@@ -24,6 +24,12 @@
     { id: "side", label: "右列长清单" },
     { id: "classic", label: "经典左日期" },
   ];
+  const CAL_DOCKS = [
+    { id: "day", label: "选中日速览+快记" },
+    { id: "moyu", label: "摸鱼与假日进度" },
+    { id: "year", label: "年度进度与调休" },
+    { id: "none", label: "保持留白" },
+  ];
 
   // 中国大陆国务院办公厅放假与调休安排（2025-2028）
   const CN_OFF_RANGES = [
@@ -673,6 +679,7 @@
       searchOpen: false,
       view: opts.defaultView || (["calendar", "timeline", "card"].includes(pref.view) ? pref.view : "calendar"),
       layout: LAYOUTS.some((l) => l.id === pref.layout) ? pref.layout : "split",
+      calDock: CAL_DOCKS.some((d) => d.id === pref.calDock) ? pref.calDock : "day",
       theme: THEMES.some((t) => t.id === pref.theme) ? pref.theme : "dark",
       font: FONT_MAP[pref.font] ? pref.font : "apple",
       bgImage: typeof pref.bgImage === "string" ? pref.bgImage : "",
@@ -729,6 +736,7 @@
       saveJSON(PREF_KEY, {
         view: state.view,
         layout: state.layout,
+        calDock: state.calDock,
         theme: state.theme,
         font: state.font,
         bgImage: state.bgImage,
@@ -1099,6 +1107,137 @@
       return changed;
     }
 
+    function renderCalDockHtml() {
+      if (state.calDock === "none") return "";
+      const now = new Date();
+      const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const switchBtn = `<button type="button" class="dm-dock-sw" data-dock-cycle="1" title="切换下方拓展卡片">⇄</button>`;
+
+      if (state.calDock === "moyu") {
+        const wk = loadJSON("life_hub_work_v1", null) || {};
+        const startStr = typeof wk.start === "string" && /^\d{1,2}:\d{2}$/.test(wk.start) ? wk.start : "09:00";
+        const endStr = typeof wk.end === "string" && /^\d{1,2}:\d{2}$/.test(wk.end) ? wk.end : "18:00";
+        const payday = Math.min(31, Math.max(1, Number(wk.payday) || 15));
+        const [sh, sm] = startStr.split(":").map(Number);
+        const [eh, em] = endStr.split(":").map(Number);
+        const curMin = now.getHours() * 60 + now.getMinutes();
+        const sMin = sh * 60 + sm;
+        const eMin = Math.max(sMin + 60, eh * 60 + em);
+        const dow = now.getDay();
+        const todayDs = localTodayStr();
+        const isRest = CN_OFF_DAYS.has(todayDs) || ((dow === 0 || dow === 6) && !CN_WORK_DAYS.has(todayDs));
+        let topTxt = "";
+        let pct = 0;
+        if (isRest) {
+          topTxt = "🎉 今日休息 · 惬意躺平";
+          pct = 100;
+        } else if (curMin < sMin) {
+          const left = sMin - curMin;
+          topTxt = `☕ 距上班 ${Math.floor(left / 60)}时${left % 60}分`;
+          pct = 0;
+        } else if (curMin >= eMin) {
+          topTxt = "🥂 下班快乐 · 自由时间";
+          pct = 100;
+        } else {
+          const left = eMin - curMin;
+          pct = Math.min(100, Math.max(0, ((curMin - sMin) / (eMin - sMin)) * 100));
+          topTxt = `🐟 距下班 <b>${Math.floor(left / 60)}时${pad2(left % 60)}分</b>`;
+        }
+        const toFri = dow === 5 ? 0 : (5 - dow + 7) % 7;
+        let payTarget = new Date(now.getFullYear(), now.getMonth(), payday);
+        if (payTarget < today0) payTarget = new Date(now.getFullYear(), now.getMonth() + 1, payday);
+        const toPay = Math.round((payTarget - today0) / 86400000);
+        let nextHolDays = null;
+        for (const [s] of CN_OFF_RANGES) {
+          const [hy, hm, hd] = s.split("-").map(Number);
+          const dt = new Date(hy, hm - 1, hd);
+          const diff = Math.round((dt - today0) / 86400000);
+          if (diff >= 0) { nextHolDays = diff; break; }
+        }
+        return `
+          <div class="dm-cal-dock">
+            <div class="dm-dock-h">
+              <span class="dm-dock-title">${topTxt}</span>
+              <span class="dm-dock-pct">${pct.toFixed(0)}%</span>
+              ${switchBtn}
+            </div>
+            <div class="dm-dock-bar"><div class="dm-dock-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <div class="dm-dock-pills">
+              <span>周五 <b>${toFri === 0 ? "今天" : `${toFri}天`}</b></span>
+              <span>发薪 <b>${toPay === 0 ? "今天" : `${toPay}天`}</b></span>
+              <span>下个假 <b>${nextHolDays == null ? "--" : (nextHolDays === 0 ? "今天" : `${nextHolDays}天`)}</b></span>
+            </div>
+          </div>`;
+      }
+
+      if (state.calDock === "year") {
+        const y = now.getFullYear();
+        const yStart = new Date(y, 0, 1);
+        const yEnd = new Date(y + 1, 0, 1);
+        const totalDays = Math.round((yEnd - yStart) / 86400000);
+        const passed = Math.floor((today0 - yStart) / 86400000) + 1;
+        const leftDays = Math.max(0, totalDays - passed);
+        const pct = Math.min(100, Math.max(0, (passed / totalDays) * 100));
+        const upcomingHols = [];
+        for (const [s, e] of CN_OFF_RANGES) {
+          const [sy, sm, sd] = s.split("-").map(Number);
+          const dt = new Date(sy, sm - 1, sd);
+          const diff = Math.round((dt - today0) / 86400000);
+          if (diff >= 0) {
+            const [ey, em, ed] = e.split("-").map(Number);
+            const len = Math.round((new Date(ey, em - 1, ed) - dt) / 86400000) + 1;
+            const meta = getCnDayMeta(sy, sm, sd);
+            const nm = (meta.subKind === "fest" ? meta.sub : "") || `${sm}/${sd}假`;
+            upcomingHols.push(`${nm} ${len}天·剩<b>${diff}</b>天`);
+            if (upcomingHols.length >= 2) break;
+          }
+        }
+        let nextWork = "";
+        for (const wd of Array.from(CN_WORK_DAYS).sort()) {
+          const [wy, wm, wday] = wd.split("-").map(Number);
+          if (new Date(wy, wm - 1, wday) >= today0) { nextWork = `补班 ${wm}/${wday}`; break; }
+        }
+        return `
+          <div class="dm-cal-dock">
+            <div class="dm-dock-h">
+              <span class="dm-dock-title">📊 ${y}年已过 <b>${pct.toFixed(1)}%</b> · 剩 <b>${leftDays}</b> 天</span>
+              ${switchBtn}
+            </div>
+            <div class="dm-dock-bar"><div class="dm-dock-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <div class="dm-dock-pills">
+              ${upcomingHols.map((h) => `<span>${h}</span>`).join("")}
+              ${nextWork ? `<span class="is-warn">${nextWork}</span>` : ""}
+            </div>
+          </div>`;
+      }
+
+      // Default: "day" — Selected Day Info + Inline Quick-Add
+      const parts = String(state.selDate || localTodayStr()).split("-").map(Number);
+      const sy = parts[0] || now.getFullYear(), sm = parts[1] || (now.getMonth() + 1), sd = parts[2] || now.getDate();
+      const meta = getCnDayMeta(sy, sm, sd);
+      const dow = new Date(sy, sm - 1, sd).getDay();
+      const evs = eventsOnDate(state.events, sy, sm, sd);
+      const badge = meta.isOff
+        ? `<em class="dm-dock-tag is-off">法定假</em>`
+        : meta.isWork
+        ? `<em class="dm-dock-tag is-work">补班</em>`
+        : meta.subKind !== "lunar" && meta.sub
+        ? `<em class="dm-dock-tag is-fest">${esc(meta.sub)}</em>`
+        : "";
+      return `
+        <div class="dm-cal-dock">
+          <div class="dm-dock-h">
+            <span class="dm-dock-title">📌 <b>${sm}月${sd}日</b> ${WEEK[dow]} · 农历${esc(meta.lunarFull || meta.sub)}${badge}</span>
+            ${evs.length ? `<span class="dm-dock-cnt">${evs.length}项</span>` : ""}
+            ${switchBtn}
+          </div>
+          <form class="dm-dock-qadd" data-qadd-form="1">
+            <input type="text" name="title" placeholder="+ 随手记一条到 ${sm}/${sd}，回车添加…" maxlength="48" autocomplete="off" />
+            <button type="submit">添加</button>
+          </form>
+        </div>`;
+    }
+
     function renderCalendarBoardHtml() {
       const t = new Date();
       const todayStr = `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
@@ -1217,6 +1356,8 @@
           <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">↻</button>
         </div>`;
 
+      const calDockHtml = renderCalDockHtml();
+
       if (state.layout === "split") {
         return `
           <div class="dm-board is-layout-split">
@@ -1231,7 +1372,7 @@
               ${compactWeatherHtml}
             </div>
             <div class="dm-split-cols">
-              <div class="dm-split-left">${calBlockHtml}</div>
+              <div class="dm-split-left">${calBlockHtml}${calDockHtml}</div>
               <div class="dm-split-right">${upBlockHtml}</div>
             </div>
           </div>`;
@@ -1250,6 +1391,7 @@
                 <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="刷新天气">↻</button>
               </div>
               ${calBlockHtml}
+              ${calDockHtml}
             </div>
             <div class="dm-side-right">${upBlockHtml}</div>
           </div>`;
@@ -1555,6 +1697,7 @@
         const scalePct = Math.round(state.scale * 100);
         const bgSrc = resolveBgImageSrc();
         const layoutBtns = LAYOUTS.map((l) => `<button type="button" class="dm-set-pill ${state.layout === l.id ? "active" : ""}" data-dm-layout="${l.id}">${l.label}</button>`).join("");
+        const dockBtns = CAL_DOCKS.map((dk) => `<button type="button" class="dm-set-pill ${state.calDock === dk.id ? "active" : ""}" data-dm-dock="${dk.id}">${dk.label}</button>`).join("");
         const themeBtns = THEMES.map((t) => `<button type="button" class="dm-set-pill ${state.theme === t.id ? "active" : ""}" data-dm-theme="${t.id}">${t.label}</button>`).join("");
         const fontBtns = FONTS.map((f) => `<button type="button" class="dm-set-pill ${state.font === f.id ? "active" : ""}" data-dm-font="${f.id}" style="font-family:${esc(f.stack)}">${f.label}</button>`).join("");
         const textBtns = TEXT_SWATCHES.map((s) => s.val
@@ -1570,6 +1713,7 @@
               </div>
               <div class="dm-sheet-b">
                 <div class="dm-f"><label>日历页布局（双区平分 / 长清单可一次显示 7~9 条事件）</label><div class="dm-set-grid">${layoutBtns}</div></div>
+                <div class="dm-f"><label>日历下方拓展卡（填补双区/长清单左侧留白）</label><div class="dm-set-grid">${dockBtns}</div></div>
                 <div class="dm-f"><label>主题风格</label><div class="dm-set-grid">${themeBtns}</div></div>
                 <div class="dm-f"><label>字体选择</label><div class="dm-set-grid">${fontBtns}</div></div>
                 <div class="dm-f"><label>文字颜色（搭配背景图手动可调）</label><div class="dm-swatch-row">${textBtns}</div></div>
@@ -1888,6 +2032,16 @@
       }
       const lyPick = e.target.closest("button[data-dm-layout]");
       if (lyPick) { state.layout = lyPick.dataset.dmLayout; savePref(); render(); return; }
+      const dkPick = e.target.closest("button[data-dm-dock]");
+      if (dkPick) { state.calDock = dkPick.dataset.dmDock; savePref(); render(); return; }
+      if (e.target.closest("button[data-dock-cycle]")) {
+        const order = ["day", "moyu", "year"];
+        const idx = order.indexOf(state.calDock);
+        state.calDock = order[(idx + 1) % order.length];
+        savePref();
+        render();
+        return;
+      }
       if (e.target.closest("button[data-continue-add]")) {
         popModal();
         render();
@@ -2303,6 +2457,7 @@
       const p = loadJSON(PREF_KEY, null);
       if (p && typeof p === "object") {
         if (LAYOUTS.some((l) => l.id === p.layout)) state.layout = p.layout;
+        if (CAL_DOCKS.some((dk) => dk.id === p.calDock)) state.calDock = p.calDock;
         if (THEMES.some((t) => t.id === p.theme)) state.theme = p.theme;
         if (FONT_MAP[p.font]) state.font = p.font;
         if (typeof p.bgImage === "string") state.bgImage = p.bgImage;
