@@ -47,6 +47,15 @@ if (ALLOWED.includes(origin)) {
     hideDays: () => ipcRenderer.invoke("days:hide"),
     onDaysState: (cb) => on("days:state", cb),
     openScratch: () => ipcRenderer.invoke("scratch:open"),
+    openWallpaper: (tab) => ipcRenderer.invoke("wallpaper:open", String(tab || "")),
+    getWallpaperState: () => ipcRenderer.invoke("wallpaper:get-state"),
+    setWallpaper: (opts) => ipcRenderer.invoke("wallpaper:set-static", opts),
+    setLiveWallpaper: (opts) => ipcRenderer.invoke("wallpaper:set-live", opts),
+    stopLiveWallpaper: () => ipcRenderer.invoke("wallpaper:stop-live"),
+    randomWallpaper: (cid) => ipcRenderer.invoke("wallpaper:random", String(cid || "all")),
+    pickLocalWallpaper: (opts) => ipcRenderer.invoke("wallpaper:pick-local", opts),
+    setWallpaperCfg: (patch) => ipcRenderer.invoke("wallpaper:set-cfg", patch),
+    onWallpaperState: (cb) => on("wallpaper:state", cb),
     broadcastStorage: () => ipcRenderer.invoke("widget:broadcast-storage"),
   });
 } else if (isOffline) {

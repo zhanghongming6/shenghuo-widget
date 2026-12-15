@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>生活晴雨表 · 壁纸工坊</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="wallpaper.css?v=1" />
+</head>
+<body>
+  <div class="wp-app">
+    <header class="wp-head">
+      <div class="wp-brand">
+        <span class="wp-logo">🎨</span>
+        <div>
+          <h1>壁纸工坊 <span class="wp-badge">ENGINE</span></h1>
+          <p id="wpStatusText">4K 高清静态壁纸 + 实时动态桌面引擎</p>
+        </div>
+      </div>
+      <div class="wp-search">
+        <input type="search" id="wpSearchInp" placeholder="搜索壁纸关键词，如 星空 / 动漫 / 赛博 / 雪山..." autocomplete="off" />
+        <button type="button" id="wpSearchBtn">搜索</button>
+      </div>
+      <div class="wp-head-acts">
+        <button type="button" class="wp-btn primary" id="wpRandomBtn" title="一键随机切换 4K 高清桌面壁纸 (Alt+Shift+P)">🎲 一键换壁纸</button>
+        <button type="button" class="wp-btn" id="wpLocalBtn" title="导入本地图片或 MP4/WebM 视频作为桌面壁纸">📁 本地图片/视频</button>
+        <button type="button" class="wp-btn danger" id="wpStopLiveBtn" hidden title="关闭动态壁纸并还原静态桌面壁纸">⏹ 停动态</button>
+      </div>
+    </header>
+
+    <div class="wp-toolbar">
+      <div class="wp-tabs" id="wpTabs"></div>
+    </div>
+
+    <div class="wp-ctrl-strip">
+      <div class="wp-ctrl-group">
+        <label>🔄 定时自动换壁纸</label>
+        <select id="wpAutoMin">
+          <option value="0">关闭</option>
+          <option value="15">每 15 分钟</option>
+          <option value="30">每 30 分钟</option>
+          <option value="60">每 1 小时</option>
+          <option value="1440">每天一次</option>
+        </select>
+      </div>
+      <div class="wp-ctrl-group">
+        <label>📐 静态适应</label>
+        <select id="wpFitMode">
+          <option value="fill">填充（推荐）</option>
+          <option value="fit">适应</option>
+          <option value="stretch">拉伸</option>
+          <option value="center">居中</option>
+        </select>
+      </div>
+      <div class="wp-ctrl-group">
+        <label>⚡ 动态速度</label>
+        <select id="wpLiveSpeed">
+          <option value="0.6">舒缓 0.6x</option>
+          <option value="1" selected>标准 1.0x</option>
+          <option value="1.5">灵动 1.5x</option>
+        </select>
+      </div>
+      <div class="wp-ctrl-group">
+        <label class="wp-chk">
+          <input type="checkbox" id="wpAutoPauseFs" checked />
+          <span>全屏游戏自动暂停省电</span>
+        </label>
+      </div>
+      <span class="wp-spacer"></span>
+      <span class="wp-env-tip" id="wpEnvTip"></span>
+    </div>
+
+    <main class="wp-main">
+      <div class="wp-grid" id="wpGrid"></div>
+      <div class="wp-more-wrap" id="wpMoreWrap" hidden>
+        <button type="button" class="wp-btn" id="wpLoadMoreBtn">加载更多高清壁纸</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-bleed Preview Lightbox -->
+  <div class="wp-modal" id="wpPreviewModal" hidden>
+    <div class="wp-modal-card">
+      <div class="wp-modal-top">
+        <div class="wp-modal-title" id="wpPrevTitle">预览</div>
+        <div class="wp-modal-acts">
+          <button type="button" class="wp-btn primary" id="wpPrevApply">设为桌面壁纸</button>
+          <button type="button" class="wp-btn" id="wpPrevFav">❤️ 收藏</button>
+          <button type="button" class="wp-btn" id="wpPrevClose">✕ 关闭</button>
+        </div>
+      </div>
+      <div class="wp-modal-stage" id="wpPrevStage"></div>
+    </div>
+  </div>
+
+  <div class="wp-toast" id="wpToast" hidden></div>
+
+  <script src="guard.js?v=7"></script>
+  <script src="wallpaper.js?v=1"></script>
+</body>
+</html>

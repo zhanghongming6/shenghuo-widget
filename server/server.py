@@ -31,6 +31,7 @@ from funds_news import fund_news_store
 from cloud_sync import CloudSyncStore
 from api_guard import api_guard
 from lottery import lottery_store
+from wallpapers import wallpaper_store
 
 cloud_sync_store = CloudSyncStore()
 
@@ -2083,6 +2084,27 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(200, lottery_store.query_history(game=game, page=page, size=size, issue=issue, date_q=date_q))
             except Exception as exc:
                 log.exception("Error serving /api/lottery/history")
+                self._send_json(500, {"error": str(exc)})
+            return
+
+        if path == "/api/wallpapers":
+            cid = qs.get("cid", ["36"])[0]
+            page = int(qs.get("page", ["1"])[0] or 1)
+            count = int(qs.get("count", ["24"])[0] or 24)
+            q = qs.get("q", [""])[0]
+            try:
+                self._send_json(200, wallpaper_store.list_wallpapers(cid=cid, page=page, count=count, q=q))
+            except Exception as exc:
+                log.exception("Error serving /api/wallpapers")
+                self._send_json(500, {"error": str(exc)})
+            return
+
+        if path == "/api/wallpapers/random":
+            cid = qs.get("cid", ["all"])[0]
+            try:
+                self._send_json(200, wallpaper_store.random_wallpaper(cid=cid))
+            except Exception as exc:
+                log.exception("Error serving /api/wallpapers/random")
                 self._send_json(500, {"error": str(exc)})
             return
 

@@ -2297,6 +2297,30 @@
     $("wgScratchBtn")?.addEventListener("click", () => {
       openScratchPopup();
     });
+    $("wgWallpaperBtn")?.addEventListener("click", async (e) => {
+      if (e.ctrlKey || e.shiftKey) {
+        if (IS_DESKTOP && typeof DW.openWallpaper === "function") DW.openWallpaper();
+        else window.open("./wallpaper.html", "_blank", "noopener");
+        return;
+      }
+      if (IS_DESKTOP && typeof DW.randomWallpaper === "function") {
+        toast("🎲 正在一键切换 4K 桌面壁纸…");
+        try {
+          const res = await DW.randomWallpaper("all");
+          if (res && res.ok) toast(`🖼️ 壁纸已切换：${res.item?.title || "随机高清壁纸"}（右键按钮打开壁纸工坊）`);
+          else toast(`切换失败：${res?.error || "请稍后重试"}`);
+        } catch (err) {
+          toast(`切换失败：${err.message}`);
+        }
+        return;
+      }
+      window.open("./wallpaper.html", "_blank", "noopener");
+    });
+    $("wgWallpaperBtn")?.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      if (IS_DESKTOP && typeof DW.openWallpaper === "function") DW.openWallpaper();
+      else window.open("./wallpaper.html", "_blank", "noopener");
+    });
     $("wgCardView")?.addEventListener("click", (e) => {
       const dot = e.target.closest("[data-card-idx]");
       if (dot) {

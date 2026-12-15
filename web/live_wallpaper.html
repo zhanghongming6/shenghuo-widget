@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生活晴雨表 · 动态壁纸引擎</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060913;
+      user-select: none;
+    }
+    #wpCanvas, #wpVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #wpVideo {
+      object-fit: cover;
+      display: none;
+    }
+    #wpClockOverlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+      color: #f8fafc;
+      text-shadow: 0 8px 36px rgba(56, 189, 248, 0.38);
+    }
+    #wpClockTime {
+      font-size: clamp(64px, 11vw, 152px);
+      font-weight: 800;
+      letter-spacing: 4px;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 15%, #93c5fd 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    #wpClockDate {
+      margin-top: 8px;
+      font-size: clamp(16px, 2vw, 26px);
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: rgba(226, 232, 240, 0.82);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="wpCanvas"></canvas>
+  <video id="wpVideo" autoplay loop muted playsinline></video>
+  <div id="wpClockOverlay">
+    <div id="wpClockTime">00:00:00</div>
+    <div id="wpClockDate">--</div>
+  </div>
+  <script>
+    (() => {
+      "use strict";
+      const qs = new URLSearchParams(location.search);
+      const canvas = document.getElementById("wpCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const video = document.getElementById("wpVideo");
+      const clockOverlay = document.getElementById("wpClockOverlay");
+      const clockTimeEl = document.getElementById("wpClockTime");
+      const clockDateEl = document.getElementById("wpClockDate");
+
+      let scene = qs.get("scene") || "nebula";
+      let speed = Math.min(2.5, Math.max(0.2, Number(qs.get("speed")) || 1));
+      let fps = Math.min(60, Math.max(15, Number(qs.get("fps")) || 30));
+      let videoSrc = qs.get("src") || "";
+      let muted = qs.get("muted") !== "0";
+      let paused = false;
+      let W = 1280, H = 720, DPR = 1;
+      let lastFrame = 0;
+      let t = 0;
+      let rafId = 0;
+
+      // Scene state containers
+      let stars = [], meteors = [], drops = [], bokeh = [], petals = [], cols = [], kois = [], ripples = [];
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = Math.max(320, window.innerWidth);
+        H = Math.max(200, window.innerHeight);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        initScene();
+      }
+
+      function initScene() {
+        const area = W * H;
+        // Nebula & Aurora stars
+        stars = Array.from({ length: Math.min(220, Math.max(80, Math.round(area / 7500))) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.8 + 0.4,
+          a: Math.random() * Math.PI * 2,
+          v: Math.random() * 0.4 + 0.12,
+          c: ["#ffffff", "#bae6fd", "#c4b5fd", "#fde68a"][Math.floor(Math.random() * 4)],
+        }));
+        meteors = [];
+        // Cyber rain
+        drops = Array.from({ length: Math.min(180, Math.max(70, Math.round(W / 9))) }, () => ({
+          x: Math.random() * (W + 200),
+          y: Math.random() * H,
+          l: Math.random() * 24 + 14,
+          v: Math.random() * 9 + 10,
+          c: Math.random() > 0.45 ? "rgba(56,189,248,0.55)" : "rgba(244,114,182,0.5)",
+        }));
+        bokeh = Array.from({ length: 18 }, () => ({
+          x: Math.random() * W,
+          y: H * (0.45 + Math.random() * 0.5),
+          r: Math.random() * 46 + 18,
+          c: ["rgba(236,72,153,0.16)", "rgba(56,189,248,0.16)", "rgba(168,85,247,0.16)", "rgba(251,191,36,0.13)"][Math.floor(Math.random() * 4)],
+          p: Math.random() * Math.PI * 2,
+        }));
+        // Sakura petals
+        petals = Array.from({ length: Math.min(85, Math.max(36, Math.round(W / 20))) }, () => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          s: Math.random() * 7 + 5,
+          vx: Math.random() * 0.9 + 0.4,
+          vy: Math.random() * 1.1 + 0.6,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.05,
+          sway: Math.random() * Math.PI * 2,
+          c: ["#fbcfe8", "#f9a8d4", "#fce7f3", "#f472b6"][Math.floor(Math.random() * 4)],
+        }));
+        // Matrix columns
+        const fontSize = Math.max(14, Math.round(W / 85));
+        const colCount = Math.ceil(W / fontSize);
+        cols = Array.from({ length: colCount }, () => ({
+          y: Math.random() * -H / fontSize,
+          v: Math.random() * 0.65 + 0.45,
+          size: fontSize,
+        }));
+        // Koi fish
+        kois = Array.from({ length: 6 }, (_, i) => ({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          ang: Math.random() * Math.PI * 2,
+          v: 0.7 + Math.random() * 0.5,
+          len: 28 + Math.random() * 16,
+          phase: Math.random() * Math.PI * 2,
+          color: i % 2 === 0 ? "#ef4444" : "#f97316",
+          spot: i % 3 === 0 ? "#ffffff" : "#fef3c7",
+        }));
+        ripples = [];
+      }
+
+      function applyMode() {
+        const isVideo = scene === "video" && Boolean(videoSrc);
+        canvas.style.display = isVideo ? "none" : "block";
+        video.style.display = isVideo ? "block" : "none";
+        clockOverlay.style.display = scene === "clock-matrix" ? "flex" : "none";
+        if (isVideo) {
+          if (video.src !== videoSrc) video.src = videoSrc;
+          video.muted = muted;
+          video.playbackRate = speed;
+          if (paused) video.pause();
+          else video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+
+      // 1. Deep Space Nebula
+      function drawNebula(dt) {
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#050816");
+        bg.addColorStop(0.5, "#0b1128");
+        bg.addColorStop(1, "#120a24");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Flowing nebula clouds
+        const clouds = [
+          [W * (0.28 + 0.08 * Math.sin(t * 0.18)), H * (0.35 + 0.06 * Math.cos(t * 0.14)), Math.min(W, H) * 0.52, "rgba(99, 102, 241, 0.22)"],
+          [W * (0.72 + 0.07 * Math.cos(t * 0.15)), H * (0.58 + 0.07 * Math.sin(t * 0.12)), Math.min(W, H) * 0.56, "rgba(236, 72, 153, 0.16)"],
+          [W * (0.5 + 0.09 * Math.sin(t * 0.11)), H * (0.45 + 0.08 * Math.cos(t * 0.16)), Math.min(W, H) * 0.45, "rgba(14, 165, 233, 0.18)"],
+        ];
+        for (const [cx, cy, r, col] of clouds) {
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, col);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Stars
+        for (const s of stars) {
+          s.a += dt * 1.4 * s.v;
+          s.x -= dt * 6 * s.v * speed;
+          if (s.x < 0) s.x = W;
+          ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(s.a));
+          ctx.fillStyle = s.c;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Occasional meteors
+        if (Math.random() < 0.018 * speed && meteors.length < 3) {
+          meteors.push({ x: Math.random() * W * 0.8 + W * 0.2, y: Math.random() * H * 0.35, vx: -12, vy: 6, life: 1 });
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.vx * speed;
+          m.y += m.vy * speed;
+          m.life -= dt * 1.2;
+          const g = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+          g.addColorStop(0, `rgba(255,255,255,${Math.max(0, m.life)})`);
+          g.addColorStop(1, "rgba(56,189,248,0)");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8);
+          ctx.stroke();
+          if (m.life <= 0) meteors.splice(i, 1);
+        }
+      }
+
+      // 2. Cyberpunk Rain
+      function drawCyberRain(dt) {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#090418");
+        bg.addColorStop(0.55, "#140b2e");
+        bg.addColorStop(1, "#071426");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Bokeh neon reflections
+        for (const b of bokeh) {
+          const pulse = 0.78 + 0.22 * Math.sin(t * 1.2 + b.p);
+          const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * pulse);
+          g.addColorStop(0, b.c);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant skyline silhouette
+        ctx.fillStyle = "rgba(6, 8, 20, 0.78)";
+        const bw = 46;
+        for (let x = 0, i = 0; x < W; x += bw, i++) {
+          const bh = 70 + ((i * 53) % 130);
+          ctx.fillRect(x, H - bh, bw - 4, bh);
+        }
+
+        // Slanted neon rain
+        ctx.lineWidth = 1.3;
+        for (const d of drops) {
+          d.x -= d.v * 0.22 * speed;
+          d.y += d.v * speed;
+          if (d.y > H + 30) { d.y = -30; d.x = Math.random() * (W + 200); }
+          ctx.strokeStyle = d.c;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.l * 0.22, d.y - d.l);
+          ctx.stroke();
+        }
+      }
+
+      // 3. Aurora Borealis
+      function drawAurora(dt) {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#030712");
+        bg.addColorStop(0.65, "#07182b");
+        bg.addColorStop(1, "#04101d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Stars
+        for (const s of stars) {
+          if (s.y > H * 0.72) continue;
+          ctx.globalAlpha = 0.35 + 0.55 * Math.abs(Math.sin(t * 0.9 + s.a));
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(s.x, s.y, s.r, s.r);
+        }
+        ctx.globalAlpha = 1;
+
+        // Flowing aurora ribbons
+        const bands = [
+          { y0: H * 0.36, amp: 52, freq: 0.0028, ph: 0.4, c1: "rgba(16,185,129,0.34)", c2: "rgba(56,189,248,0)" },
+          { y0: H * 0.44, amp: 42, freq: 0.0036, ph: 2.1, c1: "rgba(52,211,153,0.28)", c2: "rgba(168,85,247,0)" },
+          { y0: H * 0.30, amp: 60, freq: 0.0022, ph: 4.0, c1: "rgba(139,92,246,0.22)", c2: "rgba(16,185,129,0)" },
+        ];
+        for (const b of bands) {
+          const g = ctx.createLinearGradient(0, b.y0 - 150, 0, b.y0 + 130);
+          g.addColorStop(0, "rgba(0,0,0,0)");
+          g.addColorStop(0.5, b.c1);
+          g.addColorStop(1, b.c2);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 24) {
+            const y = b.y0 + Math.sin(x * b.freq + t * 0.55 + b.ph) * b.amp + Math.cos(x * b.freq * 0.6 - t * 0.35) * (b.amp * 0.45);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(W, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Mountain silhouettes
+        ctx.fillStyle = "#040b14";
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, H * 0.82);
+        ctx.lineTo(W * 0.18, H * 0.68);
+        ctx.lineTo(W * 0.34, H * 0.79);
+        ctx.lineTo(W * 0.55, H * 0.64);
+        ctx.lineTo(W * 0.76, H * 0.78);
+        ctx.lineTo(W * 0.9, H * 0.71);
+        ctx.lineTo(W, H * 0.8);
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 4. Sakura Drift
+      function drawSakura(dt) {
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#1d1536");
+        bg.addColorStop(0.5, "#3b1d4a");
+        bg.addColorStop(1, "#6b2d5c");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm moon glow
+        const mg = ctx.createRadialGradient(W * 0.76, H * 0.24, 8, W * 0.76, H * 0.24, Math.min(W, H) * 0.36);
+        mg.addColorStop(0, "rgba(255, 241, 242, 0.55)");
+        mg.addColorStop(0.3, "rgba(251, 182, 206, 0.2)");
+        mg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = mg;
+        ctx.fillRect(0, 0, W, H);
+
+        for (const p of petals) {
+          p.sway += dt * 1.8 * speed;
+          p.x += (p.vx + Math.sin(p.sway) * 0.6) * speed;
+          p.y += p.vy * speed;
+          p.rot += p.vr * speed;
+          if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+          if (p.x > W + 20) p.x = -20;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, 0.65 + 0.35 * Math.sin(p.sway));
+          ctx.fillStyle = p.c;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.s, p.s * 0.56, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 5. Matrix Digital Rain
+      const CHARS = "01アイウエオカキクケコサシスセソタチツテトナニヌネノABCDEF";
+      function drawMatrix() {
+        ctx.fillStyle = "rgba(3, 10, 8, 0.14)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = `700 ${cols[0]?.size || 16}px Consolas, monospace`;
+        for (let i = 0; i < cols.length; i++) {
+          const c = cols[i];
+          const ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+          const x = i * c.size;
+          const y = c.y * c.size;
+          ctx.fillStyle = "#bbf7d0";
+          ctx.fillText(ch, x, y);
+          ctx.fillStyle = "#10b981";
+          ctx.fillText(CHARS[Math.floor(Math.random() * CHARS.length)], x, y - c.size);
+          c.y += c.v * speed;
+          if (y > H + 40 && Math.random() > 0.96) c.y = -Math.random() * 16;
+        }
+      }
+
+      // 6. Apple Mesh Flow
+      function drawMeshFlow() {
+        ctx.fillStyle = "#090b14";
+        ctx.fillRect(0, 0, W, H);
+        const blobs = [
+          [W * (0.25 + 0.18 * Math.sin(t * 0.25)), H * (0.3 + 0.16 * Math.cos(t * 0.22)), Math.max(W, H) * 0.48, "rgba(59, 130, 246, 0.52)"],
+          [W * (0.75 + 0.16 * Math.cos(t * 0.21)), H * (0.35 + 0.18 * Math.sin(t * 0.19)), Math.max(W, H) * 0.46, "rgba(168, 85, 247, 0.48)"],
+          [W * (0.52 + 0.2 * Math.sin(t * 0.17 + 2)), H * (0.72 + 0.14 * Math.cos(t * 0.24)), Math.max(W, H) * 0.5, "rgba(236, 72, 153, 0.44)"],
+          [W * (0.35 + 0.15 * Math.cos(t * 0.19 + 4)), H * (0.65 + 0.15 * Math.sin(t * 0.21)), Math.max(W, H) * 0.42, "rgba(20, 184, 166, 0.42)"],
+        ];
+        ctx.globalCompositeOperation = "screen";
+        for (const [x, y, r, col] of blobs) {
+          const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+          g.addColorStop(0, col);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      // 7. Zen Ink Koi Pond
+      function drawKoi(dt) {
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        bg.addColorStop(0, "#10232a");
+        bg.addColorStop(1, "#071217");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (Math.random() < 0.02 * speed && ripples.length < 6) {
+          ripples.push({ x: Math.random() * W, y: Math.random() * H, r: 4, a: 0.42 });
+        }
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 42 * dt * speed;
+          rp.a -= 0.16 * dt * speed;
+          ctx.strokeStyle = `rgba(148, 226, 213, ${Math.max(0, rp.a)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+          if (rp.a <= 0) ripples.splice(i, 1);
+        }
+
+        for (const k of kois) {
+          k.phase += dt * 5.2 * speed;
+          k.ang += Math.sin(t * 0.4 + k.phase * 0.12) * 0.015 * speed;
+          k.x += Math.cos(k.ang) * k.v * speed;
+          k.y += Math.sin(k.ang) * k.v * speed;
+          if (k.x < -60) k.x = W + 60;
+          if (k.x > W + 60) k.x = -60;
+          if (k.y < -60) k.y = H + 60;
+          if (k.y > H + 60) k.y = -60;
+
+          ctx.save();
+          ctx.translate(k.x, k.y);
+          ctx.rotate(k.ang);
+          const wag = Math.sin(k.phase) * 7;
+          // Body
+          ctx.fillStyle = k.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, k.len * 0.55, k.len * 0.22, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // White spot
+          ctx.fillStyle = k.spot;
+          ctx.beginPath();
+          ctx.ellipse(k.len * 0.1, 0, k.len * 0.2, k.len * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Flowing tail
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.beginPath();
+          ctx.moveTo(-k.len * 0.45, 0);
+          ctx.quadraticCurveTo(-k.len * 0.8, wag, -k.len * 1.05, wag * 1.4 - 6);
+          ctx.lineTo(-k.len * 1.05, wag * 1.4 + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // 8. Cyber Clock Matrix
+      const WDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+      function drawClockMatrix(dt) {
+        drawNebula(dt);
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        clockTimeEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        clockDateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 · ${WDAYS[now.getDay()]}`;
+
+        // Gentle bottom equalizer wave
+        const bars = 42;
+        const bw = W / bars;
+        for (let i = 0; i < bars; i++) {
+          const h = 16 + Math.abs(Math.sin(t * 2.2 + i * 0.35) * Math.cos(t * 1.1 + i * 0.18)) * 58;
+          ctx.fillStyle = `rgba(56, 189, 248, ${0.22 + (h / 90) * 0.35})`;
+          ctx.fillRect(i * bw + 3, H - h - 18, Math.max(3, bw - 6), h);
+        }
+      }
+
+      function loop(now) {
+        rafId = requestAnimationFrame(loop);
+        if (paused || scene === "video") return;
+        const minDelta = 1000 / fps;
+        if (now - lastFrame < minDelta) return;
+        const dt = Math.min(0.1, (now - lastFrame) / 1000 || 0.033);
+        lastFrame = now;
+        t += dt * speed;
+
+        if (scene === "cyber-rain") drawCyberRain(dt);
+        else if (scene === "aurora") drawAurora(dt);
+        else if (scene === "sakura") drawSakura(dt);
+        else if (scene === "matrix") drawMatrix();
+        else if (scene === "mesh-flow") drawMeshFlow();
+        else if (scene === "koi") drawKoi(dt);
+        else if (scene === "clock-matrix") drawClockMatrix(dt);
+        else drawNebula(dt);
+      }
+
+      window.__wpSetPaused = (p) => {
+        paused = Boolean(p);
+        if (scene === "video") {
+          if (paused) video.pause();
+          else video.play().catch(() => {});
+        }
+      };
+
+      window.__wpSetConfig = (cfg) => {
+        if (!cfg || typeof cfg !== "object") return;
+        if (cfg.scene) scene = String(cfg.scene);
+        if (cfg.src !== undefined) videoSrc = String(cfg.src || "");
+        if (cfg.speed !== undefined) speed = Math.min(2.5, Math.max(0.2, Number(cfg.speed) || 1));
+        if (cfg.muted !== undefined) muted = Boolean(cfg.muted);
+        if (cfg.fps !== undefined) fps = Math.min(60, Math.max(15, Number(cfg.fps) || 30));
+        applyMode();
+      };
+
+      window.addEventListener("resize", resize);
+      resize();
+      applyMode();
+      rafId = requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

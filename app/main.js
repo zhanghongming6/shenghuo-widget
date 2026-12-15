@@ -15,6 +15,7 @@ const crypto = require("crypto");
 const { spawn, execFile } = require("child_process");
 const { HardwareMonitor } = require("./hardware");
 const { ActivityTracker } = require("./activity");
+const { WallpaperEngine } = require("./wallpaper");
 
 // Disable GPU hardware compositing for transparent frameless overlay window:
 // prevents AMD/Intel iGPU MPO & dxgkrnl KERNEL_MODE_HEAP_CORRUPTION (0x13A) on HiDPI laptops
@@ -99,9 +100,11 @@ let win = null;
 let daysWin = null;
 let fullWin = null;
 let scratchWin = null;
+let wallpaperWin = null;
 let tray = null;
 let hw = null;
 let activity = null;
+let wpEngine = null;
 let expanded = false;
 let expandedH = BAR_H;
 let hiddenUp = false;
@@ -827,6 +830,7 @@ function startMousePoll() {
 }
 
 function handleFullscreen(isFs) {
+  if (wpEngine) wpEngine.onFullscreenChange(isFs);
   if (!win || win.isDestroyed()) return;
   if (!cfg.autoHideFullscreen) {
     if (fsHidden) {
@@ -1416,6 +1420,47 @@ function openScratchPopup() {
   return true;
 }
 
+function openWallpaperStudio(tab = "") {
+  const base = `${baseWidgetUrl()}wallpaper.html`;
+  const url = tab ? `${base}#${encodeURIComponent(tab)}` : base;
+  if (wallpaperWin && !wallpaperWin.isDestroyed()) {
+    if (wallpaperWin.isMinimized()) wallpaperWin.restore();
+    wallpaperWin.show();
+    wallpaperWin.focus();
+    return true;
+  }
+  const wa = currentDisplay().workArea;
+  const w = Math.min(1120, wa.width - 40);
+  const h = Math.min(760, wa.height - 40);
+  wallpaperWin = new BrowserWindow({
+    x: Math.round(wa.x + (wa.width - w) / 2),
+    y: Math.round(wa.y + (wa.height - h) / 2),
+    width: w,
+    height: h,
+    minWidth: 680,
+    minHeight: 520,
+    title: "壁纸工坊 · 生活晴雨表 Wallpaper Engine",
+    autoHideMenuBar: true,
+    backgroundColor: "#0b0f19",
+    icon: path.join(__dirname, "assets", "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  wallpaperWin.loadURL(url).catch(() => {});
+  wallpaperWin.webContents.setWindowOpenHandler(({ url: u }) => {
+    if (/^https?:/i.test(u)) shell.openExternal(u);
+    return { action: "deny" };
+  });
+  wallpaperWin.on("closed", () => {
+    wallpaperWin = null;
+  });
+  return true;
+}
+
 function toggleWidget(force) {
   if (!win) return;
   const show = typeof force === "boolean" ? force : !win.isVisible();
@@ -1530,6 +1575,31 @@ function buildTrayMenu() {
     { label: "检查更新…", click: () => { toggleWidget(true); win.webContents.send("widget:command", "update"); checkAppUpdate(); } },
     { label: "打开完整版生活晴雨表", click: () => openFull() },
     { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
+    {
+      label: "🎨 壁纸引擎",
+      submenu: [
+        { label: "🎲 一键切换随机 4K 壁纸  (Alt+Shift+P)", click: () => wpEngine && wpEngine.randomWallpaper("all").catch(() => {}) },
+        { label: "🎨 打开壁纸工坊（动态 + 4K 精选）", click: () => openWallpaperStudio() },
+        { label: "📁 导入本地图片 / 视频壁纸…", click: () => wpEngine && wpEngine.pickLocalWallpaper().catch(() => {}) },
+        { type: "separator" },
+        { label: "⏹ 关闭动态壁纸（还原静态桌面）", enabled: Boolean(wpEngine && wpEngine.getState().mode === "live"), click: () => wpEngine && wpEngine.stopLiveWallpaper().catch(() => {}) },
+        {
+          label: "🔄 定时自动换壁纸",
+          submenu: [
+            [0, "关闭"],
+            [15, "每 15 分钟"],
+            [30, "每 30 分钟"],
+            [60, "每 1 小时"],
+            [1440, "每天一次"],
+          ].map(([m, lbl]) => ({
+            label: lbl,
+            type: "radio",
+            checked: Boolean(wpEngine && Number(wpEngine.getState().autoMin || 0) === m),
+            click: () => wpEngine && wpEngine.setConfig({ autoMin: m }),
+          })),
+        },
+      ],
+    },
     { type: "separator" },
     { label: "老板键：纯硬件监控模式  (Alt+Shift+B)", type: "checkbox", checked: cfg.bossMode, click: (i) => patchCfg({ bossMode: i.checked }) },
     { label: "游戏/低耗模式（暂停行情轮询）", type: "checkbox", checked: cfg.gameMode, click: (i) => patchCfg({ gameMode: i.checked }) },
@@ -1603,7 +1673,7 @@ function showSystemNotice(title, body) {
 }
 
 function registerIpc() {
-  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents) || (scratchWin && e.sender === scratchWin.webContents);
+  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents) || (scratchWin && e.sender === scratchWin.webContents) || (wallpaperWin && e.sender === wallpaperWin.webContents);
   ipcMain.handle("widget:get-state", (e) => (fromWidget(e) ? { cfg, expanded, hiddenUp, compactCollapsed, barHeight: BAR_H, version: app.getVersion(), isPortable: IS_PORTABLE, displays: getDisplaysList() } : null));
   ipcMain.handle("widget:set-cfg", (e, patch) => (fromWidget(e) ? patchCfg(patch) : null));
   ipcMain.handle("widget:expand", (e, on, h) => { if (fromWidget(e)) setExpanded(on, h); return true; });
@@ -1638,6 +1708,14 @@ function registerIpc() {
   ipcMain.handle("days:resize", (e, w, h, commit) => (fromWidget(e) ? resizeDaysBounds(w, h, Boolean(commit)) : null));
   ipcMain.handle("days:hide", (e) => { if (fromWidget(e)) toggleDaysWidget(false); return true; });
   ipcMain.handle("scratch:open", (e) => (fromWidget(e) ? openScratchPopup() : false));
+  ipcMain.handle("wallpaper:open", (e, tab) => (fromWidget(e) ? openWallpaperStudio(tab) : false));
+  ipcMain.handle("wallpaper:get-state", (e) => (fromWidget(e) && wpEngine ? wpEngine.getState() : null));
+  ipcMain.handle("wallpaper:set-static", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.setStaticFromUrl(opts) : { ok: false }));
+  ipcMain.handle("wallpaper:set-live", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.setLiveWallpaper(opts) : { ok: false }));
+  ipcMain.handle("wallpaper:stop-live", (e) => (fromWidget(e) && wpEngine ? wpEngine.stopLiveWallpaper() : { ok: false }));
+  ipcMain.handle("wallpaper:random", (e, cid) => (fromWidget(e) && wpEngine ? wpEngine.randomWallpaper(cid || "all") : { ok: false }));
+  ipcMain.handle("wallpaper:pick-local", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.pickLocalWallpaper(opts) : { ok: false }));
+  ipcMain.handle("wallpaper:set-cfg", (e, patch) => (fromWidget(e) && wpEngine ? wpEngine.setConfig(patch) : null));
   ipcMain.handle("widget:broadcast-storage", (e) => {
     if (!fromWidget(e)) return false;
     if (win && !win.isDestroyed() && e.sender !== win.webContents) win.webContents.send("widget:storage-maybe-changed");
@@ -1692,7 +1770,17 @@ if (!gotLock) {
     registerIpc();
     createWidget();
     createDaysWidget();
+    wpEngine = new WallpaperEngine(app.getPath("userData"), {
+      getBaseUrl: () => baseWidgetUrl(),
+      onStateChange: (st) => {
+        if (wallpaperWin && !wallpaperWin.isDestroyed()) wallpaperWin.webContents.send("wallpaper:state", st);
+        if (win && !win.isDestroyed()) win.webContents.send("wallpaper:state", st);
+        buildTrayMenu();
+      },
+      onNotice: (t, b) => showSystemNotice(t, b),
+    });
     createTray();
+    wpEngine.restoreOnBoot();
     startMousePoll();
     applyAutoStart();
     restartHwPush();
@@ -1705,6 +1793,7 @@ if (!gotLock) {
       globalShortcut.register("Alt+Shift+E", () => { toggleWidget(true); win.webContents.send("widget:command", "expand"); });
       globalShortcut.register("Alt+Shift+B", () => { patchCfg({ bossMode: !cfg.bossMode }); });
       globalShortcut.register("Alt+Shift+G", () => { openScratchPopup(); });
+      globalShortcut.register("Alt+Shift+P", () => { wpEngine && wpEngine.randomWallpaper("all").catch(() => {}); });
     } catch {}
 
     const clampDaysToDisplays = () => {
@@ -1730,6 +1819,7 @@ if (!gotLock) {
     clearInterval(animTimer);
     globalShortcut.unregisterAll();
     shutdownDeskHelper();
+    if (wpEngine) wpEngine.destroy();
     if (activity) activity.stop();
     if (hw) hw.stop();
   });
