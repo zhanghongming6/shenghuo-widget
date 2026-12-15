@@ -642,6 +642,124 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 }
 .dm-dock-ev em { font-style: normal; color: var(--g-accent); font-family: var(--g-num); margin-left: 3px; }
 .dm-dock-ev:hover { background: var(--g-card-hover); }
+.dm-dock-act {
+  border: 1px solid var(--g-line);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--g-accent);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+.dm-dock-act:hover { background: var(--g-accent); color: #fff; }
+.dm-dock-alm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dm-dock-alm-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.11);
+  border: 1px solid transparent;
+  min-width: 0;
+}
+.dm-dock-alm-row.is-urgent { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
+.dm-dock-alm-row.is-done { opacity: 0.72; }
+.dm-dock-alm-row.is-off { opacity: 0.52; }
+.dm-dock-alm-tm {
+  font-family: var(--g-num);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--g-accent);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.dm-dock-alm-row.is-urgent .dm-dock-alm-tm { color: #f59e0b; }
+.dm-dock-alm-row.is-done .dm-dock-alm-tm { color: #10b981; }
+.dm-dock-alm-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  overflow: hidden;
+}
+.dm-dock-alm-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--g-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-dock-alm-rep {
+  font-size: 9.5px;
+  color: var(--g-muted);
+  white-space: nowrap;
+  flex: none;
+}
+.dm-dock-alm-cd {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--g-accent);
+  white-space: nowrap;
+  flex: none;
+}
+.dm-dock-alm-row.is-urgent .dm-dock-alm-cd { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+.dm-dock-alm-row.is-done .dm-dock-alm-cd { background: rgba(16, 185, 129, 0.18); color: #10b981; }
+.dm-dock-alm-ok {
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  flex: none;
+}
+.dm-dock-alm-ok:hover { background: #10b981; color: #fff; }
+.dm-dock-alm-tpls {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dm-dock-alm-tpl {
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--g-accent);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dm-dock-alm-tpl:hover { background: var(--g-accent); color: #fff; }
+.dm-dock-link {
+  border: none;
+  background: transparent;
+  color: var(--g-accent);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+}
+.dm-dock-link:hover { text-decoration: underline; }
 .dm-sheet.is-mini { max-width: 340px; }
 .dm-cont-msg {
   font-size: 12.5px;

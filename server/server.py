@@ -2108,6 +2108,43 @@ class HubRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"error": str(exc)})
             return
 
+        if path == "/api/wallpapers/download":
+            raw_url = (qs.get("url", [""])[0] or "").strip()
+            raw_name = (qs.get("name", ["wallpaper"])[0] or "wallpaper").strip()
+            try:
+                parsed = urllib.parse.urlparse(raw_url)
+                if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                    self._send_json(400, {"error": "invalid url"})
+                    return
+                import ipaddress, socket
+                infos = socket.getaddrinfo(parsed.hostname, None)
+                for info in infos:
+                    ip_obj = ipaddress.ip_address(info[4][0])
+                    if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
+                        self._send_json(403, {"error": "blocked host"})
+                        return
+                req = urllib.request.Request(raw_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"})
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    ctype = (resp.headers.get("Content-Type") or "image/jpeg").split(";")[0].strip()
+                    if not ctype.startswith("image/"):
+                        ctype = "image/jpeg"
+                    data = resp.read(25 * 1024 * 1024)
+                ext = ".png" if "png" in ctype else (".webp" if "webp" in ctype else ".jpg")
+                safe_base = re.sub(r'[\\/:*?"<>|\r\n]+', "_", raw_name)[:48].strip(" ._") or "wallpaper"
+                if not re.search(r"\.(jpg|jpeg|png|webp)$", safe_base, re.I):
+                    safe_base += ext
+                utf8_name = urllib.parse.quote(safe_base)
+                self.send_response(200)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Disposition", f"attachment; filename=\"wallpaper{ext}\"; filename*=UTF-8''{utf8_name}")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+            except Exception as exc:
+                self._send_json(502, {"error": f"download failed: {exc}"})
+            return
+
         self._send_json(404, {"error": "Not found"})
 
     def _client_ip(self) -> str:

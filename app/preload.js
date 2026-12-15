@@ -56,6 +56,8 @@ if (ALLOWED.includes(origin)) {
     stopLiveWallpaper: () => ipcRenderer.invoke("wallpaper:stop-live"),
     randomWallpaper: (cid) => ipcRenderer.invoke("wallpaper:random", String(cid || "all")),
     pickLocalWallpaper: (opts) => ipcRenderer.invoke("wallpaper:pick-local", opts),
+    downloadWallpaper: (opts) => ipcRenderer.invoke("wallpaper:download", opts),
+    fetchRemoteJson: (url) => ipcRenderer.invoke("wallpaper:fetch-remote", String(url || "")),
     setWallpaperCfg: (patch) => ipcRenderer.invoke("wallpaper:set-cfg", patch),
     onWallpaperState: (cb) => on("wallpaper:state", cb),
     broadcastStorage: () => ipcRenderer.invoke("widget:broadcast-storage"),

@@ -1500,6 +1500,7 @@ function openAlarmsStudio() {
   alarmsWin.on("closed", () => {
     alarmsWin = null;
     if (win && !win.isDestroyed()) win.webContents.send("widget:storage-maybe-changed");
+    if (daysWin && !daysWin.isDestroyed()) daysWin.webContents.send("widget:storage-maybe-changed");
   });
   return true;
 }
@@ -1816,6 +1817,8 @@ function registerIpc() {
   ipcMain.handle("wallpaper:stop-live", (e) => (fromWidget(e) && wpEngine ? wpEngine.stopLiveWallpaper() : { ok: false }));
   ipcMain.handle("wallpaper:random", (e, cid) => (fromWidget(e) && wpEngine ? wpEngine.randomWallpaper(cid || "all") : { ok: false }));
   ipcMain.handle("wallpaper:pick-local", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.pickLocalWallpaper(opts) : { ok: false }));
+  ipcMain.handle("wallpaper:download", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.downloadToUserFolder(opts) : { ok: false }));
+  ipcMain.handle("wallpaper:fetch-remote", (e, url) => (fromWidget(e) && wpEngine ? wpEngine.fetchRemoteJson(url) : { ok: false }));
   ipcMain.handle("wallpaper:set-cfg", (e, patch) => (fromWidget(e) && wpEngine ? wpEngine.setConfig(patch) : null));
   ipcMain.handle("widget:broadcast-storage", (e) => {
     if (!fromWidget(e)) return false;

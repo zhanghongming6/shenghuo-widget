@@ -181,6 +181,27 @@ button, input, select { font: inherit; color: inherit; }
   border-color: rgba(56, 189, 248, 0.5);
   color: #7dd3fc;
 }
+.wp-tab.is-overseas {
+  border-color: rgba(168, 85, 247, 0.28);
+  background: rgba(168, 85, 247, 0.08);
+  color: #e9d5ff;
+}
+.wp-tab.is-overseas:hover {
+  background: rgba(168, 85, 247, 0.2);
+  color: #fff;
+}
+.wp-tab.is-overseas.active {
+  background: rgba(168, 85, 247, 0.26);
+  border-color: rgba(192, 132, 252, 0.65);
+  color: #f3e8ff;
+}
+.wp-tab-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  flex: none;
+  margin: 0 2px;
+}
 
 .wp-ctrl-strip {
   display: flex;
@@ -335,6 +356,31 @@ button, input, select { font: inherit; color: inherit; }
   text-overflow: ellipsis;
   margin-top: 2px;
 }
+.wp-card-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.wp-mini-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--sub);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.wp-mini-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #fff;
+}
 .wp-apply-btn {
   flex: none;
   border: none;
@@ -348,6 +394,22 @@ button, input, select { font: inherit; color: inherit; }
 }
 .wp-apply-btn:hover { background: var(--accent-grad); color: #fff; }
 .wp-card.is-active .wp-apply-btn { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+
+.wp-overseas-err {
+  grid-column: 1 / -1;
+  max-width: 520px;
+  margin: 28px auto;
+  padding: 26px 24px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px dashed rgba(192, 132, 252, 0.38);
+  text-align: center;
+  line-height: 1.7;
+}
+.wp-overseas-err .ic { font-size: 32px; margin-bottom: 6px; }
+.wp-overseas-err h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+.wp-overseas-err p { margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+.wp-overseas-err .acts { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
 .wp-more-wrap {
   display: flex;

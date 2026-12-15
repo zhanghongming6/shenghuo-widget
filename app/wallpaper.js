@@ -5,7 +5,7 @@
  * - 动态壁纸引擎：媲美 Wallpaper Engine 的 WorkerW 桌面底层挂载（8 款实时场景 + 本地 MP4/WebM 视频）
  * - 全屏游戏/视频自动暂停省电（0% CPU）+ 定时自动轮换壁纸 + 一键随机切换
  */
-const { BrowserWindow, dialog, screen } = require("electron");
+const { app, BrowserWindow, dialog, net, screen } = require("electron");
 const { execFile } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -30,7 +30,24 @@ function runPsEncoded(script) {
   });
 }
 
-function httpGetBuffer(url, redirects = 4) {
+async function httpGetBuffer(url, redirects = 4) {
+  // Prefer Electron net.fetch so Windows system proxy / VPN works seamlessly for overseas wallpaper sources
+  if (net && typeof net.fetch === "function") {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 16000);
+    try {
+      const resp = await net.fetch(url, {
+        headers: { "User-Agent": UA },
+        signal: ctrl.signal,
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const ab = await resp.arrayBuffer();
+      if (ab.byteLength > 35 * 1024 * 1024) throw new Error("图片体积过大");
+      return Buffer.from(ab);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const mod = u.protocol === "https:" ? https : http;
@@ -60,6 +77,31 @@ function httpGetBuffer(url, redirects = 4) {
     req.on("timeout", () => req.destroy(new Error("下载超时")));
     req.on("error", reject);
   });
+}
+
+const REMOTE_API_HOSTS = new Set(["wallhaven.cc", "picsum.photos", "www.reddit.com", "api.nasa.gov"]);
+
+async function fetchRemoteWallpaperJson(url) {
+  let u;
+  try { u = new URL(String(url || "")); } catch { return { ok: false, error: "无效地址" }; }
+  if (u.protocol !== "https:" || !REMOTE_API_HOSTS.has(u.hostname)) {
+    return { ok: false, error: "不在允许的外网壁纸源列表中" };
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 11000);
+  try {
+    const resp = await net.fetch(u.toString(), {
+      headers: { "User-Agent": UA, "Accept": "application/json,text/plain,*/*" },
+      signal: ctrl.signal,
+    });
+    if (!resp.ok) return { ok: false, error: `HTTP ${resp.status}` };
+    const data = await resp.json();
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err && err.name === "AbortError" ? "连接超时（需要代理/外网）" : (err?.message || "无法连接外网源") };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function httpGetJson(url) {
@@ -466,6 +508,34 @@ class WallpaperEngine {
     }
     this._emit();
     return this.getState();
+  }
+
+  async downloadToUserFolder({ url = "", title = "wallpaper" } = {}) {
+    if (!/^https?:\/\//i.test(String(url || ""))) {
+      return { ok: false, error: "无效的壁纸链接" };
+    }
+    const extMatch = /\.(jpg|jpeg|png|webp|bmp)(?:\?|$)/i.exec(url);
+    const ext = extMatch ? `.${extMatch[1].toLowerCase()}` : ".jpg";
+    const safeName = String(title || "wallpaper").replace(/[\\/:*?"<>|\r\n]+/g, "_").trim().slice(0, 48) || "wallpaper";
+    const defaultDir = (() => { try { return app.getPath("downloads"); } catch { return this.cacheDir; } })();
+    const res = await dialog.showSaveDialog({
+      title: "保存高清原图壁纸",
+      defaultPath: path.join(defaultDir, safeName.endsWith(ext) ? safeName : `${safeName}${ext}`),
+      filters: [{ name: "高清图片", extensions: ["jpg", "jpeg", "png", "webp"] }],
+    });
+    if (res.canceled || !res.filePath) return { ok: false, canceled: true };
+    try {
+      const buf = await httpGetBuffer(url);
+      if (buf.length < 1024) return { ok: false, error: "下载内容为空" };
+      fs.writeFileSync(res.filePath, buf);
+      return { ok: true, filePath: res.filePath };
+    } catch (err) {
+      return { ok: false, error: err?.message || "下载失败" };
+    }
+  }
+
+  async fetchRemoteJson(url) {
+    return fetchRemoteWallpaperJson(url);
   }
 
   async pickLocalWallpaper({ fit, speed, autoPauseFs } = {}) {

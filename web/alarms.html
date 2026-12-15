@@ -6,7 +6,7 @@
   <meta name="referrer" content="same-origin" />
   <title>生活晴雨表 · 闹钟与周期提醒</title>
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <link rel="stylesheet" href="alarms.css?v=1" />
+  <link rel="stylesheet" href="alarms.css?v=2" />
 </head>
 <body>
   <div class="alm-app">
@@ -24,9 +24,26 @@
       </div>
     </header>
 
+    <section class="alm-hero" id="almHero">
+      <div class="alm-hero-main">
+        <div class="alm-hero-clock" id="almLiveClock">--:--:--</div>
+        <div class="alm-hero-next" id="almHeroNext">正在读取下次提醒…</div>
+      </div>
+      <div class="alm-hero-kpis">
+        <div class="alm-kpi"><span class="k-num" id="almStatOn">0</span><span class="k-lbl">开启中</span></div>
+        <div class="alm-kpi is-warn"><span class="k-num" id="almStatToday">0</span><span class="k-lbl">今日待响</span></div>
+        <div class="alm-kpi is-ok"><span class="k-num" id="almStatDone">0</span><span class="k-lbl">今日完成</span></div>
+      </div>
+    </section>
+
     <section class="alm-tpl-bar">
-      <span class="alm-tpl-lbl">⚡ 办公一键模板：</span>
+      <span class="alm-tpl-lbl">⚡ 一键模板：</span>
       <div class="alm-tpl-list" id="almTplList"></div>
+    </section>
+
+    <section class="alm-filter-bar">
+      <div class="alm-filters" id="almFilters"></div>
+      <span class="alm-sync-hint">✦ 自动同步至桌面顶栏 ⏰ 与日历拓展卡</span>
     </section>
 
     <main class="alm-main">
@@ -133,7 +150,7 @@
 
   <div class="alm-toast" id="almToast" hidden></div>
 
-  <script src="alarm_engine.js?v=1"></script>
-  <script src="alarms.js?v=1"></script>
+  <script src="alarm_engine.js?v=2"></script>
+  <script src="alarms.js?v=2"></script>
 </body>
 </html>

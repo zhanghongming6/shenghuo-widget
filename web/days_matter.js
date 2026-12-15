@@ -26,6 +26,7 @@
   ];
   const CAL_DOCKS = [
     { id: "day", label: "选中日速览+快记" },
+    { id: "alarm", label: "闹钟与周期提醒" },
     { id: "moyu", label: "摸鱼与假日进度" },
     { id: "year", label: "年度进度与调休" },
     { id: "none", label: "保持留白" },
@@ -1132,6 +1133,70 @@
         return res;
       };
 
+      if (state.calDock === "alarm") {
+        const AE = window.AlarmEngine || null;
+        const rawList = AE ? AE.loadAlarms() : (loadJSON("life_hub_alarms_v1", []) || []);
+        const enriched = rawList.map((a) => {
+          const nextDt = AE ? AE.getNextTrigger(a, now) : null;
+          const done = AE ? AE.isDoneToday(a.id, now) : false;
+          const diffMs = nextDt ? nextDt.getTime() - now.getTime() : Infinity;
+          const cd = !a.enabled ? "已暂停" : done ? "✓ 已完成" : (AE ? AE.formatCountdown(nextDt, now) : a.time);
+          const rep = AE ? AE.repeatSummary(a) : (a.repeat || "定时");
+          return { a, done, diffMs, cd, rep };
+        }).sort((x, y) => {
+          const r = (it) => (!it.a.enabled ? 3 : it.done ? 2 : 1);
+          return r(x) - r(y) || x.diffMs - y.diffMs;
+        });
+        const onCnt = enriched.filter((x) => x.a.enabled).length;
+        const doneCnt = enriched.filter((x) => x.done).length;
+        const manageBtn = `<button type="button" class="dm-dock-act" data-dock-open-alarms="1" title="打开闹钟与周期提醒管理">＋ 管理</button>`;
+
+        if (!enriched.length) {
+          return `
+            <div class="dm-cal-dock">
+              <div class="dm-dock-h">
+                <span class="dm-dock-title">⏰ <b>闹钟与周期提醒</b></span>
+                ${manageBtn}
+                ${switchBtn}
+              </div>
+              <div class="dm-dock-note">暂无闹钟 · 点下方一键添加日报 / 周报 / 月报提醒</div>
+              <div class="dm-dock-alm-tpls">
+                <button type="button" class="dm-dock-alm-tpl" data-dock-alm-tpl="0">＋ 📝 日报 16:45</button>
+                <button type="button" class="dm-dock-alm-tpl" data-dock-alm-tpl="1">＋ 📊 周报 周五</button>
+                <button type="button" class="dm-dock-alm-tpl" data-dock-alm-tpl="2">＋ 📑 月报 月末</button>
+              </div>
+            </div>`;
+        }
+
+        const rowsHtml = enriched.slice(0, 2).map(({ a, done, diffMs, cd, rep }) => {
+          const urgent = a.enabled && !done && diffMs <= 3600000;
+          return `
+            <div class="dm-dock-alm-row ${!a.enabled ? "is-off" : ""} ${done ? "is-done" : ""} ${urgent ? "is-urgent" : ""}">
+              <span class="dm-dock-alm-tm">${esc(a.time)}</span>
+              <span class="dm-dock-alm-mid">
+                <span class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</span>
+                <span class="dm-dock-alm-rep">${esc(rep)}</span>
+              </span>
+              <span class="dm-dock-alm-cd">${esc(cd)}</span>
+              ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">✓</button>` : ""}
+            </div>`;
+        }).join("");
+
+        return `
+          <div class="dm-cal-dock">
+            <div class="dm-dock-h">
+              <span class="dm-dock-title">⏰ <b>闹钟提醒</b> · 开启 <b>${onCnt}</b> 个</span>
+              ${manageBtn}
+              ${switchBtn}
+            </div>
+            <div class="dm-dock-alm-list">${rowsHtml}</div>
+            <div class="dm-dock-foot">
+              <span>共 ${enriched.length} 个闹钟 · 今日已完成 ${doneCnt}</span>
+              <button type="button" class="dm-dock-link" data-dock-open-alarms="1">全部闹钟 ↗</button>
+            </div>
+          </div>`;
+      }
+
       if (state.calDock === "moyu") {
         const wk = loadJSON("life_hub_work_cfg_v1", null) || {};
         const startStr = typeof wk.start === "string" && /^\d{1,2}:\d{2}$/.test(wk.start) ? wk.start : "09:00";
@@ -2071,11 +2136,35 @@
       const dkPick = e.target.closest("button[data-dm-dock]");
       if (dkPick) { state.calDock = dkPick.dataset.dmDock; savePref(); render(); return; }
       if (e.target.closest("button[data-dock-cycle]")) {
-        const order = ["day", "moyu", "year"];
+        const order = ["day", "alarm", "moyu", "year"];
         const idx = order.indexOf(state.calDock);
         state.calDock = order[(idx + 1) % order.length];
         savePref();
         render();
+        return;
+      }
+      if (e.target.closest("button[data-dock-open-alarms]")) {
+        if (IS_DESKTOP && typeof DW.openAlarms === "function") DW.openAlarms();
+        else window.open("./alarms.html", "_blank", "noopener");
+        return;
+      }
+      const almDoneBtn = e.target.closest("button[data-dock-alm-done]");
+      if (almDoneBtn && window.AlarmEngine) {
+        window.AlarmEngine.markDone(almDoneBtn.dataset.dockAlmDone);
+        render();
+        showToast("✓ 已打卡完成今日闹钟");
+        return;
+      }
+      const almTplBtn = e.target.closest("button[data-dock-alm-tpl]");
+      if (almTplBtn && window.AlarmEngine) {
+        const tpl = window.AlarmEngine.TEMPLATES[Number(almTplBtn.dataset.dockAlmTpl)];
+        if (tpl) {
+          const list = window.AlarmEngine.loadAlarms();
+          const next = window.AlarmEngine.normalizeAlarm({ ...tpl, id: `alm-${Date.now()}` });
+          window.AlarmEngine.saveAlarms([next, ...list]);
+          render();
+          showToast(`✅ 已添加闹钟「${next.title}」(${next.time})`);
+        }
         return;
       }
       if (e.target.closest("button[data-continue-add]")) {
@@ -2509,10 +2598,11 @@
       render();
     }
     window.addEventListener("storage", (e) => {
-      if (e.key === DAYS_KEY || e.key === CATS_KEY || e.key === PREF_KEY || e.key === BG_LOCAL_KEY || e.key === "life_hub_work_cfg_v1") reloadFromStorage();
+      if (e.key === DAYS_KEY || e.key === CATS_KEY || e.key === PREF_KEY || e.key === BG_LOCAL_KEY || e.key === "life_hub_work_cfg_v1" || e.key === "life_hub_alarms_v1" || e.key === "life_hub_alarms_runtime_v1") reloadFromStorage();
       if (e.key === CFG_KEY || e.key === CITY_KEY) fetchWeather(false);
     });
     window.addEventListener("daysmatter:changed", reloadFromStorage);
+    window.addEventListener("alarms:changed", () => { if (state.calDock === "alarm") render(); });
 
     if (IS_DESKTOP) {
       DW.getDaysState?.().then((st) => {

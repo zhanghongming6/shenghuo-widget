@@ -9,6 +9,8 @@
 
   let alarms = E.loadAlarms();
   let selectedWeekdays = [5];
+  let activeFilter = "all"; // all | today | done | off
+  let lastFlashId = "";
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -21,44 +23,109 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+  }
+
+  function updateClock() {
+    const el = $("almLiveClock");
+    if (!el) return;
+    const d = new Date();
+    const p2 = (n) => String(n).padStart(2, "0");
+    el.textContent = `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
   }
 
   function renderTemplates() {
-    $("almTplList").innerHTML = E.TEMPLATES.map((t, i) =>
-      `<button type="button" class="alm-tpl-pill" data-tpl="${i}">＋ ${esc(t.icon)} ${esc(t.title)} (${esc(t.time)})</button>`
-    ).join("");
+    const titles = new Set(alarms.map((a) => a.title));
+    $("almTplList").innerHTML = E.TEMPLATES.map((t, i) => {
+      const added = titles.has(t.title);
+      return `<button type="button" class="alm-tpl-pill ${added ? "is-added" : ""}" data-tpl="${i}">${added ? "✓" : "＋"} ${esc(t.icon)} ${esc(t.title)} (${esc(t.time)})</button>`;
+    }).join("");
   }
 
   function renderBanner() {
-    const next = E.getNextUpcomingAlarm();
+    const now = new Date();
+    const next = E.getNextUpcomingAlarm(now);
+    const onList = alarms.filter((a) => a.enabled);
+    const doneList = alarms.filter((a) => E.isDoneToday(a.id, now));
+    const todayPending = onList.filter((a) => E.matchesDate(a, now) && !E.isDoneToday(a.id, now));
+    if ($("almStatOn")) $("almStatOn").textContent = String(onList.length);
+    if ($("almStatToday")) $("almStatToday").textContent = String(todayPending.length);
+    if ($("almStatDone")) $("almStatDone").textContent = String(doneList.length);
+
     if (!next) {
-      $("almNextBanner").textContent = "暂无开启中的周期闹钟 · 点上方模板一键添加日报/周报/月报";
+      $("almNextBanner").textContent = "暂无开启中的周期闹钟 · 点下方模板一键添加日报/周报/月报";
+      if ($("almHeroNext")) {
+        $("almHeroNext").innerHTML = `
+          <span class="hn-lbl">下一次响铃</span>
+          <span class="hn-val">暂无待响闹钟 · 点击「＋ 新建闹钟」或一键模板添加</span>`;
+      }
       return;
     }
     $("almNextBanner").textContent = `下一次提醒：${next.alarm.icon} ${next.alarm.title}（${next.alarm.time} · ${next.text}）`;
+    if ($("almHeroNext")) {
+      $("almHeroNext").innerHTML = `
+        <span class="hn-lbl">下一次响铃 · ${esc(E.repeatSummary(next.alarm))}</span>
+        <span class="hn-val">${esc(next.alarm.icon)} ${esc(next.alarm.title)} · ${esc(next.alarm.time)}<span class="hn-cd">${esc(next.text)}</span></span>`;
+    }
   }
 
-  function renderList() {
+  function renderFilters(now) {
+    const allN = alarms.length;
+    const todayN = alarms.filter((a) => a.enabled && E.matchesDate(a, now) && !E.isDoneToday(a.id, now)).length;
+    const doneN = alarms.filter((a) => E.isDoneToday(a.id, now)).length;
+    const offN = alarms.filter((a) => !a.enabled).length;
+    const tabs = [
+      { id: "all", label: `全部 (${allN})` },
+      { id: "today", label: `今日待响 (${todayN})` },
+      { id: "done", label: `今日完成 (${doneN})` },
+      { id: "off", label: `已暂停 (${offN})` },
+    ];
+    if ($("almFilters")) {
+      $("almFilters").innerHTML = tabs.map((t) =>
+        `<button type="button" class="alm-ftab ${activeFilter === t.id ? "active" : ""}" data-filter="${t.id}">${t.label}</button>`
+      ).join("");
+    }
+  }
+
+  function renderList(flashId = "") {
     alarms = E.loadAlarms();
+    const now = new Date();
+    renderTemplates();
     renderBanner();
-    if (!alarms.length) {
-      $("almList").innerHTML = `
-        <div class="alm-empty">
-          <div style="font-size:28px;margin-bottom:6px">⏰</div>
-          <div>还没有周期闹钟</div>
-          <div style="font-size:12px;opacity:.8">点击上方「⚡ 办公一键模板」快速添加 <b>日报 / 周报 / 月报</b>，或点右上角「＋ 新建闹钟」</div>
-        </div>`;
+    renderFilters(now);
+
+    let list = alarms.map((a) => {
+      const nextDt = E.getNextTrigger(a, now);
+      const done = E.isDoneToday(a.id, now);
+      const diffMs = nextDt ? nextDt.getTime() - now.getTime() : Infinity;
+      return { a, nextDt, done, diffMs };
+    });
+
+    if (activeFilter === "today") list = list.filter((x) => x.a.enabled && E.matchesDate(x.a, now) && !x.done);
+    else if (activeFilter === "done") list = list.filter((x) => x.done);
+    else if (activeFilter === "off") list = list.filter((x) => !x.a.enabled);
+
+    list.sort((x, y) => {
+      const rank = (it) => (!it.a.enabled ? 3 : it.done ? 2 : 1);
+      const rDiff = rank(x) - rank(y);
+      if (rDiff !== 0) return rDiff;
+      return x.diffMs - y.diffMs;
+    });
+
+    if (!list.length) {
+      const emptyMsg = activeFilter === "all"
+        ? `<div>还没有周期闹钟</div><div style="font-size:12px;opacity:.8">点击上方「⚡ 一键模板」快速添加 <b>日报 / 周报 / 月报</b>，或点右上角「＋ 新建闹钟」</div>`
+        : `<div>当前筛选下暂无闹钟</div><div style="font-size:12px;opacity:.8">切换到「全部」查看已创建的闹钟</div>`;
+      $("almList").innerHTML = `<div class="alm-empty"><div style="font-size:28px;margin-bottom:6px">⏰</div>${emptyMsg}</div>`;
       return;
     }
-    const now = new Date();
-    $("almList").innerHTML = alarms.map((a) => {
-      const nextDt = E.getNextTrigger(a, now);
-      const cd = a.enabled ? E.formatCountdown(nextDt, now) : "已暂停";
-      const done = E.isDoneToday(a.id, now);
+
+    $("almList").innerHTML = list.map(({ a, nextDt, done, diffMs }) => {
+      const cd = !a.enabled ? "已暂停" : done ? "✓ 今日完成" : E.formatCountdown(nextDt, now);
+      const urgent = a.enabled && !done && diffMs <= 3600000;
       const soundLbl = (E.SOUND_OPTIONS.find((x) => x.id === a.sound) || {}).label || "风铃";
       return `
-        <div class="alm-card ${a.enabled ? "" : "is-off"} ${done ? "is-done" : ""}" data-id="${esc(a.id)}">
+        <div class="alm-card ${a.enabled ? "" : "is-off"} ${done ? "is-done" : ""} ${urgent ? "is-urgent" : ""} ${flashId && a.id === flashId ? "is-flash" : ""}" data-id="${esc(a.id)}">
           <div class="alm-time-box">
             <div class="alm-time">${esc(a.time)}</div>
             <div class="alm-countdown">${esc(cd)}</div>
@@ -80,7 +147,7 @@
             </div>
           </div>
           <div class="alm-ops">
-            ${!done && a.enabled ? `<button type="button" class="alm-icon-btn ok" data-act="done" title="标记今日已完成">✓</button>` : ""}
+            ${!done && a.enabled ? `<button type="button" class="alm-icon-btn ok" data-act="done" title="标记今日已完成">✓ 打卡</button>` : ""}
             <button type="button" class="alm-icon-btn" data-act="ring" title="立即预览响铃">试响</button>
             <button type="button" class="alm-icon-btn" data-act="edit">编辑</button>
             <button type="button" class="alm-icon-btn danger" data-act="del">删</button>
@@ -91,6 +158,14 @@
           </div>
         </div>`;
     }).join("");
+
+    if (flashId) {
+      const targetEl = $("almList").querySelector(`[data-id="${CSS.escape(flashId)}"]`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        setTimeout(() => targetEl.classList.remove("is-flash"), 2200);
+      }
+    }
   }
 
   function syncRepeatFields(rep) {
@@ -191,14 +266,22 @@
       renderWeekdayButtons();
     });
 
+    $("almFilters")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      renderList();
+    });
+
     $("almTplList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-tpl]");
       if (!btn) return;
       const tpl = E.TEMPLATES[Number(btn.dataset.tpl)];
       if (!tpl) return;
       const next = E.normalizeAlarm({ ...tpl, id: `alm-${Date.now()}` });
+      activeFilter = "all";
       alarms = E.saveAlarms([next, ...alarms]);
-      renderList();
+      renderList(next.id);
       toast(`✅ 已添加模板闹钟「${next.title}」(${next.time})`);
     });
 
@@ -223,6 +306,7 @@
         note: fd.get("note"),
         enabled: true,
       });
+      activeFilter = "all";
       if (id) {
         alarms = E.saveAlarms(alarms.map((x) => (x.id === id ? { ...x, ...item } : x)));
         toast(`✅ 已更新「${item.title}」`);
@@ -231,7 +315,7 @@
         toast(`✅ 已创建闹钟「${item.title}」`);
       }
       closeModal();
-      renderList();
+      renderList(item.id);
     });
 
     $("almList").addEventListener("click", (e) => {
@@ -282,6 +366,8 @@
 
   renderTemplates();
   bindEvents();
+  updateClock();
   renderList();
-  setInterval(renderBanner, 30000);
+  setInterval(updateClock, 1000);
+  setInterval(() => renderList(), 30000);
 })();

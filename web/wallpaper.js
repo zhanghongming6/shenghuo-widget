@@ -18,6 +18,15 @@
     { id: "live-clock-matrix", scene: "clock-matrix", title: "极简赛博时钟 · Clock", subtitle: "桌面超清大时钟 + 律动频谱波纹", icon: "⏰", grad: "linear-gradient(135deg,#090d1e 0%,#1e3a8a 55%,#0284c7 100%)" },
   ];
 
+  const OVERSEAS_TABS = [
+    { id: "wh_top", label: "🌍 Wallhaven 4K", home: "https://wallhaven.cc/toplist" },
+    { id: "wh_anime", label: "🌍 Wallhaven 二次元", home: "https://wallhaven.cc/search?categories=010&sorting=toplist" },
+    { id: "wh_scifi", label: "🌍 Wallhaven 科幻风景", home: "https://wallhaven.cc/search?q=landscape+OR+scifi" },
+    { id: "reddit_wp", label: "🌍 Reddit 4K摄影", home: "https://www.reddit.com/r/EarthPorn/" },
+    { id: "picsum", label: "🌍 Picsum 摄影", home: "https://picsum.photos/" },
+  ];
+  const OVERSEAS_IDS = new Set(OVERSEAS_TABS.map((t) => t.id));
+
   const S = {
     tab: "live",
     categories: [],
@@ -26,6 +35,7 @@
     hasMore: false,
     query: "",
     loading: false,
+    overseasError: null,
     favs: loadFavs(),
     wpState: { mode: "none", currentId: "", currentTitle: "", liveScene: "", fit: "fill", autoMin: 0, liveSpeed: 1, autoPauseFs: true },
     previewItem: null,
@@ -89,8 +99,186 @@
     return r.json();
   }
 
+  async function copyText(txt) {
+    const s = String(txt || "").trim();
+    if (!s) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(s);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = s;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function copyItemLink(item) {
+    if (!item) return;
+    const link = item.scene
+      ? `${location.origin}/oil/live_wallpaper.html?scene=${encodeURIComponent(item.scene)}`
+      : item.url;
+    const ok = await copyText(link);
+    toast(ok ? "🔗 已复制高清原图链接" : "复制失败，请手动打开原图复制");
+  }
+
+  async function downloadItem(item) {
+    if (!item || item.scene || !item.url) {
+      toast("动态实时场景无需下载图片");
+      return;
+    }
+    if (IS_DESKTOP && typeof DW.downloadWallpaper === "function") {
+      toast(`⬇️ 正在下载「${item.title}」…`);
+      try {
+        const res = await DW.downloadWallpaper({ url: item.url, title: item.title });
+        if (res && res.canceled) return;
+        if (res && res.ok) toast(`✅ 已保存原图：${res.filePath}`);
+        else toast(`下载失败：${res?.error || "请检查网络或代理"}`);
+      } catch (err) {
+        toast(`下载失败：${err.message}`);
+      }
+      return;
+    }
+    const safeName = String(item.title || "wallpaper").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 48) || "wallpaper";
+    if (item.overseas) {
+      toast(`⬇️ 正在从外网拉取原图…`);
+      try {
+        const resp = await fetch(item.url, { mode: "cors" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `${safeName}.${blob.type.includes("png") ? "png" : "jpg"}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        toast(`✅ 已开始下载「${item.title}」`);
+        return;
+      } catch {
+        window.open(item.url, "_blank", "noopener");
+        toast("外网图片受跨域限制，已在新标签页打开原图（右键另存为即可）");
+        return;
+      }
+    }
+    const dlUrl = `/oil/api/wallpapers/download?url=${encodeURIComponent(item.url)}&name=${encodeURIComponent(safeName)}`;
+    const a = document.createElement("a");
+    a.href = dlUrl;
+    a.download = `${safeName}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`⬇️ 已开始下载「${item.title}」`);
+  }
+
+  async function fetchRemoteJson(url) {
+    if (IS_DESKTOP && typeof DW.fetchRemoteJson === "function") {
+      const res = await DW.fetchRemoteJson(url);
+      if (res && res.ok) return res.data;
+      throw new Error(res?.error || "无法直连外网源");
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
+    try {
+      const r = await fetch(url, { signal: ctrl.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    } catch (err) {
+      if (err && err.name === "AbortError") throw new Error("连接超时（需要代理/外网）");
+      throw new Error("当前网络无法直连外网或受跨域限制");
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchOverseasWallpapers(tabId, page, query) {
+    if (tabId.startsWith("wh_")) {
+      const params = new URLSearchParams({ purity: "100", atleast: "1920x1080", page: String(page) });
+      if (query) {
+        params.set("q", query);
+        params.set("sorting", "relevance");
+      } else if (tabId === "wh_anime") {
+        params.set("categories", "010");
+        params.set("sorting", "toplist");
+      } else if (tabId === "wh_scifi") {
+        params.set("q", "landscape OR scifi OR cyberpunk");
+        params.set("sorting", "favorites");
+      } else {
+        params.set("categories", "111");
+        params.set("sorting", "toplist");
+      }
+      const data = await fetchRemoteJson(`https://wallhaven.cc/api/v1/search?${params.toString()}`);
+      const items = (data.data || []).map((w) => ({
+        id: `wh-${w.id}`,
+        title: `Wallhaven #${w.id}`,
+        subtitle: `Wallhaven · ${w.category || "HD"} · ${w.resolution || "4K"}`,
+        source: "wallhaven",
+        overseas: true,
+        category: "Wallhaven",
+        resolution: w.resolution || "4K",
+        thumb: w.thumbs?.large || w.thumbs?.original || w.path,
+        url: w.path,
+      }));
+      const meta = data.meta || {};
+      return { items, hasMore: (meta.current_page || page) < (meta.last_page || 1) };
+    }
+
+    if (tabId === "reddit_wp") {
+      const data = await fetchRemoteJson(`https://www.reddit.com/r/EarthPorn/top.json?t=month&limit=30&raw_json=1`);
+      const children = data?.data?.children || [];
+      const items = [];
+      for (const ch of children) {
+        const p = ch?.data;
+        if (!p || p.over_18) continue;
+        const u = String(p.url_overridden_by_dest || p.url || "");
+        if (!/\.(jpg|jpeg|png|webp)(\?|$)/i.test(u)) continue;
+        const prev = p.preview?.images?.[0]?.resolutions || [];
+        const thumb = (prev.find((r) => r.width >= 640) || prev[prev.length - 1])?.url || u;
+        const src = p.preview?.images?.[0]?.source;
+        const res = src ? `${src.width}x${src.height}` : "4K";
+        items.push({
+          id: `rd-${p.id}`,
+          title: String(p.title || "Reddit EarthPorn").replace(/\[.*?\]/g, "").trim().slice(0, 42) || "Reddit 摄影",
+          subtitle: `r/EarthPorn · ${res}`,
+          source: "reddit",
+          overseas: true,
+          category: "Reddit 4K",
+          resolution: res,
+          thumb,
+          url: u,
+        });
+      }
+      return { items, hasMore: false };
+    }
+
+    // picsum
+    const data = await fetchRemoteJson(`https://picsum.photos/v2/list?page=${page}&limit=24`);
+    const items = (Array.isArray(data) ? data : []).map((p) => ({
+      id: `picsum-${p.id}`,
+      title: p.author ? `摄影 · ${p.author}` : `Picsum #${p.id}`,
+      subtitle: `Picsum · ${p.width}x${p.height}`,
+      source: "picsum",
+      overseas: true,
+      category: "Picsum",
+      resolution: "3840x2160",
+      thumb: `https://picsum.photos/id/${p.id}/640/360`,
+      url: `https://picsum.photos/id/${p.id}/3840/2160`,
+    }));
+    return { items, hasMore: items.length >= 24 && page < 20 };
+  }
+
   function renderTabs() {
-    const baseTabs = [
+    const domesticTabs = [
       { id: "live", label: "🎬 动态壁纸 (8)" },
       ...(S.categories.length
         ? S.categories.map((c) => ({ id: c.id, label: `${c.icon} ${c.name}` }))
@@ -106,11 +294,15 @@
             { id: "14", label: "🐱 萌宠动物" },
             { id: "hot", label: "🔥 最新热门" },
           ]),
-      { id: "fav", label: `❤️ 我的收藏 (${S.favs.length})` },
     ];
-    $("wpTabs").innerHTML = baseTabs.map((t) =>
+    const domHtml = domesticTabs.map((t) =>
       `<button type="button" class="wp-tab ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`
     ).join("");
+    const overHtml = OVERSEAS_TABS.map((t) =>
+      `<button type="button" class="wp-tab is-overseas ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}" title="外网高清壁纸源（需代理/科学上网）">${esc(t.label)}</button>`
+    ).join("");
+    const favHtml = `<button type="button" class="wp-tab ${S.tab === "fav" ? "active" : ""}" data-tab="fav">❤️ 我的收藏 (${S.favs.length})</button>`;
+    $("wpTabs").innerHTML = `${domHtml}<span class="wp-tab-sep"></span>${overHtml}<span class="wp-tab-sep"></span>${favHtml}`;
   }
 
   function renderStatus() {
@@ -154,7 +346,11 @@
             <div class="wp-card-title">${esc(item.title)}</div>
             <div class="wp-card-sub">${esc(item.subtitle || item.category || "")}</div>
           </div>
-          <button type="button" class="wp-apply-btn" data-apply-id="${esc(item.id)}">${active ? "✓ 使用中" : (isLive ? "启用动态" : "设为壁纸")}</button>
+          <div class="wp-card-acts">
+            <button type="button" class="wp-mini-btn" data-copy-id="${esc(item.id)}" title="复制原图链接">🔗</button>
+            ${isLive ? "" : `<button type="button" class="wp-mini-btn" data-dl-id="${esc(item.id)}" title="下载高清原图">⬇️</button>`}
+            <button type="button" class="wp-apply-btn" data-apply-id="${esc(item.id)}">${active ? "✓ 使用中" : (isLive ? "启用动态" : "设为壁纸")}</button>
+          </div>
         </div>
       </div>`;
   }
@@ -168,7 +364,23 @@
   function renderGrid() {
     const list = currentList();
     if (S.loading && !list.length) {
-      $("wpGrid").innerHTML = `<div class="wp-empty">正在加载高清壁纸库…</div>`;
+      $("wpGrid").innerHTML = `<div class="wp-empty">${OVERSEAS_IDS.has(S.tab) ? "🌍 正在连接外网高清壁纸源…" : "正在加载高清壁纸库…"}</div>`;
+      $("wpMoreWrap").hidden = true;
+      return;
+    }
+    if (S.overseasError && !list.length) {
+      const err = S.overseasError;
+      $("wpGrid").innerHTML = `
+        <div class="wp-overseas-err">
+          <div class="ic">🌍</div>
+          <h3>当前网络暂时无法直连外网壁纸源</h3>
+          <p>${esc(err.message)} · 开启系统代理/科学上网后即可秒开 Wallhaven / Reddit / Picsum 4K 原图；国内直连 4K 精选与必应源不受影响。</p>
+          <div class="acts">
+            <button type="button" class="wp-btn primary" data-retry-overseas="1">🔄 重试加载</button>
+            ${err.home ? `<button type="button" class="wp-btn" data-open-home="${esc(err.home)}">↗ 浏览器访问源站</button>` : ""}
+            <button type="button" class="wp-btn" data-tab-jump="36">✨ 切回国内 4K 精选</button>
+          </div>
+        </div>`;
       $("wpMoreWrap").hidden = true;
       return;
     }
@@ -185,6 +397,7 @@
 
   async function loadCategory(tabId, reset = true) {
     S.tab = tabId;
+    S.overseasError = null;
     if (reset) {
       S.page = 1;
       S.items = [];
@@ -197,20 +410,32 @@
     S.loading = true;
     renderGrid();
     try {
-      const qs = new URLSearchParams({
-        cid: (tabId === "live" || tabId === "fav") ? "36" : tabId,
-        page: String(S.page),
-        count: "24",
-      });
-      if (S.query) qs.set("q", S.query);
-      const data = await apiGet(`/wallpapers?${qs.toString()}`);
-      if (Array.isArray(data.categories) && data.categories.length) S.categories = data.categories;
-      const incoming = Array.isArray(data.items) ? data.items : [];
-      S.items = reset ? incoming : [...S.items, ...incoming];
-      S.hasMore = Boolean(data.hasMore);
-      renderTabs();
+      if (OVERSEAS_IDS.has(tabId)) {
+        const res = await fetchOverseasWallpapers(tabId, S.page, S.query);
+        const incoming = Array.isArray(res.items) ? res.items : [];
+        S.items = reset ? incoming : [...S.items, ...incoming];
+        S.hasMore = Boolean(res.hasMore);
+      } else {
+        const qs = new URLSearchParams({
+          cid: (tabId === "live" || tabId === "fav") ? "36" : tabId,
+          page: String(S.page),
+          count: "24",
+        });
+        if (S.query) qs.set("q", S.query);
+        const data = await apiGet(`/wallpapers?${qs.toString()}`);
+        if (Array.isArray(data.categories) && data.categories.length) S.categories = data.categories;
+        const incoming = Array.isArray(data.items) ? data.items : [];
+        S.items = reset ? incoming : [...S.items, ...incoming];
+        S.hasMore = Boolean(data.hasMore);
+        renderTabs();
+      }
     } catch (err) {
-      toast(`加载壁纸失败：${err.message}`);
+      if (OVERSEAS_IDS.has(tabId)) {
+        const meta = OVERSEAS_TABS.find((t) => t.id === tabId);
+        S.overseasError = { tab: tabId, message: err.message || "无法连接", home: meta?.home || "" };
+      } else {
+        toast(`加载壁纸失败：${err.message}`);
+      }
     } finally {
       S.loading = false;
       renderGrid();
@@ -303,7 +528,8 @@
   function openPreview(item) {
     S.previewItem = item;
     $("wpPrevTitle").textContent = `${item.title} ${item.resolution ? `· ${item.resolution}` : ""}`;
-    $("wpPrevApply").textContent = item.scene ? "🎬 设为动态桌面壁纸" : (IS_DESKTOP ? "🖼️ 设为桌面壁纸" : "⬇️ 打开 4K 原图");
+    $("wpPrevApply").textContent = item.scene ? "🎬 设为动态桌面壁纸" : (IS_DESKTOP ? "🖼️ 设为桌面壁纸" : "↗ 打开 4K 原图");
+    $("wpPrevDownload").hidden = Boolean(item.scene);
     $("wpPrevFav").textContent = isFav(item.id) ? "💔 取消收藏" : "❤️ 收藏";
     const stage = $("wpPrevStage");
     if (item.scene) {
@@ -331,6 +557,32 @@
     });
 
     $("wpGrid").addEventListener("click", (e) => {
+      const retryBtn = e.target.closest("[data-retry-overseas]");
+      if (retryBtn) { loadCategory(S.tab, true); return; }
+      const homeBtn = e.target.closest("[data-open-home]");
+      if (homeBtn) {
+        const u = homeBtn.dataset.openHome;
+        if (IS_DESKTOP && DW?.openExternal) DW.openExternal(u);
+        else window.open(u, "_blank", "noopener");
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-tab-jump]");
+      if (jumpBtn) { loadCategory(jumpBtn.dataset.tabJump, true); return; }
+
+      const copyBtn = e.target.closest("[data-copy-id]");
+      if (copyBtn) {
+        e.stopPropagation();
+        const item = currentList().find((x) => x.id === copyBtn.dataset.copyId);
+        copyItemLink(item);
+        return;
+      }
+      const dlBtn = e.target.closest("[data-dl-id]");
+      if (dlBtn) {
+        e.stopPropagation();
+        const item = currentList().find((x) => x.id === dlBtn.dataset.dlId);
+        downloadItem(item);
+        return;
+      }
       const favBtn = e.target.closest("[data-fav-id]");
       if (favBtn) {
         e.stopPropagation();
@@ -427,6 +679,8 @@
     $("wpPrevClose").addEventListener("click", closePreview);
     $("wpPreviewModal").addEventListener("click", (e) => { if (e.target === $("wpPreviewModal")) closePreview(); });
     $("wpPrevApply").addEventListener("click", () => { if (S.previewItem) applyItem(S.previewItem); });
+    $("wpPrevDownload").addEventListener("click", () => { if (S.previewItem) downloadItem(S.previewItem); });
+    $("wpPrevCopy").addEventListener("click", () => { if (S.previewItem) copyItemLink(S.previewItem); });
     $("wpPrevFav").addEventListener("click", () => { if (S.previewItem) toggleFav(S.previewItem); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("wpPreviewModal").hidden) closePreview(); });
   }
