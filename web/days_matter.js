@@ -1185,14 +1185,13 @@
         return `
           <div class="dm-cal-dock is-alarm">
             <div class="dm-dock-h">
-              <span class="dm-dock-title">⏰ <b>闹钟</b></span>
-              <span class="dm-dock-cnt">${onCnt}开</span>
+              <span class="dm-dock-title">⏰ <b>闹钟提醒</b></span>
               ${manageBtn}
               ${switchBtn}
             </div>
             <div class="dm-dock-alm-list">${rowsHtml}</div>
             <div class="dm-dock-foot">
-              <span>共${enriched.length} · 已完${doneCnt}</span>
+              <span>开启${onCnt}/${enriched.length} · 已完${doneCnt}</span>
               <button type="button" class="dm-dock-link" data-dock-open-alarms="1">全部 ↗</button>
             </div>
           </div>`;
