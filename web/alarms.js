@@ -6,6 +6,7 @@
   const DW = window.desktopWidget || null;
   const IS_DESKTOP = Boolean(DW && DW.isDesktop);
   const $ = (id) => document.getElementById(id);
+  const icon = window.studioIcon || ((_, original) => original);
 
   let alarms = E.loadAlarms();
   let selectedWeekdays = [5];
@@ -38,7 +39,7 @@
     const titles = new Set(alarms.map((a) => a.title));
     $("almTplList").innerHTML = E.TEMPLATES.map((t, i) => {
       const added = titles.has(t.title);
-      return `<button type="button" class="alm-tpl-pill ${added ? "is-added" : ""}" data-tpl="${i}">${added ? "✓" : "＋"} ${esc(t.icon)} ${esc(t.title)} (${esc(t.time)})</button>`;
+      return `<button type="button" class="alm-tpl-pill ${added ? "is-added" : ""}" data-tpl="${i}">${added ? icon("check", "✓") : icon("add", "＋")} ${esc(t.icon)} ${esc(t.title)} (${esc(t.time)})</button>`;
     }).join("");
   }
 
@@ -134,23 +135,23 @@
             <div class="alm-title-row">
               <span>${esc(a.icon)}</span>
               <span class="alm-title">${esc(a.title)}</span>
-              ${done ? '<span class="alm-tag is-done">✓ 今日已完成</span>' : ""}
+              ${done ? `<span class="alm-tag is-done">${icon("check", "✓")} 今日已完成</span>` : ""}
             </div>
             ${a.note ? `<div class="alm-note">${esc(a.note)}</div>` : ""}
             <div class="alm-tags">
-              <span class="alm-tag">🔁 ${esc(E.repeatSummary(a))}</span>
-              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? "🔔 强提醒弹窗" : "💬 系统通知"}</span>
+              <span class="alm-tag">${icon("repeat", "🔁")} ${esc(E.repeatSummary(a))}</span>
+              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? `${icon("bell", "🔔")} 强提醒弹窗` : `${icon("chat", "💬")} 系统通知`}</span>
               <span class="alm-tag">${esc(soundLbl)}</span>
-              ${a.aheadMin > 0 ? `<span class="alm-tag">⏳ 提前${a.aheadMin}分</span>` : ""}
-              ${a.catchUp ? `<span class="alm-tag">🛡 漏响补提</span>` : ""}
-              ${a.url ? `<button type="button" class="alm-tag is-link" data-open-url="${esc(a.url)}">🔗 打开填报页 ↗</button>` : ""}
+              ${a.aheadMin > 0 ? `<span class="alm-tag">${icon("timer", "⏳")} 提前${a.aheadMin}分</span>` : ""}
+              ${a.catchUp ? `<span class="alm-tag">${icon("shield", "🛡")} 漏响补提</span>` : ""}
+              ${a.url ? `<button type="button" class="alm-tag is-link" data-open-url="${esc(a.url)}">${icon("link", "🔗")} 打开填报页 ↗</button>` : ""}
             </div>
           </div>
           <div class="alm-ops">
-            ${!done && a.enabled ? `<button type="button" class="alm-icon-btn ok" data-act="done" title="标记今日已完成">✓ 打卡</button>` : ""}
-            <button type="button" class="alm-icon-btn" data-act="ring" title="立即预览响铃">试响</button>
-            <button type="button" class="alm-icon-btn" data-act="edit">编辑</button>
-            <button type="button" class="alm-icon-btn danger" data-act="del">删</button>
+            ${!done && a.enabled ? `<button type="button" class="alm-icon-btn ok" data-act="done" title="标记今日已完成">${icon("check", "✓")} 打卡</button>` : ""}
+            <button type="button" class="alm-icon-btn" data-act="ring" title="立即预览响铃">${icon("play", "")}试响</button>
+            <button type="button" class="alm-icon-btn" data-act="edit">${icon("edit", "")}编辑</button>
+            <button type="button" class="alm-icon-btn danger" data-act="del">${icon("trash", "")}删</button>
             <label class="alm-sw" title="${a.enabled ? "已开启" : "已关闭"}">
               <input type="checkbox" data-act="toggle" ${a.enabled ? "checked" : ""} />
               <span></span>

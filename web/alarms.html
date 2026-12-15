@@ -8,21 +8,22 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="stylesheet" href="alarms.css?v=2" />
   <link rel="stylesheet" id="ui-v2-css" href="ui-v2/design.css?v=21" />
+  <link rel="stylesheet" href="ui-v2/studio-pages.css?v=1" />
   <script src="ui-v2/version.js?v=1"></script>
 </head>
 <body>
   <div class="alm-app">
     <header class="alm-head">
       <div class="alm-brand">
-        <span class="alm-logo"><svg class="ui-glyph" style="display:none" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#bell"/></svg><span class="ui-original">⏰</span></span>
+        <span class="alm-logo"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#bell"/></svg><span class="studio-original">⏰</span></span>
         <div>
           <h1>闹钟与周期提醒</h1>
           <p id="almNextBanner">正在读取下次提醒…</p>
         </div>
       </div>
       <div class="alm-head-acts">
-        <button type="button" class="alm-btn" id="almTestBtn" title="立即预览强提醒置顶闹钟弹窗与铃声">🧪 测试响铃</button>
-        <button type="button" class="alm-btn primary" id="almAddBtn">＋ 新建闹钟</button>
+        <button type="button" class="alm-btn" id="almTestBtn" title="立即预览强提醒置顶闹钟弹窗与铃声"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#play"/></svg><span class="studio-original">🧪</span> 测试响铃</button>
+        <button type="button" class="alm-btn primary" id="almAddBtn"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#add"/></svg><span class="studio-original">＋</span> 新建闹钟</button>
       </div>
     </header>
 
@@ -39,7 +40,7 @@
     </section>
 
     <section class="alm-tpl-bar">
-      <span class="alm-tpl-lbl">⚡ 一键模板：</span>
+      <span class="alm-tpl-lbl"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#bolt"/></svg><span class="studio-original">⚡</span> 一键模板：</span>
       <div class="alm-tpl-list" id="almTplList"></div>
     </section>
 
@@ -58,7 +59,7 @@
     <form class="alm-sheet" id="almForm">
       <div class="alm-sheet-h">
         <span id="almModalTitle">新建周期闹钟</span>
-        <button type="button" class="alm-x" id="almCloseBtn">✕</button>
+        <button type="button" class="alm-x" id="almCloseBtn" aria-label="关闭"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#close"/></svg><span class="studio-original">✕</span></button>
       </div>
       <div class="alm-sheet-b">
         <input type="hidden" name="id" />
@@ -153,6 +154,7 @@
   <div class="alm-toast" id="almToast" hidden></div>
 
   <script src="alarm_engine.js?v=2"></script>
-  <script src="alarms.js?v=2"></script>
+  <script src="ui-v2/studio-icons.js?v=1"></script>
+  <script src="alarms.js?v=3"></script>
 </body>
 </html>

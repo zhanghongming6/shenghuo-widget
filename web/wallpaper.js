@@ -6,6 +6,7 @@
   const IS_DESKTOP = Boolean(DW && DW.isDesktop && DW.setWallpaper);
   const FAV_KEY = "life_hub_wp_favs_v1";
   const $ = (id) => document.getElementById(id);
+  const icon = window.studioIcon || ((_, original) => original);
 
   const LIVE_SCENES = [
     { id: "live-nebula", scene: "nebula", title: "深空星河 · Starfield", subtitle: "流动星云 + 视差星空 + 流星雨", icon: "🌌", grad: "linear-gradient(135deg,#0f172a 0%,#312e81 55%,#701a75 100%)" },
@@ -17,6 +18,9 @@
     { id: "live-koi", scene: "koi", title: "禅意水墨锦鲤 · Koi", subtitle: "静谧墨池涟漪 + 游动红白锦鲤", icon: "🐟", grad: "linear-gradient(135deg,#082f49 0%,#134e4a 55%,#9a3412 100%)" },
     { id: "live-clock-matrix", scene: "clock-matrix", title: "极简赛博时钟 · Clock", subtitle: "桌面超清大时钟 + 律动频谱波纹", icon: "⏰", grad: "linear-gradient(135deg,#090d1e 0%,#1e3a8a 55%,#0284c7 100%)" },
   ];
+
+  // Only built-in assets may be used as gallery covers. Favorites reuse the same mapping.
+  const LIVE_COVERS = new Set(LIVE_SCENES.map(({ scene }) => scene));
 
   const OVERSEAS_TABS = [
     { id: "wh_top", label: "🌍 Wallhaven 4K", home: "https://wallhaven.cc/toplist" },
@@ -75,11 +79,11 @@
     else {
       document.querySelectorAll(`[data-fav-id="${CSS.escape(item.id)}"]`).forEach((b) => {
         b.classList.toggle("on", isFav(item.id));
-        b.textContent = isFav(item.id) ? "❤️" : "🤍";
+        b.innerHTML = icon("heart", isFav(item.id) ? "❤️" : "🤍");
       });
     }
     if (S.previewItem && S.previewItem.id === item.id) {
-      $("wpPrevFav").textContent = isFav(item.id) ? "💔 取消收藏" : "❤️ 收藏";
+      $("wpPrevFav").innerHTML = isFav(item.id) ? `${icon("heart", "💔")} 取消收藏` : `${icon("heart", "❤️")} 收藏`;
     }
   }
 
@@ -277,6 +281,12 @@
     return { items, hasMore: items.length >= 24 && page < 20 };
   }
 
+  function tabLabel(t, glyph) {
+    const firstSpace = t.label.indexOf(" ");
+    if (firstSpace < 0 || !glyph || !/^(?:\p{Extended_Pictographic}|[\uFE0F\u200D])+$/u.test(t.label.slice(0, firstSpace))) return esc(t.label);
+    return `${icon(glyph, esc(t.label.slice(0, firstSpace)))} ${esc(t.label.slice(firstSpace + 1))}`;
+  }
+
   function renderTabs() {
     const domesticTabs = [
       { id: "live", label: "🎬 动态壁纸 (8)" },
@@ -295,13 +305,14 @@
             { id: "hot", label: "🔥 最新热门" },
           ]),
     ];
+    const glyphs = { live: "video", 36: "spark", bing: "gallery", hot: "bolt" };
     const domHtml = domesticTabs.map((t) =>
-      `<button type="button" class="wp-tab ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`
+      `<button type="button" class="wp-tab ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${tabLabel(t, Object.hasOwn(glyphs, t.id) ? glyphs[t.id] : "gallery")}</button>`
     ).join("");
     const overHtml = OVERSEAS_TABS.map((t) =>
-      `<button type="button" class="wp-tab is-overseas ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}" title="外网高清壁纸源（需代理/科学上网）">${esc(t.label)}</button>`
+      `<button type="button" class="wp-tab is-overseas ${S.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}" title="外网高清壁纸源（需代理/科学上网）">${tabLabel(t, "globe")}</button>`
     ).join("");
-    const favHtml = `<button type="button" class="wp-tab ${S.tab === "fav" ? "active" : ""}" data-tab="fav">❤️ 我的收藏 (${S.favs.length})</button>`;
+    const favHtml = `<button type="button" class="wp-tab ${S.tab === "fav" ? "active" : ""}" data-tab="fav">${icon("heart", "❤️")} 我的收藏 (${S.favs.length})</button>`;
     $("wpTabs").innerHTML = `${domHtml}<span class="wp-tab-sep"></span>${overHtml}<span class="wp-tab-sep"></span>${favHtml}`;
   }
 
@@ -328,8 +339,9 @@
       ? (S.wpState.mode === "live" && S.wpState.liveScene === item.scene)
       : (S.wpState.mode === "static" && S.wpState.currentId === item.id);
     const fav = isFav(item.id);
+    const cover = isLive && LIVE_COVERS.has(item.scene) ? ` wp-cover--${item.scene}` : "";
     const thumbBlock = isLive
-      ? `<div class="wp-live-art" style="background:${item.grad}">
+      ? `<div class="wp-live-art${cover}" style="background:${item.grad}">
            <span class="ic">${item.icon}</span>
            <span class="nm">${esc(item.title)}</span>
          </div>`
@@ -339,7 +351,7 @@
         <div class="wp-thumb-wrap" data-preview-id="${esc(item.id)}">
           ${thumbBlock}
           <span class="wp-res-tag ${isLive ? "is-live" : ""}">${isLive ? "LIVE 实时动态" : esc(item.resolution || "HD")}</span>
-          <button type="button" class="wp-fav-btn ${fav ? "on" : ""}" data-fav-id="${esc(item.id)}" title="收藏">${fav ? "❤️" : "🤍"}</button>
+          <button type="button" class="wp-fav-btn ${fav ? "on" : ""}" data-fav-id="${esc(item.id)}" title="收藏">${icon("heart", fav ? "❤️" : "🤍")}</button>
         </div>
         <div class="wp-card-foot">
           <div class="wp-card-meta">
@@ -347,9 +359,9 @@
             <div class="wp-card-sub">${esc(item.subtitle || item.category || "")}</div>
           </div>
           <div class="wp-card-acts">
-            <button type="button" class="wp-mini-btn" data-copy-id="${esc(item.id)}" title="复制原图链接">🔗</button>
-            ${isLive ? "" : `<button type="button" class="wp-mini-btn" data-dl-id="${esc(item.id)}" title="下载高清原图">⬇️</button>`}
-            <button type="button" class="wp-apply-btn" data-apply-id="${esc(item.id)}">${active ? "✓ 使用中" : (isLive ? "启用动态" : "设为壁纸")}</button>
+            <button type="button" class="wp-mini-btn" data-copy-id="${esc(item.id)}" title="复制原图链接">${icon("link", "🔗")}</button>
+            ${isLive ? "" : `<button type="button" class="wp-mini-btn" data-dl-id="${esc(item.id)}" title="下载高清原图">${icon("download", "⬇️")}</button>`}
+            <button type="button" class="wp-apply-btn" data-apply-id="${esc(item.id)}">${active ? `${icon("check", "✓")} 使用中` : (isLive ? "启用动态" : "设为壁纸")}</button>
           </div>
         </div>
       </div>`;
@@ -530,7 +542,7 @@
     $("wpPrevTitle").textContent = `${item.title} ${item.resolution ? `· ${item.resolution}` : ""}`;
     $("wpPrevApply").textContent = item.scene ? "🎬 设为动态桌面壁纸" : (IS_DESKTOP ? "🖼️ 设为桌面壁纸" : "↗ 打开 4K 原图");
     $("wpPrevDownload").hidden = Boolean(item.scene);
-    $("wpPrevFav").textContent = isFav(item.id) ? "💔 取消收藏" : "❤️ 收藏";
+    $("wpPrevFav").innerHTML = isFav(item.id) ? `${icon("heart", "💔")} 取消收藏` : `${icon("heart", "❤️")} 收藏`;
     const stage = $("wpPrevStage");
     if (item.scene) {
       const spd = Number($("wpLiveSpeed").value) || 1;
