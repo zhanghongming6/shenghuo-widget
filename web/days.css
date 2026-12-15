@@ -655,6 +655,10 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
   flex: none;
 }
 .dm-dock-act:hover { background: var(--g-accent); color: #fff; }
+.dm-cal-dock.is-alarm {
+  padding: 7px 9px;
+  gap: 5px;
+}
 .dm-dock-alm-list {
   display: flex;
   flex-direction: column;
@@ -663,15 +667,21 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 }
 .dm-dock-alm-row {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 7px;
   border-radius: 7px;
   background: rgba(148, 163, 184, 0.11);
   border: 1px solid transparent;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
+}
+.dm-dock-alm-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
 }
 .dm-dock-alm-row.is-urgent { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
 .dm-dock-alm-row.is-done { opacity: 0.72; }
@@ -687,7 +697,8 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 .dm-dock-alm-row.is-urgent .dm-dock-alm-tm { color: #f59e0b; }
 .dm-dock-alm-row.is-done .dm-dock-alm-tm { color: #10b981; }
 .dm-dock-alm-title {
-  flex: 1;
+  display: block;
+  width: 100%;
   min-width: 0;
   font-size: 11px;
   font-weight: 700;
@@ -699,19 +710,17 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 .dm-dock-alm-cd {
   font-size: 9.5px;
   font-weight: 700;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 99px;
   background: rgba(56, 189, 248, 0.14);
   color: var(--g-accent);
   white-space: nowrap;
-  max-width: 60px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   flex: none;
 }
 .dm-dock-alm-row.is-urgent .dm-dock-alm-cd { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
 .dm-dock-alm-row.is-done .dm-dock-alm-cd { background: rgba(16, 185, 129, 0.18); color: #10b981; }
 .dm-dock-alm-ok {
+  margin-left: auto;
   border: 1px solid rgba(16, 185, 129, 0.35);
   background: rgba(16, 185, 129, 0.14);
   color: #10b981;

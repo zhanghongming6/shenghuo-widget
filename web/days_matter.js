@@ -1149,17 +1149,17 @@
         });
         const onCnt = enriched.filter((x) => x.a.enabled).length;
         const doneCnt = enriched.filter((x) => x.done).length;
-        const manageBtn = `<button type="button" class="dm-dock-act" data-dock-open-alarms="1" title="打开闹钟与周期提醒管理">＋ 管理</button>`;
+        const manageBtn = `<button type="button" class="dm-dock-act" data-dock-open-alarms="1" title="打开闹钟与周期提醒管理">管理</button>`;
 
         if (!enriched.length) {
           return `
-            <div class="dm-cal-dock">
+            <div class="dm-cal-dock is-alarm">
               <div class="dm-dock-h">
-                <span class="dm-dock-title">⏰ <b>闹钟与周期提醒</b></span>
+                <span class="dm-dock-title">⏰ <b>闹钟提醒</b></span>
                 ${manageBtn}
                 ${switchBtn}
               </div>
-              <div class="dm-dock-note">暂无闹钟 · 点下方一键添加日报 / 周报 / 月报提醒</div>
+              <div class="dm-dock-note">暂无闹钟 · 点下方一键添加日报 / 周报 / 月报</div>
               <div class="dm-dock-alm-tpls">
                 <button type="button" class="dm-dock-alm-tpl" data-dock-alm-tpl="0">＋ 📝 日报 16:45</button>
                 <button type="button" class="dm-dock-alm-tpl" data-dock-alm-tpl="1">＋ 📊 周报 周五</button>
@@ -1173,17 +1173,19 @@
           const shortCd = String(cd).replace("小时", "时").replace("分钟", "分").replace(/后$/, "");
           return `
             <div class="dm-dock-alm-row ${!a.enabled ? "is-off" : ""} ${done ? "is-done" : ""} ${urgent ? "is-urgent" : ""}" title="${esc(a.title)} · ${esc(rep)} (${esc(cd)})">
-              <span class="dm-dock-alm-tm">${esc(a.time)}</span>
-              <span class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</span>
-              <span class="dm-dock-alm-cd">${esc(shortCd)}</span>
-              ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">✓</button>` : ""}
+              <div class="dm-dock-alm-top">
+                <span class="dm-dock-alm-tm">${esc(a.time)}</span>
+                <span class="dm-dock-alm-cd">${esc(shortCd)}</span>
+                ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">✓</button>` : ""}
+              </div>
+              <div class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</div>
             </div>`;
         }).join("");
 
         return `
-          <div class="dm-cal-dock">
+          <div class="dm-cal-dock is-alarm">
             <div class="dm-dock-h">
-              <span class="dm-dock-title">⏰ <b>闹钟</b> (${onCnt})</span>
+              <span class="dm-dock-title">⏰ <b>闹钟</b> · ${onCnt}开</span>
               ${manageBtn}
               ${switchBtn}
             </div>
