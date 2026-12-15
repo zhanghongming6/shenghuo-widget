@@ -656,26 +656,35 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 }
 .dm-dock-act:hover { background: var(--g-accent); color: #fff; }
 .dm-cal-dock.is-alarm {
-  padding: 7px 9px;
-  gap: 5px;
+  padding: 6px 8px;
+  gap: 4px;
+  overflow: hidden;
+  justify-content: flex-start;
 }
 .dm-dock-alm-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
+.dm-dock-alm-list::-webkit-scrollbar { display: none; }
 .dm-dock-alm-row {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 4px 7px;
+  gap: 1px;
+  padding: 3px 6px;
   border-radius: 7px;
   background: rgba(148, 163, 184, 0.11);
   border: 1px solid transparent;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
+  line-height: 1.2;
 }
 .dm-dock-alm-top {
   display: flex;

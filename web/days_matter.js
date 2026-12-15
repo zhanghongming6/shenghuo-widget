@@ -1168,7 +1168,7 @@
             </div>`;
         }
 
-        const rowsHtml = enriched.slice(0, 2).map(({ a, done, diffMs, cd, rep }) => {
+        const rowsHtml = enriched.slice(0, 6).map(({ a, done, diffMs, cd, rep }) => {
           const urgent = a.enabled && !done && diffMs <= 3600000;
           const shortCd = String(cd).replace("小时", "时").replace("分钟", "分").replace(/后$/, "");
           return `
@@ -1185,14 +1185,15 @@
         return `
           <div class="dm-cal-dock is-alarm">
             <div class="dm-dock-h">
-              <span class="dm-dock-title">⏰ <b>闹钟</b> · ${onCnt}开</span>
+              <span class="dm-dock-title">⏰ <b>闹钟</b></span>
+              <span class="dm-dock-cnt">${onCnt}开</span>
               ${manageBtn}
               ${switchBtn}
             </div>
             <div class="dm-dock-alm-list">${rowsHtml}</div>
             <div class="dm-dock-foot">
-              <span>共${enriched.length}个 · 已完${doneCnt}</span>
-              <button type="button" class="dm-dock-link" data-dock-open-alarms="1">全部闹钟 ↗</button>
+              <span>共${enriched.length} · 已完${doneCnt}</span>
+              <button type="button" class="dm-dock-link" data-dock-open-alarms="1">全部 ↗</button>
             </div>
           </div>`;
       }
