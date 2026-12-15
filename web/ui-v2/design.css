@@ -1,0 +1,218 @@
+/* The version picker must remain usable in classic mode. */
+.ui-version-picker {
+  display:flex; align-items:center; gap:6px; padding:8px 0;
+  font:inherit; color:inherit;
+}
+.ui-version-picker button {
+  flex:1; border:1px solid currentColor; border-radius:8px; padding:5px 3px;
+  background:transparent; color:inherit; font:inherit; cursor:pointer;
+}
+html[data-ui-version="modern"] [data-ui-choice="modern"],
+html[data-ui-version="classic"] [data-ui-choice="classic"] {
+  background:var(--accent,var(--primary,#2863cc)); color:var(--ui-on-accent,white);
+  border-color:transparent; font-weight:650;
+}
+html[data-ui-version="modern"] {
+  --ui-paper:#f3f6fb;
+  --ui-ink:#172033;
+  --ui-sub:#52647c;
+  --ui-night:#121417;
+  --ui-slate:#1c1f24;
+  --ui-silver:#b6c1d0;
+  --ui-blue:#3478f6;
+  --ui-amber:#ffb454;
+  --ui-card:12px;
+  --ui-control:8px;
+  --ui-hair:color-mix(in srgb,currentColor 11%,transparent);
+  --ui-shadow:0 2px 4px #18345806,0 7px 22px #18345809;
+  --ui-frost:linear-gradient(135deg,#d9eaff 0%,#f5f9ff 49%,#e0ebfb 100%);
+  --ui-graphite:linear-gradient(145deg,#242932,#121417 68%);
+  font-variant-numeric:tabular-nums;
+  & :is(button,a,input,select,textarea):focus-visible {
+    outline:2px solid var(--accent,var(--primary,var(--ui-blue)));
+    outline-offset:1px;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    & :is(.wg-tab,.wg-act,.wg-pill-btn,.wp-tab,.alm-btn,.dm-ibtn,.nav-pill) {
+      transition:background-color .16s,color .16s,border-color .16s;
+    }
+  }
+}
+
+html[data-ui-version="modern"][data-wtheme] {
+  --ui-panel:color-mix(in srgb,rgb(var(--bg-rgb)) 60%,#ffffff12);
+  --chip-bg:color-mix(in srgb,var(--ink) 6%,transparent);
+  --chip-hover:color-mix(in srgb,var(--ink) 10%,transparent);
+  --ink-muted:color-mix(in srgb,var(--ink) 74%,transparent);
+  --line:color-mix(in srgb,var(--ink) 11%,transparent);
+  &[data-wtheme="light"] {
+    --wg-bg-grad:var(--ui-frost);
+    --bg-rgb:240,246,255;
+    --ink:var(--ui-ink);
+    --ink-sub:#364964;
+    --ink-muted:var(--ui-sub);
+    --ui-panel:#ffffffbd;
+    --line:#345b891a;
+  }
+  &[data-wtheme="dark"] {
+    --wg-bg-grad:var(--ui-graphite);
+    --ui-panel:#20242be0;
+    --ink:#f3f4f6;
+    --ink-muted:var(--ui-silver);
+  }
+  &[data-wtheme="island"] { --ui-panel:#191b21e0; }
+  &[data-wtheme="glass"] { --ui-panel:#15243cb3; }
+  &[data-wtheme="aurora"] { --ui-panel:#102e34ad; }
+  &[data-wtheme="sunset"] { --ui-panel:#391f31ad; }
+  &:not([data-wtheme="light"]) { --ui-on-accent:#101826; }
+  & .wg-bar { box-shadow:inset 0 1px #ffffff18; }
+  & .wg-clock-time { letter-spacing:-.025em; font-weight:700; }
+  & .chip { background:transparent; border-radius:var(--ui-control); }
+  & .chip:hover { background:var(--chip-hover); }
+  & .chip + .chip { box-shadow:-5px 0 0 -4px var(--line); }
+  & .wg-act:not(:hover,.on,.wg-update-pill) { color:var(--ink-sub); background:transparent; border-color:transparent; }
+  & .wg-tab { border-radius:var(--ui-control); }
+  & .wg-tab.active { background:transparent; box-shadow:inset 0 -2px var(--accent); border-radius:0; }
+  & #wgOpenFull { background:var(--accent-soft); }
+  & :is(.card,.set-sec) {
+    background:var(--ui-panel); border:1px solid var(--line);
+    border-radius:var(--ui-card); box-shadow:var(--ui-shadow);
+  }
+  & .card { padding:12px; }
+  & .card-t .ui-line-icon {
+    flex:none; fill:none; stroke:var(--accent); stroke-width:1.8;
+    stroke-linejoin:round; stroke-linecap:round;
+  }
+  & .card[data-card="weather"] {
+    background:linear-gradient(125deg,var(--ui-panel),var(--accent-soft)),var(--ui-panel);
+  }
+  & .card-h { margin-bottom:10px; }
+  & :is(.card-t,.set-sec h4) { font-size:1.04em; font-weight:650; }
+  & .card-go { font-weight:500; }
+  & .hero .big { font-weight:700; font-size:2em; letter-spacing:-.035em; }
+  & .kv { gap:0; background:var(--chip-bg); border-radius:var(--ui-control); }
+  & .kv > div { background:transparent; padding:7px 6px; }
+  & .kv > div + div { box-shadow:-5px 0 0 -4px var(--line); }
+  & .row { border-bottom-style:solid; padding-block:5px; }
+  & .row:last-child { border-bottom-color:transparent; }
+  & .row .p { font-weight:600; }
+  & .bar-track { background:var(--chip-hover); border-radius:8px; }
+  & .set-sec h4 { padding-bottom:8px; border-bottom:1px solid var(--line); }
+  & .mod-list { gap:2px; }
+  & .mod-item { background:transparent; box-shadow:inset 0 -1px var(--line); border-radius:0; }
+  & .mod-item:hover { background:var(--chip-bg); }
+  & .wg-pill-btn:not(.active,:hover) { background:var(--chip-bg); color:var(--ink-sub); border-color:transparent; }
+  & .wg-pill-btn.active { background:var(--accent-soft); border-color:var(--accent); }
+  & .set-sec :is(input[type=text],input[type=number],input[type=password],select) {
+    color:var(--ink); background:var(--chip-bg); border:1px solid var(--line); border-radius:6px;
+  }
+  & .set-sec input[type=range] { accent-color:var(--accent); }
+}
+
+html[data-ui-version="modern"] :is(.wg-act,.card-t) .ui-old-icon { display:none; }
+html[data-ui-version="modern"] :is(.wg-act,.card-t) .ui-line-icon { display:block !important; }
+
+/* Calendar, standalone and embedded. Keep the alarm dock's sizing and scroll rules. */
+html[data-ui-version="modern"] {
+  & .dm-root {
+    --g-card:#ffffff0f;
+    --g-line:#ffffff1c;
+    --g-muted:#c4cede;
+    --g-border:#ffffff24;
+  }
+  &[data-dmtheme="light"], & .dm-root[data-dmtheme="light"],
+  &[data-dmtheme="light"] .dm-root {
+    --g-card:#ffffffc4;
+    --g-line:#2345721c;
+    --g-border:#23457221;
+    --g-muted:var(--ui-sub);
+    --g-ink:var(--ui-ink);
+    --g-bg:var(--ui-frost);
+  }
+  &[data-dmtheme="dark"], & .dm-root[data-dmtheme="dark"] { --g-bg:var(--ui-graphite); }
+  & :is(.dm-head,.dm-foot) { background:color-mix(in srgb,var(--g-card) 60%,transparent); }
+  & .dm-bigday { font-weight:700; letter-spacing:-.04em; }
+  & .dm-dcell { border-radius:var(--ui-control); }
+  & .dm-dcell.is-today { box-shadow:inset 0 0 0 1.5px var(--g-accent); }
+  & :is(.dm-tl-card,.dm-up-item,.dm-weather-box,.dm-dock-alm-row) { border-radius:10px; }
+  & :is(.dm-up-item,.dm-tl-card):not(:hover,.is-due,.is-done) {
+    background:var(--g-card); border-color:var(--g-border); box-shadow:var(--ui-shadow);
+  }
+  & :is(.dm-day-title,.dm-up-title,.dm-dock-alm-title) { font-weight:650; }
+  & :is(.dm-ibtn,.dm-fbtn,.dm-btn,.dm-icon-btn) { border-radius:var(--ui-control); }
+}
+
+/* Dedicated utility windows. */
+html[data-ui-version="modern"]:is([data-surface="alarms"],[data-surface="alarm_ring"],[data-surface="wallpaper"]) {
+  --bg:var(--ui-night);
+  --card:var(--ui-slate);
+  --panel:#181b20;
+  --line:#ffffff17;
+  --accent:var(--ui-amber);
+  --accent-grad:linear-gradient(110deg,#ffc475,#ffa63b);
+  --ink:#f5f7fa;
+  --muted:#a9b3c1;
+  --sub:#c5cdd9;
+  &:not([data-surface="alarm_ring"]) body { background:var(--ui-graphite); }
+  & :is(.wp-head,.alm-head,.alm-tpl-bar,.wp-toolbar,.wp-ctrl-strip) { background:#16191eef; border-color:var(--line); }
+  & :is(.alm-logo,.wp-logo,.alm-btn.primary,.wp-btn.primary,.r-btn.done) {
+    background:var(--accent-grad); color:#24180a; box-shadow:none; border-radius:var(--ui-control);
+  }
+  & :is(.wp-card,.alm-card,.wp-modal-card,.ring-wrap) {
+    background:var(--card); border-radius:var(--ui-card); border-color:var(--line); box-shadow:0 4px 16px #0002;
+  }
+  & :is(.wp-card,.alm-card):hover { border-color:#ffb45488; }
+  & .wp-card-foot { background:var(--card); }
+  & :is(.alm-tag,.alm-tpl-pill,.wp-tab,.wp-mini-btn,.alm-icon-btn,.wp-badge) {
+    background:#ffffff0a; border-color:var(--line); color:var(--sub); border-radius:var(--ui-control);
+  }
+  & :is(.alm-tpl-pill:hover,.wp-tab.active,.wp-tab:hover,.wp-apply-btn,.alm-ftab.active,.alm-wk-btn.active,.ring-stage) {
+    background:#ffb4541c; color:var(--accent); border-color:#ffb45452;
+  }
+  & :is(.alm-hero,.ring-top) { background:var(--ui-graphite); }
+  & :is(.alm-time,.ring-time,.alm-hero-clock) { color:var(--ink); letter-spacing:-.025em; font-weight:700; }
+  & :is(.alm-title,.wp-card-title,.ring-title) { font-weight:650; color:var(--ink); }
+  & :is(.alm-time-box,.wp-search,.alm-kpi) { border-color:var(--line); }
+  & :is(input,select) { accent-color:var(--accent); }
+}
+
+/* Full dashboard and auxiliary tools */
+html[data-ui-version="modern"][data-surface="index"] {
+  --radius-xl:16px;
+  --radius-lg:var(--ui-card);
+  --radius-md:var(--ui-control);
+  --shadow-card:var(--ui-shadow);
+  &:not([data-theme="dark"]) {
+    --bg:var(--ui-paper);
+    --bg-subtle:#eaf0f8;
+    --surface:#fff;
+    --ink:var(--ui-ink);
+    --ink-secondary:#354967;
+    --ink-muted:var(--ui-sub);
+    --border:#2035571a;
+    --surface-tint:#f6f9fd;
+    --ambient-1:#d6e8ff;
+    --ambient-2:#ebf3ff;
+  }
+  &[data-theme="dark"] { --bg:var(--ui-night); --surface:var(--ui-slate); --ink-muted:var(--ui-silver); }
+  & .module-nav { min-width:0; overflow-x:auto; scrollbar-width:thin; }
+  & .module-nav .nav-pill { flex:none; }
+  & .topbar {
+    background:color-mix(in srgb,var(--surface) 88%,transparent);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border);
+  }
+  & :is(.card,.floating-popover,.lot-hero-card) { border-radius:var(--ui-card); box-shadow:var(--ui-shadow); }
+  & :is(.panel-title,.brand-title,.lot-game-name) { font-weight:650; letter-spacing:-.015em; }
+  & :is(.nav-pill,.filter-pill,.icon-pill-btn,.city-trigger,.refresh-btn,.lot-mode-btn,.lot-kpi-box,.sub-metric,.trip-kpi,.brand-card,.grade-card) {
+    border-radius:var(--ui-control);
+  }
+  & .nav-pill.active { color:var(--primary); background:var(--primary-soft); box-shadow:inset 0 -2px var(--primary); }
+  & :is(.grade-price,.rank-price,.lot-kpi-vl,.num) { letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  & .theme-popover { min-width:min(248px,90vw); }
+}
+html[data-ui-version="modern"] .sg-root {
+  & .sg-topbar { background:var(--ui-graphite); border-color:#ffffff1c; }
+  & :is(.sg-stat-chip,.sg-ticket-tab,.sg-top-btn) { border-radius:var(--ui-control); }
+  & .sg-ticket-tab.active { border-color:var(--ui-amber); box-shadow:inset 0 -2px var(--ui-amber); }
+  & .sg-brand-title { font-weight:650; }
+}

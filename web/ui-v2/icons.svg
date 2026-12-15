@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="weather" viewBox="0 0 24 24"><path d="M7 19a5 5 0 1 1 0-10 6 6 0 0 1 12 2 4 4 0 0 1-1 8Z"/></symbol>
+  <symbol id="oil" viewBox="0 0 24 24"><path d="M3 21h12M5 21V4h8v17M5 10h8m0 3h2q2 0 2 2v2a2 2 0 0 0 4 0V8l-4-4"/></symbol>
+  <symbol id="gold" viewBox="0 0 24 24"><path d="M3 13h7l2 6H1zM14 13h7l2 6H12zM9 5h6l2 6H7z"/></symbol>
+  <symbol id="stocks" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></symbol>
+  <symbol id="funds" viewBox="0 0 24 24"><path d="M3 6h17v14H3zM3 6l14-3v3m4 5h-7v4h7z"/></symbol>
+  <symbol id="moyu" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM9 7V4h6v3M3 12h18M12 11v3"/></symbol>
+  <symbol id="holiday" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h3"/></symbol>
+  <symbol id="memo" viewBox="0 0 24 24"><path d="M18 13v8H3V5h9M8 16l1-4 10-10 3 3-10 10z"/></symbol>
+  <symbol id="lottery" viewBox="0 0 24 24"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 6v3m0 5v3"/></symbol>
+  <symbol id="hwcore" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="hwgpu" viewBox="0 0 24 24"><path d="M2 4h20v13H2zM12 17v4m-5 0h10"/></symbol>
+  <symbol id="daysmatter" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h8"/></symbol>
+  <symbol id="activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+</svg>
