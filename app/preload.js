@@ -47,6 +47,8 @@ if (ALLOWED.includes(origin)) {
     hideDays: () => ipcRenderer.invoke("days:hide"),
     onDaysState: (cb) => on("days:state", cb),
     openScratch: () => ipcRenderer.invoke("scratch:open"),
+    openAlarms: () => ipcRenderer.invoke("alarms:open"),
+    ringAlarm: (payload) => ipcRenderer.invoke("alarms:ring", payload),
     openWallpaper: (tab) => ipcRenderer.invoke("wallpaper:open", String(tab || "")),
     getWallpaperState: () => ipcRenderer.invoke("wallpaper:get-state"),
     setWallpaper: (opts) => ipcRenderer.invoke("wallpaper:set-static", opts),

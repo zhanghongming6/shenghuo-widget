@@ -56,6 +56,7 @@ ALLOWED_STORAGE_KEYS = frozenset({
     "life_hub_days_pref_v1",
     "life_hub_scratch_stats_v1",
     "life_hub_lottery_picks_v1",
+    "life_hub_alarms_v1",
     "oil_app_city_v1",
     "oil_app_grade_v1",
     "oil_app_brand_v1",

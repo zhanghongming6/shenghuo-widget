@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="same-origin" />
+  <title>生活晴雨表 · 闹钟与周期提醒</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="alarms.css?v=1" />
+</head>
+<body>
+  <div class="alm-app">
+    <header class="alm-head">
+      <div class="alm-brand">
+        <span class="alm-logo">⏰</span>
+        <div>
+          <h1>闹钟与周期提醒</h1>
+          <p id="almNextBanner">正在读取下次提醒…</p>
+        </div>
+      </div>
+      <div class="alm-head-acts">
+        <button type="button" class="alm-btn" id="almTestBtn" title="立即预览强提醒置顶闹钟弹窗与铃声">🧪 测试响铃</button>
+        <button type="button" class="alm-btn primary" id="almAddBtn">＋ 新建闹钟</button>
+      </div>
+    </header>
+
+    <section class="alm-tpl-bar">
+      <span class="alm-tpl-lbl">⚡ 办公一键模板：</span>
+      <div class="alm-tpl-list" id="almTplList"></div>
+    </section>
+
+    <main class="alm-main">
+      <div class="alm-list" id="almList"></div>
+    </main>
+  </div>
+
+  <!-- Create / Edit Alarm Modal -->
+  <div class="alm-mask" id="almModal" hidden>
+    <form class="alm-sheet" id="almForm">
+      <div class="alm-sheet-h">
+        <span id="almModalTitle">新建周期闹钟</span>
+        <button type="button" class="alm-x" id="almCloseBtn">✕</button>
+      </div>
+      <div class="alm-sheet-b">
+        <input type="hidden" name="id" />
+        <div class="alm-row2">
+          <div class="alm-field" style="flex:0 0 74px">
+            <label>图标</label>
+            <input type="text" name="icon" maxlength="4" value="⏰" style="text-align:center;font-size:16px" />
+          </div>
+          <div class="alm-field" style="flex:1">
+            <label>提醒名称 *</label>
+            <input type="text" name="title" placeholder="例如：填写每日日报 / 提交周报" maxlength="60" required />
+          </div>
+          <div class="alm-field" style="flex:0 0 104px">
+            <label>时间 (24h) *</label>
+            <input type="text" name="time" inputmode="numeric" maxlength="5" placeholder="16:45" value="16:45" style="text-align:center;font-weight:800" required />
+          </div>
+        </div>
+
+        <div class="alm-field">
+          <label>重复周期</label>
+          <select name="repeat" id="almRepeatSel"></select>
+        </div>
+
+        <div class="alm-field" id="almWeekdaysWrap" hidden>
+          <label>选择星期（可多选）</label>
+          <div class="alm-wk-pills" id="almWeekdays"></div>
+        </div>
+
+        <div class="alm-field" id="almMonthDayWrap" hidden>
+          <label>每月几号（1~31，小月自动适配月底）</label>
+          <input type="number" name="monthDay" min="1" max="31" value="28" style="width:110px" />
+        </div>
+
+        <div class="alm-field" id="almOnceDateWrap" hidden>
+          <label>单次提醒日期</label>
+          <input type="date" name="onceDate" />
+        </div>
+
+        <div class="alm-row2">
+          <div class="alm-field" style="flex:1">
+            <label>提醒强度</label>
+            <select name="strong">
+              <option value="1">🔔 强提醒置顶弹窗 + 贪睡推迟（推荐）</option>
+              <option value="0">💬 仅静默系统通知（不弹窗）</option>
+            </select>
+          </div>
+          <div class="alm-field" style="flex:1">
+            <label>提示铃声</label>
+            <div style="display:flex;gap:6px">
+              <select name="sound" id="almSoundSel" style="flex:1"></select>
+              <button type="button" class="alm-btn" id="almPreviewSoundBtn" style="padding:5px 10px">试听</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="alm-row2">
+          <div class="alm-field" style="flex:1">
+            <label>提前预告</label>
+            <select name="aheadMin">
+              <option value="0">不提前（准点提醒）</option>
+              <option value="5">提前 5 分钟预告</option>
+              <option value="10">提前 10 分钟预告</option>
+              <option value="15">提前 15 分钟预告</option>
+            </select>
+          </div>
+          <div class="alm-field" style="flex:1;justify-content:flex-end">
+            <label class="alm-chk">
+              <input type="checkbox" name="catchUp" checked />
+              <span>休眠/关机错过后开机补提一次</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="alm-field">
+          <label>关联填报网址（可选，到点弹窗一键直达）</label>
+          <input type="url" name="url" placeholder="https://..." />
+        </div>
+
+        <div class="alm-field">
+          <label>备注内容（可选）</label>
+          <input type="text" name="note" placeholder="如：汇总今日进展、阻塞项与明日计划" maxlength="160" />
+        </div>
+
+        <div class="alm-sheet-f">
+          <button type="button" class="alm-btn" id="almCancelBtn">取消</button>
+          <button type="submit" class="alm-btn primary">保存闹钟</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="alm-toast" id="almToast" hidden></div>
+
+  <script src="alarm_engine.js?v=1"></script>
+  <script src="alarms.js?v=1"></script>
+</body>
+</html>

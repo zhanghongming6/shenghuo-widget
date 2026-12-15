@@ -621,7 +621,7 @@
   const SYNC_KEYS = [
     "life_hub_work_cfg_v1", "life_hub_memos_v1", "life_hub_funds_watchlist_v1",
     "life_hub_theme_v1", "life_hub_widget_cfg_v1", "life_hub_days_matter_v1", "life_hub_days_cats_v1",
-    "life_hub_days_pref_v1", "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1",
+    "life_hub_days_pref_v1", "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1", "life_hub_alarms_v1",
     "oil_app_city_v1", "oil_app_grade_v1", "oil_app_brand_v1", "oil_app_custom_discounts_v1",
     "oil_app_tank_size_v1", "oil_app_mpg_v1",
   ];
@@ -2321,6 +2321,46 @@
       if (IS_DESKTOP && typeof DW.openWallpaper === "function") DW.openWallpaper();
       else window.open("./wallpaper.html", "_blank", "noopener");
     });
+    const refreshAlarmBtnTip = () => {
+      const btn = $("wgAlarmBtn");
+      if (!btn || !window.AlarmEngine) return;
+      const next = window.AlarmEngine.getNextUpcomingAlarm();
+      btn.title = next
+        ? `下次提醒：${next.alarm.icon} ${next.alarm.title} (${next.alarm.time} · ${next.text})｜点击管理 (Alt+Shift+A)`
+        : "闹钟与周期提醒（日报/周报/月报 · Alt+Shift+A）";
+      btn.classList.toggle("on", Boolean(next));
+    };
+    $("wgAlarmBtn")?.addEventListener("click", () => {
+      if (IS_DESKTOP && typeof DW.openAlarms === "function") DW.openAlarms();
+      else window.open("./alarms.html", "_blank", "noopener");
+    });
+    if (window.AlarmEngine) {
+      const runAlarmTick = () => {
+        refreshAlarmBtnTip();
+        window.AlarmEngine.tick(({ alarm, stage, label }) => {
+          if (stage === "ahead") {
+            sendNotice(`alm-ahead-${alarm.id}`, `⏳ 即将提醒：${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 60000);
+            return;
+          }
+          if (alarm.strong) {
+            if (IS_DESKTOP && typeof DW.ringAlarm === "function") {
+              DW.ringAlarm({ id: alarm.id, title: alarm.title, note: alarm.note, icon: alarm.icon, time: alarm.time, sound: alarm.sound, url: alarm.url, stage, label });
+            } else {
+              window.AlarmEngine.playSound(alarm.sound);
+              toast(`⏰ ${alarm.title}（${label}）`);
+              sendNotice(`alm-${alarm.id}-${stage}`, `⏰ ${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 10000);
+            }
+          } else {
+            window.AlarmEngine.playSound(alarm.sound);
+            sendNotice(`alm-${alarm.id}-${stage}`, `⏰ ${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 10000);
+          }
+        });
+      };
+      setTimeout(runAlarmTick, 3500);
+      setInterval(runAlarmTick, 10000);
+      window.addEventListener("alarms:changed", refreshAlarmBtnTip);
+      window.addEventListener("storage", (e) => { if (e.key === window.AlarmEngine.ALARMS_KEY) refreshAlarmBtnTip(); });
+    }
     $("wgCardView")?.addEventListener("click", (e) => {
       const dot = e.target.closest("[data-card-idx]");
       if (dot) {

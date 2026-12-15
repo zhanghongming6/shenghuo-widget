@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="same-origin" />
+  <title>⏰ 闹钟提醒 · 生活晴雨表</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(150deg, #0f172a 0%, #1e1b4b 58%, #0c1932 100%);
+      color: #f8fafc;
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+    .ring-wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 20px 16px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      position: relative;
+    }
+    .ring-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      -webkit-app-region: drag;
+    }
+    .ring-stage {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .ring-mute {
+      -webkit-app-region: no-drag;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ring-mute:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .ring-body {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+    }
+    .ring-ic {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      animation: ringPulse 1.8s ease-in-out infinite;
+    }
+    .ring-time {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      color: #7dd3fc;
+    }
+    .ring-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ring-note {
+      font-size: 12px;
+      color: #cbd5e1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ring-acts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ring-primary-row {
+      display: flex;
+      gap: 8px;
+    }
+    .r-btn {
+      flex: 1;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .r-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .r-btn.done {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #fff;
+    }
+    .r-btn.link {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      border-color: transparent;
+      color: #fff;
+    }
+    .ring-snooze-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .r-btn.sm { padding: 6px 4px; font-size: 11.5px; color: #bae6fd; }
+  </style>
+</head>
+<body>
+  <div class="ring-wrap">
+    <div class="ring-top">
+      <span class="ring-stage" id="ringStage">⏰ 到点提醒</span>
+      <button type="button" class="ring-mute" id="ringMuteBtn">🔕 静音</button>
+    </div>
+    <div class="ring-body">
+      <div class="ring-ic" id="ringIcon">⏰</div>
+      <div class="ring-time" id="ringTime">--:--</div>
+      <div class="ring-title" id="ringTitle">定时提醒</div>
+      <div class="ring-note" id="ringNote"></div>
+    </div>
+    <div class="ring-acts">
+      <div class="ring-primary-row">
+        <button type="button" class="r-btn done" id="ringDoneBtn">✅ 已完成</button>
+        <button type="button" class="r-btn link" id="ringLinkBtn" hidden>🔗 直达填报 ↗</button>
+      </div>
+      <div class="ring-snooze-row">
+        <button type="button" class="r-btn sm" data-snooze="5">⏰ 5分钟后再提</button>
+        <button type="button" class="r-btn sm" data-snooze="10">⏰ 10分钟后再提</button>
+        <button type="button" class="r-btn sm" data-snooze="15">⏰ 15分钟后再提</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="alarm_engine.js?v=1"></script>
+  <script>
+    (() => {
+      "use strict";
+      const E = window.AlarmEngine;
+      const DW = window.desktopWidget || null;
+      const qs = new URLSearchParams(location.search);
+      const id = qs.get("id") || "";
+      const stored = E.loadAlarms().find((a) => a.id === id);
+      const alarm = stored || {
+        id: id || "preview",
+        icon: qs.get("icon") || "⏰",
+        title: qs.get("title") || "定时提醒",
+        note: qs.get("note") || "",
+        time: qs.get("time") || "--:--",
+        sound: qs.get("sound") || "chime",
+        url: qs.get("url") || "",
+      };
+
+      document.getElementById("ringStage").textContent = `⏰ ${qs.get("label") || "到点提醒"}`;
+      document.getElementById("ringIcon").textContent = alarm.icon || "⏰";
+      document.getElementById("ringTime").textContent = alarm.time || "--:--";
+      document.getElementById("ringTitle").textContent = alarm.title || "定时提醒";
+      document.getElementById("ringNote").textContent = alarm.note || "记得及时处理哦～";
+      if (alarm.url) {
+        const lb = document.getElementById("ringLinkBtn");
+        lb.hidden = false;
+        lb.addEventListener("click", () => {
+          if (DW?.openExternal) DW.openExternal(alarm.url);
+          else window.open(alarm.url, "_blank", "noopener");
+        });
+      }
+
+      let ringCount = 0;
+      let muted = alarm.sound === "mute";
+      let ringTimer = null;
+      const playOnce = () => {
+        if (muted || ringCount >= 3) { clearInterval(ringTimer); return; }
+        ringCount++;
+        E.playSound(alarm.sound || "chime");
+      };
+      if (!muted) {
+        playOnce();
+        ringTimer = setInterval(playOnce, 8000);
+      } else {
+        document.getElementById("ringMuteBtn").textContent = "🔇 已静音";
+      }
+
+      document.getElementById("ringMuteBtn").addEventListener("click", () => {
+        muted = true;
+        clearInterval(ringTimer);
+        document.getElementById("ringMuteBtn").textContent = "🔇 已静音";
+      });
+
+      document.getElementById("ringDoneBtn").addEventListener("click", () => {
+        muted = true;
+        clearInterval(ringTimer);
+        if (stored) E.markDone(stored.id);
+        window.close();
+      });
+
+      document.querySelectorAll("[data-snooze]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          muted = true;
+          clearInterval(ringTimer);
+          if (stored) E.snooze(stored, Number(btn.dataset.snooze) || 10);
+          window.close();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

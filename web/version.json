@@ -1,11 +1,11 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "releasedAt": "2026-12-15",
-  "notes": "重磅新增媲美 Wallpaper Engine 的「壁纸引擎」：顶栏 🖼️ 左键/快捷键 Alt+Shift+P 一键秒换 4K 壁纸、右键打开暗黑磨砂壁纸工坊；聚合必应 4K + 360 全 10 类高清图库，内置 8 款低占用实时动态桌面场景与本地 MP4/WebM 视频壁纸（全屏游戏自动暂停省电），支持收藏与定时自动轮播；日历挂件同步升级三套双区布局与倒计时加粗高亮。",
-  "setupUrl": "install/shenghuo-widget-setup-1.4.0.exe",
-  "setupSize": 82109329,
-  "setupSha256": "0ae432ae823c40b0cc67e3c17d8b159353ea9b756afd2c81a40f9c5d1d4ebcf6",
-  "portableUrl": "install/shenghuo-widget-portable-1.4.0.exe",
-  "portableSize": 81858850,
-  "portableSha256": "0932b60e46f2b6e365aae418f39193c93e313f3dd049861f8cde36ab630f1579"
+  "notes": "新增「⏰ 闹钟与周期提醒」独立模块（顶栏 ⏰ 图标 + 全局快捷键 Alt+Shift+A）：内置日报/周报/月报/打卡/喝水 5 大一键模板，支持每日、法定工作日（含调休）、每周多选、每月指定日、每月最后工作日及单次；支持到点强提醒置顶弹窗、5/10/15分钟贪睡推迟、关联填报网址一键直达、3种合成铃声试听、提前预告、休眠漏响补提与多电脑云同步。",
+  "setupUrl": "install/shenghuo-widget-setup-1.4.1.exe",
+  "setupSize": 82109811,
+  "setupSha256": "e72411c16a4a782626e3c267346eb71d37600d54e4fa1a8303d52245b15ed416",
+  "portableUrl": "install/shenghuo-widget-portable-1.4.1.exe",
+  "portableSize": 81859339,
+  "portableSha256": "359728c5dfaa2b0356c463f788ba2c13c1dd931c77014a5b51983b3fefa97d84"
 }

@@ -1,0 +1,287 @@
+/* 生活晴雨表 · 闹钟与周期提醒管理逻辑 */
+(() => {
+  "use strict";
+
+  const E = window.AlarmEngine;
+  const DW = window.desktopWidget || null;
+  const IS_DESKTOP = Boolean(DW && DW.isDesktop);
+  const $ = (id) => document.getElementById(id);
+
+  let alarms = E.loadAlarms();
+  let selectedWeekdays = [5];
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("almToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+  }
+
+  function renderTemplates() {
+    $("almTplList").innerHTML = E.TEMPLATES.map((t, i) =>
+      `<button type="button" class="alm-tpl-pill" data-tpl="${i}">＋ ${esc(t.icon)} ${esc(t.title)} (${esc(t.time)})</button>`
+    ).join("");
+  }
+
+  function renderBanner() {
+    const next = E.getNextUpcomingAlarm();
+    if (!next) {
+      $("almNextBanner").textContent = "暂无开启中的周期闹钟 · 点上方模板一键添加日报/周报/月报";
+      return;
+    }
+    $("almNextBanner").textContent = `下一次提醒：${next.alarm.icon} ${next.alarm.title}（${next.alarm.time} · ${next.text}）`;
+  }
+
+  function renderList() {
+    alarms = E.loadAlarms();
+    renderBanner();
+    if (!alarms.length) {
+      $("almList").innerHTML = `
+        <div class="alm-empty">
+          <div style="font-size:28px;margin-bottom:6px">⏰</div>
+          <div>还没有周期闹钟</div>
+          <div style="font-size:12px;opacity:.8">点击上方「⚡ 办公一键模板」快速添加 <b>日报 / 周报 / 月报</b>，或点右上角「＋ 新建闹钟」</div>
+        </div>`;
+      return;
+    }
+    const now = new Date();
+    $("almList").innerHTML = alarms.map((a) => {
+      const nextDt = E.getNextTrigger(a, now);
+      const cd = a.enabled ? E.formatCountdown(nextDt, now) : "已暂停";
+      const done = E.isDoneToday(a.id, now);
+      const soundLbl = (E.SOUND_OPTIONS.find((x) => x.id === a.sound) || {}).label || "风铃";
+      return `
+        <div class="alm-card ${a.enabled ? "" : "is-off"} ${done ? "is-done" : ""}" data-id="${esc(a.id)}">
+          <div class="alm-time-box">
+            <div class="alm-time">${esc(a.time)}</div>
+            <div class="alm-countdown">${esc(cd)}</div>
+          </div>
+          <div class="alm-mid">
+            <div class="alm-title-row">
+              <span>${esc(a.icon)}</span>
+              <span class="alm-title">${esc(a.title)}</span>
+              ${done ? '<span class="alm-tag is-done">✓ 今日已完成</span>' : ""}
+            </div>
+            ${a.note ? `<div class="alm-note">${esc(a.note)}</div>` : ""}
+            <div class="alm-tags">
+              <span class="alm-tag">🔁 ${esc(E.repeatSummary(a))}</span>
+              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? "🔔 强提醒弹窗" : "💬 系统通知"}</span>
+              <span class="alm-tag">${esc(soundLbl)}</span>
+              ${a.aheadMin > 0 ? `<span class="alm-tag">⏳ 提前${a.aheadMin}分</span>` : ""}
+              ${a.catchUp ? `<span class="alm-tag">🛡 漏响补提</span>` : ""}
+              ${a.url ? `<button type="button" class="alm-tag is-link" data-open-url="${esc(a.url)}">🔗 打开填报页 ↗</button>` : ""}
+            </div>
+          </div>
+          <div class="alm-ops">
+            ${!done && a.enabled ? `<button type="button" class="alm-icon-btn ok" data-act="done" title="标记今日已完成">✓</button>` : ""}
+            <button type="button" class="alm-icon-btn" data-act="ring" title="立即预览响铃">试响</button>
+            <button type="button" class="alm-icon-btn" data-act="edit">编辑</button>
+            <button type="button" class="alm-icon-btn danger" data-act="del">删</button>
+            <label class="alm-sw" title="${a.enabled ? "已开启" : "已关闭"}">
+              <input type="checkbox" data-act="toggle" ${a.enabled ? "checked" : ""} />
+              <span></span>
+            </label>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function syncRepeatFields(rep) {
+    $("almWeekdaysWrap").hidden = rep !== "weekly";
+    $("almMonthDayWrap").hidden = rep !== "monthly";
+    $("almOnceDateWrap").hidden = rep !== "once";
+  }
+
+  function renderWeekdayButtons() {
+    $("almWeekdays").innerHTML = E.WEEK_NAMES.map((nm, idx) =>
+      `<button type="button" class="alm-wk-btn ${selectedWeekdays.includes(idx) ? "active" : ""}" data-wd="${idx}">${nm}</button>`
+    ).join("");
+  }
+
+  function openModal(alarm = null) {
+    const f = $("almForm");
+    const isEdit = Boolean(alarm && alarm.id);
+    $("almModalTitle").textContent = isEdit ? "编辑闹钟" : "新建周期闹钟";
+    const a = E.normalizeAlarm(alarm || {
+      id: "",
+      icon: "⏰",
+      title: "",
+      note: "",
+      url: "",
+      time: "16:45",
+      repeat: "workday",
+      weekdays: [5],
+      monthDay: 28,
+      strong: true,
+      sound: "chime",
+      aheadMin: 5,
+      catchUp: true,
+    });
+    f.elements.id.value = isEdit ? a.id : "";
+    f.elements.icon.value = a.icon;
+    f.elements.title.value = alarm ? a.title : "";
+    f.elements.time.value = a.time;
+    f.elements.repeat.value = a.repeat;
+    f.elements.monthDay.value = String(a.monthDay);
+    f.elements.onceDate.value = a.onceDate;
+    f.elements.strong.value = a.strong ? "1" : "0";
+    f.elements.sound.value = a.sound;
+    f.elements.aheadMin.value = String(a.aheadMin);
+    f.elements.catchUp.checked = a.catchUp;
+    f.elements.url.value = a.url;
+    f.elements.note.value = a.note;
+    selectedWeekdays = [...a.weekdays];
+    renderWeekdayButtons();
+    syncRepeatFields(a.repeat);
+    $("almModal").hidden = false;
+    setTimeout(() => f.elements.title.focus(), 40);
+  }
+
+  function closeModal() {
+    $("almModal").hidden = true;
+  }
+
+  function triggerPreviewRing(alarm) {
+    const target = alarm || alarms[0] || E.normalizeAlarm(E.TEMPLATES[0]);
+    if (IS_DESKTOP && typeof DW.ringAlarm === "function") {
+      DW.ringAlarm({ id: target.id, title: target.title, note: target.note, icon: target.icon, time: target.time, sound: target.sound, url: target.url, stage: "due", label: "预览测试响铃" });
+      return;
+    }
+    const qs = new URLSearchParams({
+      id: target.id,
+      title: target.title,
+      note: target.note,
+      icon: target.icon,
+      time: target.time,
+      sound: target.sound,
+      url: target.url || "",
+      label: "预览测试响铃",
+    });
+    window.open(`./alarm_ring.html?${qs.toString()}`, "_blank", "width=440,height=320");
+  }
+
+  function bindEvents() {
+    $("almRepeatSel").innerHTML = E.REPEAT_OPTIONS.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join("");
+    $("almSoundSel").innerHTML = E.SOUND_OPTIONS.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join("");
+
+    $("almAddBtn").addEventListener("click", () => openModal(null));
+    $("almTestBtn").addEventListener("click", () => triggerPreviewRing(alarms.find((a) => a.enabled) || alarms[0]));
+    $("almCloseBtn").addEventListener("click", closeModal);
+    $("almCancelBtn").addEventListener("click", closeModal);
+    $("almModal").addEventListener("click", (e) => { if (e.target === $("almModal")) closeModal(); });
+    $("almRepeatSel").addEventListener("change", (e) => syncRepeatFields(e.target.value));
+    $("almPreviewSoundBtn").addEventListener("click", () => E.playSound($("almSoundSel").value));
+
+    $("almWeekdays").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-wd]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.wd);
+      if (selectedWeekdays.includes(idx)) {
+        if (selectedWeekdays.length > 1) selectedWeekdays = selectedWeekdays.filter((x) => x !== idx);
+      } else {
+        selectedWeekdays = [...selectedWeekdays, idx].sort((a, b) => a - b);
+      }
+      renderWeekdayButtons();
+    });
+
+    $("almTplList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-tpl]");
+      if (!btn) return;
+      const tpl = E.TEMPLATES[Number(btn.dataset.tpl)];
+      if (!tpl) return;
+      const next = E.normalizeAlarm({ ...tpl, id: `alm-${Date.now()}` });
+      alarms = E.saveAlarms([next, ...alarms]);
+      renderList();
+      toast(`✅ 已添加模板闹钟「${next.title}」(${next.time})`);
+    });
+
+    $("almForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const id = String(fd.get("id") || "").trim();
+      const item = E.normalizeAlarm({
+        id: id || `alm-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        icon: fd.get("icon"),
+        title: fd.get("title"),
+        time: fd.get("time"),
+        repeat: fd.get("repeat"),
+        weekdays: selectedWeekdays,
+        monthDay: Number(fd.get("monthDay")) || 28,
+        onceDate: fd.get("onceDate"),
+        strong: fd.get("strong") === "1",
+        sound: fd.get("sound"),
+        aheadMin: Number(fd.get("aheadMin")) || 0,
+        catchUp: Boolean(fd.get("catchUp")),
+        url: fd.get("url"),
+        note: fd.get("note"),
+        enabled: true,
+      });
+      if (id) {
+        alarms = E.saveAlarms(alarms.map((x) => (x.id === id ? { ...x, ...item } : x)));
+        toast(`✅ 已更新「${item.title}」`);
+      } else {
+        alarms = E.saveAlarms([item, ...alarms]);
+        toast(`✅ 已创建闹钟「${item.title}」`);
+      }
+      closeModal();
+      renderList();
+    });
+
+    $("almList").addEventListener("click", (e) => {
+      const urlBtn = e.target.closest("[data-open-url]");
+      if (urlBtn) {
+        const u = urlBtn.dataset.openUrl;
+        if (IS_DESKTOP && DW?.openExternal) DW.openExternal(u);
+        else window.open(u, "_blank", "noopener");
+        return;
+      }
+      const card = e.target.closest(".alm-card");
+      if (!card) return;
+      const id = card.dataset.id;
+      const item = alarms.find((a) => a.id === id);
+      const actEl = e.target.closest("[data-act]");
+      if (!actEl || !item) return;
+      const act = actEl.dataset.act;
+      if (act === "edit") openModal(item);
+      if (act === "ring") triggerPreviewRing(item);
+      if (act === "done") {
+        E.markDone(id);
+        renderList();
+        toast(`✓ 已打卡完成今日「${item.title}」`);
+      }
+      if (act === "del") {
+        alarms = E.saveAlarms(alarms.filter((x) => x.id !== id));
+        renderList();
+        toast(`已删除「${item.title}」`);
+      }
+    });
+
+    $("almList").addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.dataset.act !== "toggle") return;
+      const card = t.closest(".alm-card");
+      if (!card) return;
+      const id = card.dataset.id;
+      alarms = E.saveAlarms(alarms.map((x) => (x.id === id ? { ...x, enabled: t.checked } : x)));
+      renderList();
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === E.ALARMS_KEY || e.key === "life_hub_alarms_runtime_v1") renderList();
+    });
+    window.addEventListener("alarms:changed", renderList);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("almModal").hidden) closeModal(); });
+  }
+
+  renderTemplates();
+  bindEvents();
+  renderList();
+  setInterval(renderBanner, 30000);
+})();

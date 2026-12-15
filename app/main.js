@@ -101,6 +101,8 @@ let daysWin = null;
 let fullWin = null;
 let scratchWin = null;
 let wallpaperWin = null;
+let alarmsWin = null;
+let alarmRingWin = null;
 let tray = null;
 let hw = null;
 let activity = null;
@@ -1461,6 +1463,102 @@ function openWallpaperStudio(tab = "") {
   return true;
 }
 
+function openAlarmsStudio() {
+  const url = `${baseWidgetUrl()}alarms.html`;
+  if (alarmsWin && !alarmsWin.isDestroyed()) {
+    if (alarmsWin.isMinimized()) alarmsWin.restore();
+    alarmsWin.show();
+    alarmsWin.focus();
+    return true;
+  }
+  const wa = currentDisplay().workArea;
+  const w = Math.min(860, wa.width - 40);
+  const h = Math.min(680, wa.height - 40);
+  alarmsWin = new BrowserWindow({
+    x: Math.round(wa.x + (wa.width - w) / 2),
+    y: Math.round(wa.y + (wa.height - h) / 2),
+    width: w,
+    height: h,
+    minWidth: 560,
+    minHeight: 460,
+    title: "闹钟与周期提醒 · 生活晴雨表",
+    autoHideMenuBar: true,
+    backgroundColor: "#0b101d",
+    icon: path.join(__dirname, "assets", "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  alarmsWin.loadURL(url).catch(() => {});
+  alarmsWin.webContents.setWindowOpenHandler(({ url: u }) => {
+    if (/^https?:/i.test(u)) shell.openExternal(u);
+    return { action: "deny" };
+  });
+  alarmsWin.on("closed", () => {
+    alarmsWin = null;
+    if (win && !win.isDestroyed()) win.webContents.send("widget:storage-maybe-changed");
+  });
+  return true;
+}
+
+function openAlarmRingPopup(payload = {}) {
+  const qs = new URLSearchParams({
+    id: String(payload.id || ""),
+    title: String(payload.title || "定时提醒"),
+    note: String(payload.note || ""),
+    icon: String(payload.icon || "⏰"),
+    time: String(payload.time || ""),
+    sound: String(payload.sound || "chime"),
+    url: String(payload.url || ""),
+    label: String(payload.label || "到点提醒"),
+  });
+  const url = `${baseWidgetUrl()}alarm_ring.html?${qs.toString()}`;
+  if (alarmRingWin && !alarmRingWin.isDestroyed()) {
+    try { alarmRingWin.close(); } catch {}
+  }
+  const wa = currentDisplay().workArea;
+  const w = 420, h = 300;
+  alarmRingWin = new BrowserWindow({
+    x: Math.round(wa.x + wa.width - w - 24),
+    y: Math.round(wa.y + wa.height - h - 24),
+    width: w,
+    height: h,
+    frame: false,
+    transparent: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    backgroundColor: "#0f172a",
+    title: `⏰ ${payload.title || "闹钟提醒"}`,
+    icon: path.join(__dirname, "assets", "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  alarmRingWin.setAlwaysOnTop(true, "floating");
+  alarmRingWin.loadURL(url).catch(() => {});
+  alarmRingWin.once("ready-to-show", () => {
+    if (alarmRingWin && !alarmRingWin.isDestroyed()) {
+      alarmRingWin.show();
+      alarmRingWin.focus();
+    }
+  });
+  alarmRingWin.on("closed", () => {
+    alarmRingWin = null;
+    if (win && !win.isDestroyed()) win.webContents.send("widget:storage-maybe-changed");
+    if (alarmsWin && !alarmsWin.isDestroyed()) alarmsWin.webContents.send("widget:storage-maybe-changed");
+  });
+  return true;
+}
+
 function toggleWidget(force) {
   if (!win) return;
   const show = typeof force === "boolean" ? force : !win.isVisible();
@@ -1575,6 +1673,7 @@ function buildTrayMenu() {
     { label: "检查更新…", click: () => { toggleWidget(true); win.webContents.send("widget:command", "update"); checkAppUpdate(); } },
     { label: "打开完整版生活晴雨表", click: () => openFull() },
     { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
+    { label: "⏰ 闹钟与周期提醒  (Alt+Shift+A)", click: () => openAlarmsStudio() },
     {
       label: "🎨 壁纸引擎",
       submenu: [
@@ -1673,7 +1772,7 @@ function showSystemNotice(title, body) {
 }
 
 function registerIpc() {
-  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents) || (scratchWin && e.sender === scratchWin.webContents) || (wallpaperWin && e.sender === wallpaperWin.webContents);
+  const fromWidget = (e) => (win && e.sender === win.webContents) || (daysWin && e.sender === daysWin.webContents) || (scratchWin && e.sender === scratchWin.webContents) || (wallpaperWin && e.sender === wallpaperWin.webContents) || (alarmsWin && e.sender === alarmsWin.webContents) || (alarmRingWin && e.sender === alarmRingWin.webContents);
   ipcMain.handle("widget:get-state", (e) => (fromWidget(e) ? { cfg, expanded, hiddenUp, compactCollapsed, barHeight: BAR_H, version: app.getVersion(), isPortable: IS_PORTABLE, displays: getDisplaysList() } : null));
   ipcMain.handle("widget:set-cfg", (e, patch) => (fromWidget(e) ? patchCfg(patch) : null));
   ipcMain.handle("widget:expand", (e, on, h) => { if (fromWidget(e)) setExpanded(on, h); return true; });
@@ -1708,6 +1807,8 @@ function registerIpc() {
   ipcMain.handle("days:resize", (e, w, h, commit) => (fromWidget(e) ? resizeDaysBounds(w, h, Boolean(commit)) : null));
   ipcMain.handle("days:hide", (e) => { if (fromWidget(e)) toggleDaysWidget(false); return true; });
   ipcMain.handle("scratch:open", (e) => (fromWidget(e) ? openScratchPopup() : false));
+  ipcMain.handle("alarms:open", (e) => (fromWidget(e) ? openAlarmsStudio() : false));
+  ipcMain.handle("alarms:ring", (e, payload) => (fromWidget(e) ? openAlarmRingPopup(payload) : false));
   ipcMain.handle("wallpaper:open", (e, tab) => (fromWidget(e) ? openWallpaperStudio(tab) : false));
   ipcMain.handle("wallpaper:get-state", (e) => (fromWidget(e) && wpEngine ? wpEngine.getState() : null));
   ipcMain.handle("wallpaper:set-static", (e, opts) => (fromWidget(e) && wpEngine ? wpEngine.setStaticFromUrl(opts) : { ok: false }));
@@ -1793,6 +1894,7 @@ if (!gotLock) {
       globalShortcut.register("Alt+Shift+E", () => { toggleWidget(true); win.webContents.send("widget:command", "expand"); });
       globalShortcut.register("Alt+Shift+B", () => { patchCfg({ bossMode: !cfg.bossMode }); });
       globalShortcut.register("Alt+Shift+G", () => { openScratchPopup(); });
+      globalShortcut.register("Alt+Shift+A", () => { openAlarmsStudio(); });
       globalShortcut.register("Alt+Shift+P", () => { wpEngine && wpEngine.randomWallpaper("all").catch(() => {}); });
     } catch {}
 
