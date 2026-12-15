@@ -1170,14 +1170,12 @@
 
         const rowsHtml = enriched.slice(0, 2).map(({ a, done, diffMs, cd, rep }) => {
           const urgent = a.enabled && !done && diffMs <= 3600000;
+          const shortCd = String(cd).replace("小时", "时").replace("分钟", "分").replace(/后$/, "");
           return `
-            <div class="dm-dock-alm-row ${!a.enabled ? "is-off" : ""} ${done ? "is-done" : ""} ${urgent ? "is-urgent" : ""}">
+            <div class="dm-dock-alm-row ${!a.enabled ? "is-off" : ""} ${done ? "is-done" : ""} ${urgent ? "is-urgent" : ""}" title="${esc(a.title)} · ${esc(rep)} (${esc(cd)})">
               <span class="dm-dock-alm-tm">${esc(a.time)}</span>
-              <span class="dm-dock-alm-mid">
-                <span class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</span>
-                <span class="dm-dock-alm-rep">${esc(rep)}</span>
-              </span>
-              <span class="dm-dock-alm-cd">${esc(cd)}</span>
+              <span class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</span>
+              <span class="dm-dock-alm-cd">${esc(shortCd)}</span>
               ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">✓</button>` : ""}
             </div>`;
         }).join("");
@@ -1185,13 +1183,13 @@
         return `
           <div class="dm-cal-dock">
             <div class="dm-dock-h">
-              <span class="dm-dock-title">⏰ <b>闹钟提醒</b> · 开启 <b>${onCnt}</b> 个</span>
+              <span class="dm-dock-title">⏰ <b>闹钟</b> (${onCnt})</span>
               ${manageBtn}
               ${switchBtn}
             </div>
             <div class="dm-dock-alm-list">${rowsHtml}</div>
             <div class="dm-dock-foot">
-              <span>共 ${enriched.length} 个闹钟 · 今日已完成 ${doneCnt}</span>
+              <span>共${enriched.length}个 · 已完${doneCnt}</span>
               <button type="button" class="dm-dock-link" data-dock-open-alarms="1">全部闹钟 ↗</button>
             </div>
           </div>`;
