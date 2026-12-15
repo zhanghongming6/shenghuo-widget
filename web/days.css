@@ -437,13 +437,16 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 .dm-cal-block { display: flex; flex-direction: column; min-width: 0; }
 /* Calendar Bottom Extension Dock (fills empty space below 5-row calendar in split/side layouts) */
 .dm-cal-dock {
-  margin-top: auto;
-  padding: 7px 9px;
-  border-radius: 11px;
+  margin-top: 8px;
+  flex: 1;
+  min-height: 92px;
+  padding: 9px 10px;
+  border-radius: 12px;
   background: var(--g-card);
   border: 1px solid var(--g-line);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
 }
 .dm-dock-h {
@@ -564,6 +567,81 @@ body.dm-standalone .dm-head { -webkit-app-region: drag; cursor: grab; }
 }
 .dm-dock-pills span b { color: var(--g-accent); font-family: var(--g-num); font-weight: 800; }
 .dm-dock-pills span.is-warn { color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+.dm-dock-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.dm-dock-kpis.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dm-dock-kpi {
+  background: rgba(148, 163, 184, 0.12);
+  border-radius: 8px;
+  padding: 5px 7px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dm-dock-kpi small {
+  font-size: 9.5px;
+  color: var(--g-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-dock-kpi b {
+  font-family: var(--g-num);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--g-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-dock-kpi b.is-money { color: #f43f5e; }
+.dm-root[data-dmtheme="dark"] .dm-dock-kpi b.is-money { color: #fb7185; }
+.dm-dock-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--g-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.dm-dock-foot span { overflow: hidden; text-overflow: ellipsis; }
+.dm-dock-note {
+  font-size: 11px;
+  color: var(--g-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-dock-note b { color: var(--g-accent); font-family: var(--g-num); }
+.dm-dock-evs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dm-dock-ev {
+  border: 1px solid var(--g-line);
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--g-ink);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-dock-ev em { font-style: normal; color: var(--g-accent); font-family: var(--g-num); margin-left: 3px; }
+.dm-dock-ev:hover { background: var(--g-card-hover); }
 .dm-sheet.is-mini { max-width: 340px; }
 .dm-cont-msg {
   font-size: 12.5px;

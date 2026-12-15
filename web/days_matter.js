@@ -1113,59 +1113,97 @@
       const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const switchBtn = `<button type="button" class="dm-dock-sw" data-dock-cycle="1" title="切换下方拓展卡片">⇄</button>`;
 
+      // Helper: next upcoming statutory holidays from CN_OFF_RANGES
+      const getUpcomingHols = (limit = 2) => {
+        const res = [];
+        for (const [s, e] of CN_OFF_RANGES) {
+          const [sy, sm, sd] = s.split("-").map(Number);
+          const dt = new Date(sy, sm - 1, sd);
+          const diff = Math.round((dt - today0) / 86400000);
+          if (diff >= 0) {
+            const [ey, em, ed] = e.split("-").map(Number);
+            const len = Math.round((new Date(ey, em - 1, ed) - dt) / 86400000) + 1;
+            const meta = getCnDayMeta(sy, sm, sd);
+            const nm = (meta.subKind === "fest" ? meta.sub : "") || `${sm}/${sd}假`;
+            res.push({ name: nm, range: `${sm}/${sd}~${em}/${ed}`, len, diff });
+            if (res.length >= limit) break;
+          }
+        }
+        return res;
+      };
+
       if (state.calDock === "moyu") {
-        const wk = loadJSON("life_hub_work_v1", null) || {};
+        const wk = loadJSON("life_hub_work_cfg_v1", null) || {};
         const startStr = typeof wk.start === "string" && /^\d{1,2}:\d{2}$/.test(wk.start) ? wk.start : "09:00";
         const endStr = typeof wk.end === "string" && /^\d{1,2}:\d{2}$/.test(wk.end) ? wk.end : "18:00";
-        const payday = Math.min(31, Math.max(1, Number(wk.payday) || 15));
+        const salary = Math.max(0, Number(wk.salary) || 10000);
+        const workDays = Math.max(1, Number(wk.workDays) || 21.75);
+        const lunch = Number.isFinite(Number(wk.lunch)) ? Number(wk.lunch) : 1.5;
+        const pd = Math.min(31, Math.max(1, Number(wk.payday) || 15));
+
         const [sh, sm] = startStr.split(":").map(Number);
         const [eh, em] = endStr.split(":").map(Number);
-        const curMin = now.getHours() * 60 + now.getMinutes();
-        const sMin = sh * 60 + sm;
-        const eMin = Math.max(sMin + 60, eh * 60 + em);
+        const startSec = sh * 3600 + sm * 60;
+        const endSec = Math.max(startSec + 3600, eh * 3600 + em * 60);
+        const totalSec = endSec - startSec;
+        const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        const daily = salary / workDays;
+        const perSec = daily / totalSec;
+
         const dow = now.getDay();
         const todayDs = localTodayStr();
         const isRest = CN_OFF_DAYS.has(todayDs) || ((dow === 0 || dow === 6) && !CN_WORK_DAYS.has(todayDs));
         let topTxt = "";
         let pct = 0;
+        let earned = 0;
         if (isRest) {
           topTxt = "🎉 今日休息 · 惬意躺平";
           pct = 100;
-        } else if (curMin < sMin) {
-          const left = sMin - curMin;
-          topTxt = `☕ 距上班 ${Math.floor(left / 60)}时${left % 60}分`;
+          earned = 0;
+        } else if (nowSec < startSec) {
+          const leftM = Math.ceil((startSec - nowSec) / 60);
+          topTxt = `☕ 距上班 <b>${Math.floor(leftM / 60)}时${pad2(leftM % 60)}分</b>`;
           pct = 0;
-        } else if (curMin >= eMin) {
+          earned = 0;
+        } else if (nowSec >= endSec) {
           topTxt = "🥂 下班快乐 · 自由时间";
           pct = 100;
+          earned = daily;
         } else {
-          const left = eMin - curMin;
-          pct = Math.min(100, Math.max(0, ((curMin - sMin) / (eMin - sMin)) * 100));
-          topTxt = `🐟 距下班 <b>${Math.floor(left / 60)}时${pad2(left % 60)}分</b>`;
+          const leftM = Math.ceil((endSec - nowSec) / 60);
+          const ratio = (nowSec - startSec) / totalSec;
+          pct = Math.min(100, Math.max(0, ratio * 100));
+          earned = daily * ratio;
+          topTxt = `🐟 距下班 <b>${Math.floor(leftM / 60)}时${pad2(leftM % 60)}分</b>`;
         }
-        const toFri = dow === 5 ? 0 : (5 - dow + 7) % 7;
-        let payTarget = new Date(now.getFullYear(), now.getMonth(), payday);
-        if (payTarget < today0) payTarget = new Date(now.getFullYear(), now.getMonth() + 1, payday);
-        const toPay = Math.round((payTarget - today0) / 86400000);
-        let nextHolDays = null;
-        for (const [s] of CN_OFF_RANGES) {
-          const [hy, hm, hd] = s.split("-").map(Number);
-          const dt = new Date(hy, hm - 1, hd);
-          const diff = Math.round((dt - today0) / 86400000);
-          if (diff >= 0) { nextHolDays = diff; break; }
+
+        // Exact payday calculation matching widget.js (with month-end clamping)
+        const lastThis = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        let pay = new Date(now.getFullYear(), now.getMonth(), Math.min(pd, lastThis));
+        if (pay < today0) {
+          const lastNext = new Date(now.getFullYear(), now.getMonth() + 2, 0).getDate();
+          pay = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(pd, lastNext));
         }
+        const toPay = Math.round((pay - today0) / 86400000);
+        const toFri = dow === 0 || dow === 6 ? null : (5 - dow);
+        const nextHol = getUpcomingHols(1)[0];
+
         return `
           <div class="dm-cal-dock">
             <div class="dm-dock-h">
               <span class="dm-dock-title">${topTxt}</span>
-              <span class="dm-dock-pct">${pct.toFixed(0)}%</span>
+              <span class="dm-dock-pct">${pct.toFixed(1)}%</span>
               ${switchBtn}
             </div>
             <div class="dm-dock-bar"><div class="dm-dock-fill" style="width:${pct.toFixed(1)}%"></div></div>
-            <div class="dm-dock-pills">
-              <span>周五 <b>${toFri === 0 ? "今天" : `${toFri}天`}</b></span>
-              <span>发薪 <b>${toPay === 0 ? "今天" : `${toPay}天`}</b></span>
-              <span>下个假 <b>${nextHolDays == null ? "--" : (nextHolDays === 0 ? "今天" : `${nextHolDays}天`)}</b></span>
+            <div class="dm-dock-kpis">
+              <div class="dm-dock-kpi"><small>今日已赚</small><b class="is-money">¥${earned.toFixed(1)}</b></div>
+              <div class="dm-dock-kpi"><small>发薪(${pd}号)</small><b>${toPay === 0 ? "今天!" : `${toPay}天`}</b></div>
+              <div class="dm-dock-kpi"><small>${nextHol ? nextHol.name : "距周五"}</small><b>${nextHol ? `${nextHol.diff}天` : (toFri === null ? "周末" : `${toFri}天`)}</b></div>
+            </div>
+            <div class="dm-dock-foot">
+              <span>${esc(startStr)}~${esc(endStr)} · 午休${lunch}h</span>
+              <span>距周五 ${toFri === null ? "周末" : toFri === 0 ? "今天" : `${toFri}天`} · ¥${perSec.toFixed(3)}/秒</span>
             </div>
           </div>`;
       }
@@ -1178,40 +1216,33 @@
         const passed = Math.floor((today0 - yStart) / 86400000) + 1;
         const leftDays = Math.max(0, totalDays - passed);
         const pct = Math.min(100, Math.max(0, (passed / totalDays) * 100));
-        const upcomingHols = [];
-        for (const [s, e] of CN_OFF_RANGES) {
-          const [sy, sm, sd] = s.split("-").map(Number);
-          const dt = new Date(sy, sm - 1, sd);
-          const diff = Math.round((dt - today0) / 86400000);
-          if (diff >= 0) {
-            const [ey, em, ed] = e.split("-").map(Number);
-            const len = Math.round((new Date(ey, em - 1, ed) - dt) / 86400000) + 1;
-            const meta = getCnDayMeta(sy, sm, sd);
-            const nm = (meta.subKind === "fest" ? meta.sub : "") || `${sm}/${sd}假`;
-            upcomingHols.push(`${nm} ${len}天·剩<b>${diff}</b>天`);
-            if (upcomingHols.length >= 2) break;
-          }
-        }
+        const mDays = new Date(y, now.getMonth() + 1, 0).getDate();
+        const mPct = Math.round((now.getDate() / mDays) * 100);
+        const hols = getUpcomingHols(2);
         let nextWork = "";
         for (const wd of Array.from(CN_WORK_DAYS).sort()) {
           const [wy, wm, wday] = wd.split("-").map(Number);
-          if (new Date(wy, wm - 1, wday) >= today0) { nextWork = `补班 ${wm}/${wday}`; break; }
+          const wdt = new Date(wy, wm - 1, wday);
+          if (wdt >= today0) { nextWork = `${wy}-${pad2(wm)}-${pad2(wday)} (${WEEK[wdt.getDay()]})`; break; }
         }
         return `
           <div class="dm-cal-dock">
             <div class="dm-dock-h">
               <span class="dm-dock-title">📊 ${y}年已过 <b>${pct.toFixed(1)}%</b> · 剩 <b>${leftDays}</b> 天</span>
+              <span class="dm-dock-pct">本月 ${mPct}%</span>
               ${switchBtn}
             </div>
             <div class="dm-dock-bar"><div class="dm-dock-fill" style="width:${pct.toFixed(1)}%"></div></div>
-            <div class="dm-dock-pills">
-              ${upcomingHols.map((h) => `<span>${h}</span>`).join("")}
-              ${nextWork ? `<span class="is-warn">${nextWork}</span>` : ""}
+            <div class="dm-dock-kpis two">
+              ${hols.map((h) => `<div class="dm-dock-kpi"><small>🎉 ${esc(h.name)} (${esc(h.range)})</small><b>剩 ${h.diff} 天 · 放${h.len}天</b></div>`).join("")}
+            </div>
+            <div class="dm-dock-foot">
+              <span>${nextWork ? `📌 下次调休补班：${nextWork}` : "📌 近期无调休补班安排"}</span>
             </div>
           </div>`;
       }
 
-      // Default: "day" — Selected Day Info + Inline Quick-Add
+      // Default: "day" — Selected Day Overview + Event Preview + Inline Quick-Add
       const parts = String(state.selDate || localTodayStr()).split("-").map(Number);
       const sy = parts[0] || now.getFullYear(), sm = parts[1] || (now.getMonth() + 1), sd = parts[2] || now.getDate();
       const meta = getCnDayMeta(sy, sm, sd);
@@ -1224,6 +1255,10 @@
         : meta.subKind !== "lunar" && meta.sub
         ? `<em class="dm-dock-tag is-fest">${esc(meta.sub)}</em>`
         : "";
+      const nextHol = getUpcomingHols(1)[0];
+      const dayPreviewHtml = evs.length
+        ? `<div class="dm-dock-evs">${evs.slice(0, 2).map((ev) => `<button type="button" class="dm-dock-ev" data-open-id="${esc(ev.id)}">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` <em>${esc(ev.time)}</em>` : ""}</button>`).join("")}</div>`
+        : `<div class="dm-dock-note">当日暂无待办${nextHol ? ` · 下个法定假「<b>${esc(nextHol.name)}</b>」剩 <b>${nextHol.diff}</b> 天` : ""}</div>`;
       return `
         <div class="dm-cal-dock">
           <div class="dm-dock-h">
@@ -1231,6 +1266,7 @@
             ${evs.length ? `<span class="dm-dock-cnt">${evs.length}项</span>` : ""}
             ${switchBtn}
           </div>
+          ${dayPreviewHtml}
           <form class="dm-dock-qadd" data-qadd-form="1">
             <input type="text" name="title" placeholder="+ 随手记一条到 ${sm}/${sd}，回车添加…" maxlength="48" autocomplete="off" />
             <button type="submit">添加</button>
@@ -2473,7 +2509,7 @@
       render();
     }
     window.addEventListener("storage", (e) => {
-      if (e.key === DAYS_KEY || e.key === CATS_KEY || e.key === PREF_KEY || e.key === BG_LOCAL_KEY) reloadFromStorage();
+      if (e.key === DAYS_KEY || e.key === CATS_KEY || e.key === PREF_KEY || e.key === BG_LOCAL_KEY || e.key === "life_hub_work_cfg_v1") reloadFromStorage();
       if (e.key === CFG_KEY || e.key === CITY_KEY) fetchWeather(false);
     });
     window.addEventListener("daysmatter:changed", reloadFromStorage);
