@@ -1808,7 +1808,15 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
   & .dm-dcell {height:auto;min-height:0;gap:0;padding:0}
   & .dm-dsub {font-size:9px}
   & .dm-up-wrap {padding:6px;min-height:0}
-  & :is(.dm-up-list,.dm-dock-alm-list,.dm-tl) {overflow:clip;min-height:0;flex:1}
+  & :is(.dm-up-list,.dm-dock-alm-list) {overflow:clip;min-height:0;flex:1}
+  & .dm-tl-scroll {
+    flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;
+    padding-inline-end:5px;overscroll-behavior-y:contain;scrollbar-gutter:stable;
+    scrollbar-width:thin;scrollbar-color:var(--g-muted) transparent;
+    -webkit-app-region:no-drag;
+  }
+  & .dm-tl-scroll:focus-visible {outline:1px solid var(--g-accent);outline-offset:-1px}
+  & .dm-tl-scroll > .dm-tl-motto {margin:8px 0 3px}
   & .dm-dock-alm-list {min-height:min(39px,14cqh)}
   & .dm-cal-dock.is-alarm:has(.dm-dock-alm-row:nth-child(3)) {height:clamp(102px,40cqh,148px)}
   & .dm-tl {gap:5px}

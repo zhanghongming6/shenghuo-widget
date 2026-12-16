@@ -1681,12 +1681,15 @@
           }).join("")}</div>`
         : `<div class="dm-empty">${isHistory ? "近半年内暂无已完成记录" : "当前分类下暂无待办事件，直接在下方输入添加"}</div>`;
 
+      const motto = isHistory ? "" : `<div class="dm-tl-motto">✦ 每一个截止日期，都是成长的刻度<small>到期未勾选完成的事件会自动置顶提醒</small></div>`;
+      const timeline = standalone
+        ? `<div class="dm-tl-scroll" role="region" aria-label="事件列表" tabindex="0" data-timeline-key="${esc(JSON.stringify([state.filter, state.query]))}">${rows}${motto}</div>`
+        : rows + motto;
       return `
         <div class="dm-cats">${renderCatsHtml()}</div>
         ${histBanner}
-        ${rows}
+        ${timeline}
         ${!isHistory ? `
-        <div class="dm-tl-motto">✦ 每一个截止日期，都是成长的刻度<small>到期未勾选完成的事件会自动置顶提醒</small></div>
         <form class="dm-qadd" data-qadd-form="1">
           <span style="opacity:.7">${dmLine("plus")}</span>
           <input type="text" name="title" placeholder="添加新事件（回车快速创建到当前选中日期）…" maxlength="28" />
@@ -1986,13 +1989,12 @@
     const displayPage = Object.create(null);
     function fitStandaloneLists() {
       if (!standalone) return;
-      const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"], [".dm-tl", ".dm-tl-row"]];
+      const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"]];
       for (const [selector, rowSelector] of specs) {
         const list = root.querySelector(selector);
         if (!list) continue;
         const rows = Array.from(list.querySelectorAll(":scope > " + rowSelector));
         if (!rows.length) continue;
-        const key = selector === ".dm-tl" ? selector + ":" + state.filter : selector;
         let pager = list.nextElementSibling;
         if (!pager?.classList.contains("dm-fit-pager")) {
           pager = document.createElement("div");
@@ -2024,14 +2026,14 @@
         pager.innerHTML = `<button type="button" class="dm-ibtn" aria-label="上一页" title="上一页">${dmLine("left")}</button><span aria-live="polite"></span><button type="button" class="dm-ibtn" aria-label="下一页" title="下一页">${dmLine("right")}</button>`;
         const pages = pagesFor(list.getBoundingClientRect().height);
         const [prev, label, next] = pager.children;
-        let page = Math.min(displayPage[key] || 0, pages.length - 1);
+        let page = Math.min(displayPage[selector] || 0, pages.length - 1);
         function show() {
           const visible = new Set(pages[page]);
           rows.forEach((row) => { row.hidden = !visible.has(row); });
           label.textContent = (page + 1) + " / " + pages.length;
           prev.disabled = page === 0;
           next.disabled = page === pages.length - 1;
-          displayPage[key] = page;
+          displayPage[selector] = page;
         }
         prev.onclick = () => { if (page > 0) { page--; show(); } };
         next.onclick = () => { if (page < pages.length - 1) { page++; show(); } };
@@ -2048,15 +2050,28 @@
       return renderCalendarBoardHtml();
     }
 
+    function timelineScrollSnapshot() {
+      const list = root.querySelector(".dm-tl-scroll");
+      return list && { key: list.dataset.timelineKey, top: list.scrollTop };
+    }
+
+    function restoreTimelineScroll(snapshot) {
+      const list = root.querySelector(".dm-tl-scroll");
+      if (list && snapshot && list.dataset.timelineKey === snapshot.key) list.scrollTop = snapshot.top;
+    }
+
     function renderBodyOnly() {
       const bodyEl = root.querySelector(".dm-body");
       if (!bodyEl) { render(); return; }
+      const timelineScroll = timelineScrollSnapshot();
       bodyEl.className = `dm-body ${state.view === "calendar" ? "is-cal-view" : ""}`;
       bodyEl.innerHTML = renderCurrentMainHtml();
+      restoreTimelineScroll(timelineScroll);
       fitStandaloneLists();
     }
 
     function render() {
+      const timelineScroll = timelineScrollSnapshot();
       applyAppearance();
       const bgSrc = resolveBgImageSrc();
       root.className = `dm-root ${standalone ? "" : "dm-embedded"} ${state.view === "card" ? "is-card" : ""} ${bgSrc ? "has-bg-img" : ""}`;
@@ -2105,6 +2120,7 @@
         ${footHtml}
         ${IS_DESKTOP ? `<div class="dm-resize-grip" data-resize-grip="1" title="按住拖动等比缩放窗口大小"></div>` : ""}
         ${renderModalHtml()}`;
+      restoreTimelineScroll(timelineScroll);
       fitStandaloneLists();
     }
 
