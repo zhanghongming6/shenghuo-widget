@@ -997,7 +997,7 @@
           weatherRetryCount = 0;
           state.weather = j;
           saveJSON(WEATHER_CACHE_KEY, j);
-          render();
+          renderAfterBackgroundChange();
           if (manual) showToast(`🌤 ${j.city || city}天气已刷新`);
           return;
         }
@@ -1017,7 +1017,7 @@
         const r2 = await fetch("./api/quote", { cache: "no-store" });
         if (r2.ok) {
           const q = await r2.json();
-          if (q && q.text) { state.quote = q.text; render(); }
+          if (q && q.text) { state.quote = q.text; renderAfterBackgroundChange(); }
         }
       } catch {}
     }
@@ -1194,7 +1194,7 @@
       state.calYear = t.getFullYear();
       state.calMonth = t.getMonth() + 1;
       state.selDate = todayStr;
-      if (changed && shouldRender) render();
+      if (changed && shouldRender) renderAfterBackgroundChange();
       return changed;
     }
 
@@ -2070,6 +2070,17 @@
       fitStandaloneLists();
     }
 
+    // Timers and cross-window updates must not recreate a form the user is editing.
+    function renderAfterBackgroundChange() {
+      const type = currentModal()?.type;
+      if ((type === "edit" || type === "cat") && root.querySelector(".dm-sheet-form")) {
+        applyAppearance();
+        renderBodyOnly();
+        return;
+      }
+      render();
+    }
+
     function render() {
       const timelineScroll = timelineScrollSnapshot();
       const oldDialog = root.querySelector("[data-dm-modal]");
@@ -2781,14 +2792,14 @@
         if (typeof p.alertSound === "boolean") state.alertSound = p.alertSound;
         if ([0, 5, 15, 30].includes(Number(p.remindAheadMin))) state.remindAheadMin = Number(p.remindAheadMin);
       }
-      render();
+      renderAfterBackgroundChange();
     }
     window.addEventListener("storage", (e) => {
       if (e.key === DAYS_KEY || e.key === CATS_KEY || e.key === PREF_KEY || e.key === BG_LOCAL_KEY || e.key === "life_hub_work_cfg_v1" || e.key === "life_hub_alarms_v1" || e.key === "life_hub_alarms_runtime_v1") reloadFromStorage();
       if (e.key === CFG_KEY || e.key === CITY_KEY) fetchWeather(false);
     });
     window.addEventListener("daysmatter:changed", reloadFromStorage);
-    window.addEventListener("alarms:changed", () => { if (state.calDock === "alarm") render(); });
+    window.addEventListener("alarms:changed", () => { if (state.calDock === "alarm") renderAfterBackgroundChange(); });
 
     if (IS_DESKTOP) {
       DW.getDaysState?.().then((st) => {
@@ -2798,15 +2809,15 @@
           if (!migratedW && state.layout !== "classic" && Math.abs(Number(st.daysW) - 560) <= 4 && Math.abs(Number(st.daysH) - 516) <= 4) {
             try { localStorage.setItem("dm_migrated_w640_v1", "1"); } catch {}
             state.scale = 1;
-            DW.resizeDays?.(UNIFIED_SIZE.daysW, UNIFIED_SIZE.daysH, true).then((nst) => { state.desk = nst; render(); });
+            DW.resizeDays?.(UNIFIED_SIZE.daysW, UNIFIED_SIZE.daysH, true).then((nst) => { state.desk = nst; renderAfterBackgroundChange(); });
             return;
           }
           const detectedScale = Math.min(1.55, Math.max(0.72, Number(st.daysW) / UNIFIED_SIZE.daysW));
           if (Math.abs(detectedScale - state.scale) > 0.03) state.scale = detectedScale;
         }
-        render();
+        renderAfterBackgroundChange();
       });
-      DW.onDaysState?.((st) => { state.desk = st; render(); });
+      DW.onDaysState?.((st) => { state.desk = st; renderAfterBackgroundChange(); });
       DW.onStorageMaybeChanged?.(() => { reloadFromStorage(); fetchWeather(false); });
     }
 

@@ -137,6 +137,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
+    .ring-snooze-row[hidden] { display:none; }
     .r-btn.sm { padding: 6px 4px; font-size: 11.5px; color: #bae6fd; }
   </style>
   <link rel="stylesheet" id="ui-v2-css" href="ui-v2/design.css?v=21" />
@@ -168,7 +169,7 @@
     </div>
   </div>
 
-  <script src="alarm_engine.js?v=1"></script>
+  <script src="alarm_engine.js?v=3"></script>
   <script>
     (() => {
       "use strict";
@@ -176,7 +177,9 @@
       const DW = window.desktopWidget || null;
       const qs = new URLSearchParams(location.search);
       const id = qs.get("id") || "";
-      const stored = E.loadAlarms().find((a) => a.id === id);
+      // Desktop wrappers from earlier versions pass the legacy preview label.
+      const preview = qs.get("preview") === "1" || qs.get("label") === "预览测试响铃";
+      const stored = preview ? null : E.loadAlarms().find((a) => a.id === id);
       const alarm = stored || {
         id: id || "preview",
         icon: qs.get("icon") || "⏰",
@@ -187,6 +190,10 @@
         url: qs.get("url") || "",
       };
 
+      if (preview) {
+        document.querySelector(".ring-snooze-row").hidden = true;
+        document.getElementById("ringDoneBtn").textContent = "关闭试听";
+      }
       document.getElementById("ringStage").textContent = `⏰ ${qs.get("label") || "到点提醒"}`;
       document.getElementById("ringIcon").textContent = alarm.icon || "⏰";
       document.getElementById("ringTime").textContent = alarm.time || "--:--";

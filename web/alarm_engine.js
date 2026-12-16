@@ -263,6 +263,7 @@
   }
 
   function snooze(alarm, minutes = 10) {
+    if (!alarm?.enabled) return;
     if (!alarm || !alarm.id) return;
     const rt = loadRuntime();
     rt.snoozes = rt.snoozes.filter((s) => s.alarmId !== alarm.id);
@@ -335,7 +336,7 @@
       rtDirty = true;
       for (const s of dueSnoozes) {
         const alarm = alarms.find((a) => a.id === s.alarmId);
-        if (alarm && !rt.done[`${alarm.id}|${today}`]) {
+        if (alarm?.enabled && !rt.done[`${alarm.id}|${today}`]) {
           onTrigger({ alarm, stage: "snooze", label: `贪睡 ${s.minutes || 10} 分钟后再提醒` });
         }
       }

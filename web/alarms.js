@@ -217,6 +217,7 @@
     renderWeekdayButtons();
     syncRepeatFields(a.repeat);
     $("almModal").hidden = false;
+    f.querySelector(".alm-sheet-b").scrollTop = 0;
     setTimeout(() => f.elements.title.focus(), 40);
   }
 
@@ -227,11 +228,11 @@
   function triggerPreviewRing(alarm) {
     const target = alarm || alarms[0] || E.normalizeAlarm(E.TEMPLATES[0]);
     if (IS_DESKTOP && typeof DW.ringAlarm === "function") {
-      DW.ringAlarm({ id: target.id, title: target.title, note: target.note, icon: target.icon, time: target.time, sound: target.sound, url: target.url, stage: "due", label: "预览测试响铃" });
+      DW.ringAlarm({ id: "", title: target.title, note: target.note, icon: target.icon, time: target.time, sound: target.sound, url: target.url, stage: "preview", label: "预览测试响铃" });
       return;
     }
     const qs = new URLSearchParams({
-      id: target.id,
+      preview: "1",
       title: target.title,
       note: target.note,
       icon: target.icon,
@@ -290,6 +291,14 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const id = String(fd.get("id") || "").trim();
+      alarms = E.loadAlarms();
+      const existing = id && alarms.find((a) => a.id === id);
+      if (id && !existing) {
+        closeModal();
+        renderList();
+        toast("此闹钟已在其他窗口删除，未保存");
+        return;
+      }
       const item = E.normalizeAlarm({
         id: id || `alm-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         icon: fd.get("icon"),
@@ -305,7 +314,7 @@
         catchUp: Boolean(fd.get("catchUp")),
         url: fd.get("url"),
         note: fd.get("note"),
-        enabled: true,
+        enabled: existing ? existing.enabled : true,
       });
       activeFilter = "all";
       if (id) {
