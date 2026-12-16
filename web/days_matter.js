@@ -852,15 +852,17 @@
       if (standalone) document.documentElement.dataset.dmtheme = state.theme;
       else root.dataset.dmtheme = state.theme;
       root.dataset.dmtheme = state.theme;
-      root.dataset.bgShade = state.bgOverlay;
+      if (!standalone) root.dataset.bgShade = state.bgOverlay;
       const fontObj = FONT_MAP[state.font] || FONT_MAP.apple;
       const bgSrc = resolveBgImageSrc();
       root.style.setProperty("--g-font", fontObj.stack);
       root.style.setProperty("--g-num", fontObj.numStack);
       root.style.setProperty("--dm-bg-alpha", String(state.bgAlpha));
       root.style.setProperty("--dm-bg-blur", `${state.bgBlur}px`);
-      const scrimRgb = state.bgOverlay === "light" ? "255, 255, 255" : "8, 13, 28";
-      root.style.setProperty("--dm-scrim", bgSrc ? `rgba(${scrimRgb}, ${state.bgOverlayAlpha})` : "transparent");
+      if (!standalone) {
+        const scrimRgb = state.bgOverlay === "light" ? "255, 255, 255" : "8, 13, 28";
+        root.style.setProperty("--dm-scrim", bgSrc ? `rgba(${scrimRgb}, ${state.bgOverlayAlpha})` : "transparent");
+      }
       if (state.textColor) {
         root.style.setProperty("--g-ink", state.textColor);
         root.style.setProperty("--g-sub", `color-mix(in srgb, ${state.textColor} 84%, transparent)`);
@@ -1681,12 +1683,15 @@
           }).join("")}</div>`
         : `<div class="dm-empty">${isHistory ? "近半年内暂无已完成记录" : "当前分类下暂无待办事件，直接在下方输入添加"}</div>`;
 
+      const motto = isHistory ? "" : `<div class="dm-tl-motto">✦ 每一个截止日期，都是成长的刻度<small>到期未勾选完成的事件会自动置顶提醒</small></div>`;
+      const timeline = standalone
+        ? `<div class="dm-tl-scroll" role="region" aria-label="事件列表" tabindex="0" data-timeline-key="${esc(JSON.stringify([state.filter, state.query]))}">${rows}${motto}</div>`
+        : rows + motto;
       return `
         <div class="dm-cats">${renderCatsHtml()}</div>
         ${histBanner}
-        ${rows}
+        ${timeline}
         ${!isHistory ? `
-        <div class="dm-tl-motto">✦ 每一个截止日期，都是成长的刻度<small>到期未勾选完成的事件会自动置顶提醒</small></div>
         <form class="dm-qadd" data-qadd-form="1">
           <span style="opacity:.7">${dmLine("plus")}</span>
           <input type="text" name="title" placeholder="添加新事件（回车快速创建到当前选中日期）…" maxlength="28" />
@@ -1729,7 +1734,17 @@
       if (!m) return "";
       const hasBack = state.modalStack.length > 1;
       const closeLbl = hasBack ? "← 返回" : "关闭";
-      const closeIcon = hasBack ? "←" : "✕";
+      const closeIcon = dmLine(hasBack ? "left" : "close");
+      const dialogLabels = { day: "日历详情", flip: "事件详情", edit: m.ev?.id ? "编辑事件" : "新建事件", cat: "分类管理", settings: "外观与挂件设置", continue: "已保存日程" };
+      const label = dialogLabels[m.type] || "日历挂件";
+      const dialogAttrs = `role="dialog" aria-modal="true" aria-label="${label}" data-dm-modal="${m.type}"`;
+      const contentAttrs = `class="dm-sheet-b" tabindex="0" role="region" aria-label="${label}内容"`;
+      const head = (icon, title, sub, background, closeAction = 'data-modal-close="1"') => `
+        <div class="dm-sheet-h" style="background:${background}">
+          <span class="dm-sheet-badge">${dmLine(icon)}</span>
+          <div class="dm-sheet-heading"><b>${title}</b><small>${sub}</small></div>
+          <button type="button" class="dm-sheet-x" ${closeAction} title="${m.type === "continue" ? "回到今天" : closeLbl}">${closeIcon}</button>
+        </div>`;
       if (m.type === "day") {
         const [cy, cm, cd] = String(m.date || state.selDate).split("-").map(Number);
         const meta = getCnDayMeta(cy, cm, cd);
@@ -1762,20 +1777,17 @@
           : "";
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet">
-              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#4fa8ff,#6b63ff)">
-                <span>${esc(m.date)} ${WEEK[new Date(cy, cm - 1, cd).getDay()]}${tag}</span>
-                <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
-              </div>
-              <div class="dm-sheet-b">
+            <div class="dm-sheet" ${dialogAttrs}>
+              ${head("calendar", `${esc(m.date)} ${WEEK[new Date(cy, cm - 1, cd).getDay()]}${tag}`, "当日事件与历史记录", "linear-gradient(135deg,#4fa8ff,#6b63ff)")}
+              <div ${contentAttrs}>
                 <div style="font-size:11px;opacity:.75">农历 ${esc(meta.lunarFull || "--")}${meta.subKind !== "lunar" ? ` · ${esc(meta.sub)}` : ""}</div>
                 ${actHtml}
                 ${doneHtml}
                 ${!activeList.length && !doneList.length ? `<div class="dm-empty" style="padding:10px">当日暂无记录</div>` : ""}
-                <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
-                  <button type="button" class="dm-btn" data-modal-close="1">${closeLbl}</button>
-                  <button type="button" class="dm-btn primary" data-add-on-date="${esc(m.date)}">＋ 在此日新建</button>
-                </div>
+              </div>
+              <div class="dm-sheet-f">
+                <button type="button" class="dm-btn" data-modal-close="1">${closeLbl}</button>
+                <button type="button" class="dm-btn primary" data-add-on-date="${esc(m.date)}">＋ 在此日新建</button>
               </div>
             </div>
           </div>`;
@@ -1786,24 +1798,21 @@
         const c = calcEvent(ev), col = resolveColorObj(ev, c, state.cats);
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet">
-              <div class="dm-sheet-h" style="background:${col.grad}">
-                <span>${esc(ev.emoji || "📌")} ${esc(ev.title)}</span>
-                <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
-              </div>
-              <div class="dm-sheet-b" style="align-items:center;text-align:center;padding:18px 14px 14px">
+            <div class="dm-sheet" ${dialogAttrs}>
+              ${head("clock", `${dmDisplayIcon(ev.emoji, "pin")} ${esc(ev.title)}`, "倒计时与事件记录", col.grad)}
+              <div ${contentAttrs} style="align-items:center;text-align:center;padding:18px 14px 14px">
                 <div style="font-size:11.5px;opacity:.75">${c.rel}</div>
                 <div class="dm-sq-num" style="font-size:56px">${c.isToday ? "今天" : c.absDays}</div>
                 <div style="font-size:12px;opacity:.8;font-family:var(--g-num)">${esc(c.targetStr)} ${esc(c.weekStr)}${ev.time ? ` ${esc(ev.time)}` : ""}</div>
                 ${ev.desc ? `<div style="font-size:11.5px;opacity:.72;margin-top:2px">${esc(ev.desc)}</div>` : ""}
-                <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center">
-                  ${ev.completed
-                    ? `<button type="button" class="dm-btn success" data-ev-undone="${esc(ev.id)}">↩ 恢复为未完成</button>`
-                    : `<button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}">${dmLine("check")} 标记已完成</button>`}
-                  ${!ev.completed ? `<button type="button" class="dm-btn" data-ev-pin="${esc(ev.id)}">${ev.pinned ? "★ 已置顶" : "☆ 置顶"}</button>` : ""}
-                  <button type="button" class="dm-btn" data-ev-edit="${esc(ev.id)}">编辑</button>
-                  <button type="button" class="dm-btn danger" data-ev-del="${esc(ev.id)}">删除</button>
-                </div>
+              </div>
+              <div class="dm-sheet-f">
+                ${ev.completed
+                  ? `<button type="button" class="dm-btn success" data-ev-undone="${esc(ev.id)}">↩ 恢复为未完成</button>`
+                  : `<button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}">${dmLine("check")} 标记已完成</button>`}
+                ${!ev.completed ? `<button type="button" class="dm-btn" data-ev-pin="${esc(ev.id)}">${ev.pinned ? "★ 已置顶" : "☆ 置顶"}</button>` : ""}
+                <button type="button" class="dm-btn" data-ev-edit="${esc(ev.id)}">编辑</button>
+                <button type="button" class="dm-btn danger" data-ev-del="${esc(ev.id)}">删除</button>
               </div>
             </div>
           </div>`;
@@ -1818,32 +1827,31 @@
           PALETTE.map((p) => `<button type="button" class="dm-cbtn ${ev.color === p.id ? "active" : ""}" style="background:${p.hex}" data-pick-color="${p.id}" title="${p.name}"></button>`).join("");
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet">
-              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#4fa8ff,#7a6cff)">
-                <span>${ev.id ? "编辑事件" : "新建事件"}</span>
-                <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
-              </div>
-              <form class="dm-sheet-b" data-ev-form="1" data-icon-manual="${ev.id ? "1" : "0"}">
-                <input type="hidden" name="id" value="${esc(ev.id)}" />
-                <input type="hidden" name="color" value="${esc(ev.color || "")}" />
-                <div class="dm-f"><label>事件名称</label><input type="text" name="title" value="${esc(ev.title)}" maxlength="28" placeholder="如：产品评审 / 妈妈生日 / 体检" required /></div>
-                <div class="dm-f"><label>备注说明（可选）</label><input type="text" name="desc" value="${esc(ev.desc || "")}" maxlength="48" placeholder="如：讨论项目进度与下一步计划" /></div>
-                <div class="dm-f2">
-                  <div class="dm-f"><label>目标日期</label><input type="date" name="date" value="${esc(ev.date)}" required /></div>
-                  <div class="dm-f"><label>时间（可选）</label><input type="time" name="time" value="${esc(ev.time || "")}" /></div>
+            <div class="dm-sheet" ${dialogAttrs}>
+              ${head("pencil", label, ev.id ? "更新已有日程" : "记下一个值得等的日子", "linear-gradient(135deg,#4fa8ff,#7a6cff)")}
+              <form class="dm-sheet-form" data-ev-form="1" data-icon-manual="${ev.id ? "1" : "0"}">
+                <div ${contentAttrs}>
+                  <input type="hidden" name="id" value="${esc(ev.id)}" />
+                  <input type="hidden" name="color" value="${esc(ev.color || "")}" />
+                  <div class="dm-f"><label>事件名称</label><input type="text" name="title" value="${esc(ev.title)}" maxlength="28" placeholder="如：产品评审 / 妈妈生日 / 体检" required /></div>
+                  <div class="dm-f"><label>备注说明（可选）</label><input type="text" name="desc" value="${esc(ev.desc || "")}" maxlength="48" placeholder="如：讨论项目进度与下一步计划" /></div>
+                  <div class="dm-f2">
+                    <div class="dm-f"><label>目标日期</label><input type="date" name="date" value="${esc(ev.date)}" required /></div>
+                    <div class="dm-f"><label>时间（可选）</label><input type="time" name="time" value="${esc(ev.time || "")}" /></div>
+                  </div>
+                  <div class="dm-f2">
+                    <div class="dm-f"><label>分类</label><select name="cat">${catOpts}</select></div>
+                    <div class="dm-f"><label>重复周期</label><select name="repeat"><option value="none" ${!ev.repeat || ev.repeat === "none" ? "selected" : ""}>单次</option><option value="weekly" ${ev.repeat === "weekly" ? "selected" : ""}>每周重复</option><option value="monthly" ${ev.repeat === "monthly" ? "selected" : ""}>每月重复</option><option value="yearly" ${ev.repeat === "yearly" ? "selected" : ""}>每年重复（公历）</option><option value="lunar-yearly" ${ev.repeat === "lunar-yearly" ? "selected" : ""}>每年重复（农历）</option></select></div>
+                  </div>
+                  <div class="dm-rep-hint" data-lunar-hint="1">${ev.repeat === "lunar-yearly" ? (() => { const p = String(ev.date || "").split("-").map(Number); const lp = p.length === 3 ? getLunarParts(p[0], p[1], p[2]) : null; return lp && lp.full ? `🌙 农历重复基准：每年农历 ${esc(lp.full)}` : ""; })() : ""}</div>
+                  <div class="dm-f"><label>事件图标（点选或右侧自定义）</label>${renderIconStudioHtml(ev.emoji || defaultIc, curCol.grad, "emoji")}</div>
+                  <div class="dm-f"><label>颜色区分</label><div class="dm-palette">${dots}</div></div>
+                  <div style="display:flex;gap:14px;font-size:11.5px">
+                    <label><input type="checkbox" name="pinned" ${ev.pinned ? "checked" : ""} /> 置顶</label>
+                    <label><input type="checkbox" name="remind" ${ev.remind !== false ? "checked" : ""} /> 到期提醒</label>
+                  </div>
                 </div>
-                <div class="dm-f2">
-                  <div class="dm-f"><label>分类</label><select name="cat">${catOpts}</select></div>
-                  <div class="dm-f"><label>重复周期</label><select name="repeat"><option value="none" ${!ev.repeat || ev.repeat === "none" ? "selected" : ""}>单次</option><option value="weekly" ${ev.repeat === "weekly" ? "selected" : ""}>每周重复</option><option value="monthly" ${ev.repeat === "monthly" ? "selected" : ""}>每月重复</option><option value="yearly" ${ev.repeat === "yearly" ? "selected" : ""}>每年重复（公历）</option><option value="lunar-yearly" ${ev.repeat === "lunar-yearly" ? "selected" : ""}>每年重复（农历）</option></select></div>
-                </div>
-                <div class="dm-rep-hint" data-lunar-hint="1">${ev.repeat === "lunar-yearly" ? (() => { const p = String(ev.date || "").split("-").map(Number); const lp = p.length === 3 ? getLunarParts(p[0], p[1], p[2]) : null; return lp && lp.full ? `🌙 农历重复基准：每年农历 ${esc(lp.full)}` : ""; })() : ""}</div>
-                <div class="dm-f"><label>事件图标（点选或右侧自定义）</label>${renderIconStudioHtml(ev.emoji || defaultIc, curCol.grad, "emoji")}</div>
-                <div class="dm-f"><label>颜色区分</label><div class="dm-palette">${dots}</div></div>
-                <div style="display:flex;gap:14px;font-size:11.5px">
-                  <label><input type="checkbox" name="pinned" ${ev.pinned ? "checked" : ""} /> 置顶</label>
-                  <label><input type="checkbox" name="remind" ${ev.remind !== false ? "checked" : ""} /> 到期提醒</label>
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:2px">
+                <div class="dm-sheet-f">
                   <button type="button" class="dm-btn" data-modal-close="1">${hasBack ? "← 返回" : "取消"}</button>
                   <button type="submit" class="dm-btn primary">保存</button>
                 </div>
@@ -1859,18 +1867,17 @@
           : "";
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet">
-              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#2dd4bf,#38bdf8)">
-                <span>分类管理</span>
-                <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
-              </div>
-              <form class="dm-sheet-b" data-cat-form="1">
-                <input type="hidden" name="color" value="blue" />
-                ${existingHtml}
-                <div class="dm-f"><label>新建分类名称</label><input type="text" name="name" maxlength="10" placeholder="如：旅行 / 考试 / 健身" required /></div>
-                <div class="dm-f"><label>分类默认图标</label>${renderIconStudioHtml("🎯", COLOR_MAP.blue.grad, "icon")}</div>
-                <div class="dm-f"><label>分类默认颜色</label><div class="dm-palette">${dots}</div></div>
-                <div style="display:flex;justify-content:flex-end;gap:6px">
+            <div class="dm-sheet" ${dialogAttrs}>
+              ${head("tag", label, "管理默认图标和颜色", "linear-gradient(135deg,#2dd4bf,#38bdf8)")}
+              <form class="dm-sheet-form" data-cat-form="1">
+                <div ${contentAttrs}>
+                  <input type="hidden" name="color" value="blue" />
+                  ${existingHtml}
+                  <div class="dm-f"><label>新建分类名称</label><input type="text" name="name" maxlength="10" placeholder="如：旅行 / 考试 / 健身" required /></div>
+                  <div class="dm-f"><label>分类默认图标</label>${renderIconStudioHtml("🎯", COLOR_MAP.blue.grad, "icon")}</div>
+                  <div class="dm-f"><label>分类默认颜色</label><div class="dm-palette">${dots}</div></div>
+                </div>
+                <div class="dm-sheet-f">
                   <button type="button" class="dm-btn" data-modal-close="1">${closeLbl}</button>
                   <button type="submit" class="dm-btn primary">添加分类</button>
                 </div>
@@ -1895,12 +1902,9 @@
         ).join("") + `<input type="color" value="${state.textColor || "#ffffff"}" data-dm-tcolor-pick="1" title="自定义文字颜色" style="width:24px;height:22px;padding:0;border:none;background:transparent;cursor:pointer" />`;
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet">
-              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#475569,#334155)">
-                <span>外观与挂件设置</span>
-                <button type="button" class="dm-sheet-x" data-modal-close="1" title="${closeLbl}">${closeIcon}</button>
-              </div>
-              <div class="dm-sheet-b">
+            <div class="dm-sheet" ${dialogAttrs}>
+              ${head("settings", label, "主题、挂件与提醒选项", "linear-gradient(135deg,#475569,#334155)")}
+              <div ${contentAttrs}>
                 <div class="dm-f"><label>日历页布局（双区平分 / 长清单可一次显示 7~9 条事件）</label><div class="dm-set-grid">${layoutBtns}</div></div>
                 <div class="dm-f"><label>日历下方拓展卡（填补双区/长清单左侧留白）</label><div class="dm-set-grid">${dockBtns}</div></div>
                 <div class="dm-f"><label>主题风格</label><div class="dm-set-grid">${themeBtns}</div></div>
@@ -1915,7 +1919,7 @@
                     <button type="button" class="dm-btn" data-bg-url-apply="1" style="padding:4px 8px;font-size:11px">应用</button>
                   </div>
                 </div>
-                ${bgSrc ? `
+                ${bgSrc && !standalone ? `
                 <div class="dm-f"><label>背景图遮罩深浅（提升文字对比度）</label>
                   <div style="display:flex;gap:6px">
                     <button type="button" class="dm-set-pill ${state.bgOverlay === "dark" ? "active" : ""}" data-bg-shade="dark">🌙 暗色遮罩（配浅字）</button>
@@ -1924,8 +1928,8 @@
                 </div>
                 <div class="dm-f2">
                   <div class="dm-f"><label>遮罩浓度：<span id="dmScrimVal">${scrimA}%</span></label><input type="range" min="0" max="0.92" step="0.04" value="${state.bgOverlayAlpha}" data-bg-scrim-a="1" /></div>
-                  <div class="dm-f"><label>背景模糊：<span id="dmBlurVal">${state.bgBlur}px</span></label><input type="range" min="0" max="16" step="1" value="${state.bgBlur}" data-bg-blur="1" /></div>
                 </div>` : ""}
+                ${bgSrc ? `<div class="dm-f"><label>背景模糊：<span id="dmBlurVal">${state.bgBlur}px</span></label><input type="range" min="0" max="16" step="1" value="${state.bgBlur}" data-bg-blur="1" /></div>` : ""}
                 <div class="dm-f2">
                   <div class="dm-f"><label>背景透明度：<span id="dmBgAVal">${bgA}%</span></label><input type="range" min="0.15" max="1" step="0.05" value="${state.bgAlpha}" data-bg-alpha="1" /></div>
                   ${IS_DESKTOP ? `<div class="dm-f"><label>整体不透明：<span id="dmOpVal">${op}%</span></label><input type="range" min="0.4" max="1" step="0.05" value="${d.daysOpacity ?? 0.96}" data-desk-op="1" /></div>` : `<div></div>`}
@@ -1956,25 +1960,22 @@
                     ${[0, 5, 15, 30].map((m) => `<button type="button" class="dm-set-pill ${state.remindAheadMin === m ? "active" : ""}" data-dm-ahead="${m}">${m === 0 ? "仅准点" : `提前${m}分`}</button>`).join("")}
                   </div>
                 </div>
-                <div style="display:flex;justify-content:flex-end"><button type="button" class="dm-btn primary" data-modal-close="1">完成</button></div>
               </div>
+              <div class="dm-sheet-f"><button type="button" class="dm-btn primary" data-modal-close="1">完成</button></div>
             </div>
           </div>`;
       }
       if (m.type === "continue") {
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet is-mini">
-              <div class="dm-sheet-h" style="background:linear-gradient(135deg,#0ea5e9,#2563eb)">
-                <span>✓ 已保存日程</span>
-                <button type="button" class="dm-sheet-x" data-continue-today="1" title="回到今天">✕</button>
-              </div>
-              <div class="dm-sheet-b">
+            <div class="dm-sheet is-mini" ${dialogAttrs}>
+              ${head("check", label, "选择接下来要做什么", "linear-gradient(135deg,#0ea5e9,#2563eb)", 'data-continue-today="1"')}
+              <div ${contentAttrs}>
                 <div class="dm-cont-msg">已保存「<b>${esc(m.title)}</b>」（${esc(m.date)}），是否继续在 <b>${esc(m.ymLabel)}</b> 添加其他事件？</div>
-                <div class="dm-cont-acts">
-                  <button type="button" class="dm-btn" data-continue-today="1">完成并回到今天</button>
-                  <button type="button" class="dm-btn primary" data-continue-add="1">继续在本月添加</button>
-                </div>
+              </div>
+              <div class="dm-sheet-f">
+                <button type="button" class="dm-btn" data-continue-today="1">完成并回到今天</button>
+                <button type="button" class="dm-btn primary" data-continue-add="1">继续在本月添加</button>
               </div>
             </div>
           </div>`;
@@ -1986,13 +1987,12 @@
     const displayPage = Object.create(null);
     function fitStandaloneLists() {
       if (!standalone) return;
-      const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"], [".dm-tl", ".dm-tl-row"]];
+      const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"]];
       for (const [selector, rowSelector] of specs) {
         const list = root.querySelector(selector);
         if (!list) continue;
         const rows = Array.from(list.querySelectorAll(":scope > " + rowSelector));
         if (!rows.length) continue;
-        const key = selector === ".dm-tl" ? selector + ":" + state.filter : selector;
         let pager = list.nextElementSibling;
         if (!pager?.classList.contains("dm-fit-pager")) {
           pager = document.createElement("div");
@@ -2024,14 +2024,14 @@
         pager.innerHTML = `<button type="button" class="dm-ibtn" aria-label="上一页" title="上一页">${dmLine("left")}</button><span aria-live="polite"></span><button type="button" class="dm-ibtn" aria-label="下一页" title="下一页">${dmLine("right")}</button>`;
         const pages = pagesFor(list.getBoundingClientRect().height);
         const [prev, label, next] = pager.children;
-        let page = Math.min(displayPage[key] || 0, pages.length - 1);
+        let page = Math.min(displayPage[selector] || 0, pages.length - 1);
         function show() {
           const visible = new Set(pages[page]);
           rows.forEach((row) => { row.hidden = !visible.has(row); });
           label.textContent = (page + 1) + " / " + pages.length;
           prev.disabled = page === 0;
           next.disabled = page === pages.length - 1;
-          displayPage[key] = page;
+          displayPage[selector] = page;
         }
         prev.onclick = () => { if (page > 0) { page--; show(); } };
         next.onclick = () => { if (page < pages.length - 1) { page++; show(); } };
@@ -2048,15 +2048,30 @@
       return renderCalendarBoardHtml();
     }
 
+    function timelineScrollSnapshot() {
+      const list = root.querySelector(".dm-tl-scroll");
+      return list && { key: list.dataset.timelineKey, top: list.scrollTop };
+    }
+
+    function restoreTimelineScroll(snapshot) {
+      const list = root.querySelector(".dm-tl-scroll");
+      if (list && snapshot && list.dataset.timelineKey === snapshot.key) list.scrollTop = snapshot.top;
+    }
+
     function renderBodyOnly() {
       const bodyEl = root.querySelector(".dm-body");
       if (!bodyEl) { render(); return; }
+      const timelineScroll = timelineScrollSnapshot();
       bodyEl.className = `dm-body ${state.view === "calendar" ? "is-cal-view" : ""}`;
       bodyEl.innerHTML = renderCurrentMainHtml();
+      restoreTimelineScroll(timelineScroll);
       fitStandaloneLists();
     }
 
     function render() {
+      const timelineScroll = timelineScrollSnapshot();
+      const oldDialog = root.querySelector("[data-dm-modal]");
+      const dialogScroll = oldDialog?.querySelector(".dm-sheet-b")?.scrollTop || 0;
       applyAppearance();
       const bgSrc = resolveBgImageSrc();
       root.className = `dm-root ${standalone ? "" : "dm-embedded"} ${state.view === "card" ? "is-card" : ""} ${bgSrc ? "has-bg-img" : ""}`;
@@ -2079,7 +2094,7 @@
           </div>`;
       const bgLayerHtml = `<div class="dm-bg-layer">
             <div class="dm-bg-grad"></div>
-            ${bgSrc ? `<div class="dm-bg-img" style="background-image:url('${esc(bgSrc)}')"></div><div class="dm-bg-scrim"></div>` : ""}
+            ${bgSrc ? `<div class="dm-bg-img" style="background-image:url('${esc(bgSrc)}')"></div>${standalone ? "" : '<div class="dm-bg-scrim"></div>'}` : ""}
           </div>`;
 
       root.innerHTML = `
@@ -2105,6 +2120,11 @@
         ${footHtml}
         ${IS_DESKTOP ? `<div class="dm-resize-grip" data-resize-grip="1" title="按住拖动等比缩放窗口大小"></div>` : ""}
         ${renderModalHtml()}`;
+      const nextDialog = root.querySelector("[data-dm-modal]");
+      if (dialogScroll && nextDialog && nextDialog.dataset.dmModal === oldDialog?.dataset.dmModal) {
+        nextDialog.querySelector(".dm-sheet-b").scrollTop = dialogScroll;
+      }
+      restoreTimelineScroll(timelineScroll);
       fitStandaloneLists();
     }
 
