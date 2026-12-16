@@ -8,13 +8,15 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="stylesheet" href="wallpaper.css?v=2" />
   <link rel="stylesheet" id="ui-v2-css" href="ui-v2/design.css?v=21" />
+  <link rel="stylesheet" href="ui-v2/widget-surfaces.css?v=1" />
+  <link rel="stylesheet" href="ui-v2/studio-pages.css?v=1" />
   <script src="ui-v2/version.js?v=1"></script>
 </head>
 <body>
   <div class="wp-app">
     <header class="wp-head">
       <div class="wp-brand">
-        <span class="wp-logo"><svg class="ui-glyph" style="display:none" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#palette"/></svg><span class="ui-original">🎨</span></span>
+        <span class="wp-logo"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#gallery"/></svg><span class="studio-original">🎨</span></span>
         <div>
           <h1>壁纸工坊 <span class="wp-badge">ENGINE</span></h1>
           <p id="wpStatusText">4K 高清静态壁纸 + 实时动态桌面引擎</p>
@@ -25,9 +27,9 @@
         <button type="button" id="wpSearchBtn">搜索</button>
       </div>
       <div class="wp-head-acts">
-        <button type="button" class="wp-btn primary" id="wpRandomBtn" title="一键随机切换 4K 高清桌面壁纸 (Alt+Shift+P)">🎲 一键换壁纸</button>
-        <button type="button" class="wp-btn" id="wpLocalBtn" title="导入本地图片或 MP4/WebM 视频作为桌面壁纸">📁 本地图片/视频</button>
-        <button type="button" class="wp-btn danger" id="wpStopLiveBtn" hidden title="关闭动态壁纸并还原静态桌面壁纸">⏹ 停动态</button>
+        <button type="button" class="wp-btn primary" id="wpRandomBtn" title="一键随机切换 4K 高清桌面壁纸 (Alt+Shift+P)"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#shuffle"/></svg><span class="studio-original">🎲</span> 一键换壁纸</button>
+        <button type="button" class="wp-btn" id="wpLocalBtn" title="导入本地图片或 MP4/WebM 视频作为桌面壁纸"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#folder"/></svg><span class="studio-original">📁</span> 本地图片/视频</button>
+        <button type="button" class="wp-btn danger" id="wpStopLiveBtn" hidden title="关闭动态壁纸并还原静态桌面壁纸"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#stop"/></svg><span class="studio-original">⏹</span> 停动态</button>
       </div>
     </header>
 
@@ -37,7 +39,7 @@
 
     <div class="wp-ctrl-strip">
       <div class="wp-ctrl-group">
-        <label>🔄 定时自动换壁纸</label>
+        <label><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#timer"/></svg><span class="studio-original">🔄</span> 定时自动换壁纸</label>
         <select id="wpAutoMin">
           <option value="0">关闭</option>
           <option value="15">每 15 分钟</option>
@@ -47,7 +49,7 @@
         </select>
       </div>
       <div class="wp-ctrl-group">
-        <label>📐 静态适应</label>
+        <label><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#frame"/></svg><span class="studio-original">📐</span> 静态适应</label>
         <select id="wpFitMode">
           <option value="fill">填充（推荐）</option>
           <option value="fit">适应</option>
@@ -56,7 +58,7 @@
         </select>
       </div>
       <div class="wp-ctrl-group">
-        <label>⚡ 动态速度</label>
+        <label><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#bolt"/></svg><span class="studio-original">⚡</span> 动态速度</label>
         <select id="wpLiveSpeed">
           <option value="0.6">舒缓 0.6x</option>
           <option value="1" selected>标准 1.0x</option>
@@ -88,10 +90,10 @@
         <div class="wp-modal-title" id="wpPrevTitle">预览</div>
         <div class="wp-modal-acts">
           <button type="button" class="wp-btn primary" id="wpPrevApply">设为桌面壁纸</button>
-          <button type="button" class="wp-btn" id="wpPrevDownload" title="下载 4K 高清原图到本地">⬇️ 下载原图</button>
-          <button type="button" class="wp-btn" id="wpPrevCopy" title="复制原图直链">🔗 复制链接</button>
+          <button type="button" class="wp-btn" id="wpPrevDownload" title="下载 4K 高清原图到本地"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#download"/></svg><span class="studio-original">⬇️</span> 下载原图</button>
+          <button type="button" class="wp-btn" id="wpPrevCopy" title="复制原图直链"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#link"/></svg><span class="studio-original">🔗</span> 复制链接</button>
           <button type="button" class="wp-btn" id="wpPrevFav">❤️ 收藏</button>
-          <button type="button" class="wp-btn" id="wpPrevClose">✕ 关闭</button>
+          <button type="button" class="wp-btn" id="wpPrevClose"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#close"/></svg><span class="studio-original">✕</span> 关闭</button>
         </div>
       </div>
       <div class="wp-modal-stage" id="wpPrevStage"></div>
@@ -101,6 +103,7 @@
   <div class="wp-toast" id="wpToast" hidden></div>
 
   <script src="guard.js?v=7"></script>
-  <script src="wallpaper.js?v=2"></script>
+  <script src="ui-v2/studio-icons.js?v=1"></script>
+  <script src="wallpaper.js?v=3"></script>
 </body>
 </html>

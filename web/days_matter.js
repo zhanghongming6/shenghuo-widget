@@ -579,7 +579,7 @@
     return "济南";
   }
 
-  const THEMES = [
+  const BASE_THEMES = [
     { id: "dark", label: "🌌 深空玻璃" },
     { id: "light", label: "☀️ 浅色磨砂" },
     { id: "aurora", label: "🌿 翡翠极光" },
@@ -639,6 +639,13 @@
 
   function mount(container, opts = {}) {
     const standalone = Boolean(opts.standalone);
+    const journal = standalone && document.documentElement.dataset.uiVersion === "modern";
+    const THEMES = journal ? [
+      { id: "paper", label: "米白手账" },
+      { id: "mist", label: "湖蓝薄雾" },
+      { id: "night", label: "墨绿夜读" },
+      ...BASE_THEMES,
+    ] : BASE_THEMES;
     const DW = window.desktopWidget || null;
     const IS_DESKTOP = Boolean(standalone && DW && DW.isDesktop);
     if (standalone && !IS_DESKTOP) document.body.classList.add("dm-browser-preview");
@@ -653,7 +660,7 @@
     }
     const pref = {
       view: "calendar",
-      theme: "dark",
+      theme: journal ? "paper" : "dark",
       font: "apple",
       bgImage: "",
       bgAlpha: 0.94,
