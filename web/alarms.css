@@ -361,8 +361,10 @@ button, input, select { font: inherit; color: inherit; }
 }
 .alm-sheet {
   width: min(500px, 100%);
-  max-height: 92vh;
-  overflow-y: auto;
+  max-height: min(92vh, calc(100vh - 32px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
   background: #101728;
   border: 1px solid rgba(148, 163, 184, 0.26);
   border-radius: 15px;
@@ -387,6 +389,9 @@ button, input, select { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .alm-sheet-b {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -422,7 +427,13 @@ button, input, select { font: inherit; color: inherit; }
 .alm-wk-btn.active { background: var(--accent); border-color: var(--accent); color: #0b101d; }
 .alm-chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--sub); padding-bottom: 6px; }
 .alm-chk input { accent-color: var(--accent); margin: 0; }
-.alm-sheet-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.alm-sheet-f {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+}
 
 .alm-toast {
   position: fixed;
