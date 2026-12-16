@@ -1777,3 +1777,80 @@ html[data-ui-version="modern"][data-surface="days"] .dm-root:is([data-dmtheme="p
     & .dm-split-left .dm-dcell {height:38px}
   }
 }
+
+/* Size the real desktop panel rather than scrolling an oversized calendar. */
+html[data-surface="days"] body.dm-browser-preview #dmMount { height:min(516px,100%); }
+html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
+  & .dm-body {overflow:clip;container-type:size;padding:7px 10px;gap:6px}
+  & :is(.dm-foot,.dm-head) { flex-shrink:0 }
+  & .dm-foot {padding-block:0}
+  & .dm-fbtn {display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  & .dm-fbtn:not(:last-child) {border-inline-end:1px solid var(--g-line)}
+  & .dm-board {flex:1;min-height:0;min-width:0}
+  & .dm-board.is-layout-split {min-height:0;height:100%;gap:6px;flex:1}
+  & :is(.dm-split-cols,.dm-board.is-layout-side) {
+    display:grid;
+    grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+    gap:6px 8px;
+  }
+  & :is(.dm-split-left,.dm-side-left) {display:contents}
+  & .dm-side-head {grid-area:1/1}
+  & :is(.dm-split-left,.dm-side-left) > .dm-cal-block {grid-area:2/1/4/2;min-height:0;align-self:stretch}
+  & .dm-split-left > .dm-cal-block {grid-row:1/4}
+  & :is(.dm-split-right,.dm-side-right) {grid-area:1/2/3/3;order:initial;min-height:0;max-height:none}
+  & :is(.dm-split-left,.dm-side-left) > .dm-cal-dock {
+    grid-area:3/2;margin:0;min-height:0;max-height:54cqh;overflow:visible;padding:6px;gap:4px;
+  }
+  & :is(.dm-cal-top,.dm-cal-wk,.dm-sec-h,.dm-dock-h,.dm-dock-foot,.dm-qadd,.dm-tl-motto,.dm-hist-note) {flex-shrink:0}
+  & .dm-cal-top {margin-bottom:2px}
+  & .dm-cal-grid {flex:1;min-height:0;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(20px,1fr)}
+  & .dm-dcell {height:auto;min-height:0;gap:0;padding:0}
+  & .dm-dsub {font-size:9px}
+  & .dm-up-wrap {padding:6px;min-height:0}
+  & :is(.dm-up-list,.dm-dock-alm-list,.dm-tl) {overflow:clip;min-height:0;flex:1}
+  & .dm-dock-alm-list {min-height:min(39px,14cqh)}
+  & .dm-cal-dock.is-alarm:has(.dm-dock-alm-row:nth-child(3)) {height:clamp(102px,40cqh,148px)}
+  & .dm-tl {gap:5px}
+  & .dm-cats {flex-wrap:wrap;overflow:visible;gap:3px}
+  & .dm-cat {padding:2px 6px}
+  & .dm-tl-date {display:flex;align-items:center;gap:3px}
+  & :is(.dm-up-item,.dm-dock-alm-row,.dm-tl-row) {flex:none}
+  & :is(.dm-up-item,.dm-dock-alm-row,.dm-tl-row,.dm-fit-pager)[hidden] {display:none}
+  & .dm-up-title {white-space:normal;overflow-wrap:anywhere}
+  & .dm-up-desc {overflow-wrap:anywhere}
+  & .dm-resize-grip {bottom:1px;right:1px;width:12px;height:12px}
+  & .dm-sq {min-height:0;gap:5px;padding-block:4px}
+  & .dm-sq-num {font-size:clamp(35px,19cqh,82px);box-sizing:border-box}
+  & .dm-sq-tag {max-width:100%;overflow-wrap:anywhere}
+  & .dm-qadd input {min-width:0}
+}
+.dm-inline-icon {display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.12em}
+:is(.dm-ibtn,.dm-logo,.dm-up-ic,.dm-tl-ic) > .dm-inline-icon {width:15px;height:15px}
+.dm-fit-pager {display:flex;align-items:center;justify-content:center;gap:7px;flex:none;font-size:10px;color:var(--g-sub)}
+.dm-fit-pager .dm-ibtn {width:18px;height:18px}
+.dm-fit-pager .dm-ibtn:disabled {opacity:.35;cursor:default}
+@media (max-height:435px) {
+  html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
+    & .dm-head {padding-block:4px;min-height:37px}
+    & .dm-foot .dm-fbtn {padding-block:4px}
+    & .dm-body {padding-block:5px;gap:4px}
+    & .dm-cal-grid {gap:1px}
+    & .dm-dnum {font-size:13px}
+    & .dm-dsub {font-size:8px}
+    & .dm-tl-card {padding-block:5px}
+    & .dm-dock-kpis {gap:3px}
+  }
+}
+@media (max-width:465px) {
+  html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
+    & .dm-body {padding-inline:6px}
+    & .dm-head {gap:4px;padding-inline:7px}
+    & .dm-seg button {padding-inline:5px}
+    & .dm-up-item {padding-inline:4px;gap:3px;flex-wrap:wrap}
+    & .dm-up-mid {min-width:54px}
+    & .dm-up-title {font-size:11px}
+    & .dm-sec-h {font-size:10px}
+    & .dm-dock-kpi {padding-inline:2px}
+  }
+}

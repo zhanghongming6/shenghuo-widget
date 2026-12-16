@@ -637,6 +637,87 @@
     });
   }
 
+  const DM_LINE = Object.freeze({
+    "calendar": "<rect x=\"4\" y=\"6\" width=\"16\" height=\"14\" rx=\"3\"/><path d=\"M8 4v4m8-4v4M4 11h16m-12 4h.01m4 0h.01m4 0h.01\"/>",
+    "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"5.5\"/><path d=\"m15 15 4 4\"/>",
+    "settings": "<path d=\"M4 7h6m4 0h6M4 17h10m4 0h2\"/><circle cx=\"12\" cy=\"7\" r=\"2\"/><circle cx=\"16\" cy=\"17\" r=\"2\"/>",
+    "minus": "<path d=\"M5 12h14\"/>",
+    "plus": "<path d=\"M5 12h14m-7-7v14\"/>",
+    "check": "<path d=\"m6 12 4 4 8-8\"/>",
+    "tag": "<path d=\"M4 5h8l7 7-7 7-8-8V5Z\"/><circle cx=\"8\" cy=\"9\" r=\"1\"/>",
+    "cloud": "<path d=\"M7 18a4 4 0 1 1 1-8 5 5 0 0 1 9 2 3 3 0 1 1 1 6Z\"/>",
+    "bell": "<path d=\"M6 16h12l-1.5-2.5V9a4.5 4.5 0 0 0-9 0v4.5L6 16Zm4 3h4\"/>",
+    "swap": "<path d=\"M4 8h15m-3-3 3 3-3 3M20 16H5m3-3-3 3 3 3\"/>",
+    "pencil": "<path d=\"m4 16 11-11 4 4-11 11H4zM13 7l4 4\"/>",
+    "refresh": "<path d=\"M19 8a8 8 0 1 0 1 7m-1-11v4h-4\"/>",
+    "left": "<path d=\"m14 6-6 6 6 6\"/>",
+    "right": "<path d=\"m10 6 6 6-6 6\"/>",
+    "close": "<path d=\"m6 6 12 12M18 6 6 18\"/>",
+    "clock": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v5l3 2\"/>",
+    "fire": "<path d=\"M12 3c2 4 6 7 6 12a6 6 0 0 1-12 0c0-3 2-5 4-7 0 2 1 3 2 3s2-3 0-8Z\"/>",
+    "pin": "<path d=\"m8 5 11 4-5 3-2 6-5-5 5-2 2-4M7 15l-3 5\"/>",
+    "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19\"/>",
+    "rain": "<path d=\"M6 15a4 4 0 1 1 2-7 4.5 4.5 0 0 1 8.5 2A2.5 2.5 0 1 1 17 15H6Zm2 3-1 2m6-2-1 2m6-2-1 2\"/>",
+    "file": "<path d=\"M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6\"/>",
+  });
+  const DM_LINE_GLYPHS = Object.freeze({
+    "📅": "calendar",
+    "📆": "calendar",
+    "📌": "pin",
+    "🔍": "search",
+    "🔎": "search",
+    "⚙": "settings",
+    "☁": "cloud",
+    "🔔": "bell",
+    "⏰": "bell",
+    "✓": "check",
+    "✔": "check",
+    "×": "close",
+    "−": "minus",
+    "–": "minus",
+    "—": "minus",
+    "＋": "plus",
+    "⊕": "plus",
+    "↻": "refresh",
+    "⇄": "swap",
+    "⇆": "swap",
+    "⇌": "swap",
+    "‹": "left",
+    "›": "right",
+    "✎": "pencil",
+    "📁": "tag",
+    "🗂": "tag",
+    "▱": "tag",
+    "🔥": "fire",
+    "★": "pin",
+    "🌤": "cloud",
+    "☀": "sun",
+    "☀️": "sun",
+    "🌧": "rain",
+    "🌧️": "rain",
+    "⛅": "cloud",
+    "☁️": "cloud",
+    "📄": "file",
+    "📋": "file",
+    "🗓": "calendar",
+    "🗓️": "calendar",
+    "⏱": "clock",
+    "⏱️": "clock",
+    "🔁": "swap",
+    "🗂️": "tag",
+  });
+  function dmLine(name) {
+    const body = Object.hasOwn(DM_LINE, name) ? DM_LINE[name] : "";
+    return body ? `<svg class="dm-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>` : "";
+  }
+  function dmDisplayIcon(glyph, fallback) {
+    if (!glyph) return dmLine(fallback);
+    return Object.hasOwn(DM_LINE_GLYPHS, glyph) ? dmLine(DM_LINE_GLYPHS[glyph]) : esc(glyph);
+  }
+  function dmWeather(glyph) {
+    return dmLine(DM_LINE_GLYPHS[glyph] || "cloud");
+  }
+
   function mount(container, opts = {}) {
     const standalone = Boolean(opts.standalone);
     const journal = standalone && document.documentElement.dataset.uiVersion === "modern";
@@ -1119,7 +1200,7 @@
       if (state.calDock === "none") return "";
       const now = new Date();
       const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const switchBtn = `<button type="button" class="dm-dock-sw" data-dock-cycle="1" title="切换下方拓展卡片">⇄</button>`;
+      const switchBtn = `<button type="button" class="dm-dock-sw" data-dock-cycle="1" title="切换下方拓展卡片">${dmLine("swap")}</button>`;
 
       // Helper: next upcoming statutory holidays from CN_OFF_RANGES
       const getUpcomingHols = (limit = 2) => {
@@ -1162,7 +1243,7 @@
           return `
             <div class="dm-cal-dock is-alarm">
               <div class="dm-dock-h">
-                <span class="dm-dock-title">⏰ <b>闹钟提醒</b></span>
+                <span class="dm-dock-title">${dmLine("bell")} <b>闹钟提醒</b></span>
                 ${manageBtn}
                 ${switchBtn}
               </div>
@@ -1183,16 +1264,16 @@
               <div class="dm-dock-alm-top">
                 <span class="dm-dock-alm-tm">${esc(a.time)}</span>
                 <span class="dm-dock-alm-cd">${esc(shortCd)}</span>
-                ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">✓</button>` : ""}
+                ${a.enabled && !done ? `<button type="button" class="dm-dock-alm-ok" data-dock-alm-done="${esc(a.id)}" title="打卡完成今日提醒">${dmLine("check")}</button>` : ""}
               </div>
-              <div class="dm-dock-alm-title">${esc(a.icon || "⏰")} ${esc(a.title)}</div>
+              <div class="dm-dock-alm-title">${dmDisplayIcon(a.icon, "bell")} ${esc(a.title)}</div>
             </div>`;
         }).join("");
 
         return `
           <div class="dm-cal-dock is-alarm">
             <div class="dm-dock-h">
-              <span class="dm-dock-title">⏰ <b>闹钟提醒</b></span>
+              <span class="dm-dock-title">${dmLine("bell")} <b>闹钟提醒</b></span>
               ${manageBtn}
               ${switchBtn}
             </div>
@@ -1334,7 +1415,7 @@
       return `
         <div class="dm-cal-dock">
           <div class="dm-dock-h">
-            <span class="dm-dock-title">📌 <b>${sm}月${sd}日</b> ${WEEK[dow]} · 农历${esc(meta.lunarFull || meta.sub)}${badge}</span>
+            <span class="dm-dock-title">${dmLine("pin")} <b>${sm}月${sd}日</b> ${WEEK[dow]} · 农历${esc(meta.lunarFull || meta.sub)}${badge}</span>
             ${evs.length ? `<span class="dm-dock-cnt">${evs.length}项</span>` : ""}
             ${switchBtn}
           </div>
@@ -1396,13 +1477,13 @@
               : `<small>剩</small><b class="dm-up-num">${c.absDays}</b><small>天</small>`;
             return `
               <div class="dm-up-item ${c.isDue ? "is-due" : ""}" data-open-id="${esc(ev.id)}">
-                <div class="dm-up-ic" style="background:${col.grad}">${esc(ev.emoji || "📌")}</div>
+                <div class="dm-up-ic" style="background:${col.grad}">${dmDisplayIcon(ev.emoji, "calendar")}</div>
                 <div class="dm-up-mid">
                   <div class="dm-up-title">${esc(ev.title)}${ev.time ? `<span>${esc(ev.time)}</span>` : ""}${c.isDue ? `<span class="dm-due-tag">置顶</span>` : ""}</div>
                   <div class="dm-up-desc">${esc(ev.desc || `${c.targetStr} ${c.weekStr}`)}</div>
                 </div>
                 <span class="dm-up-pill ${urgencyCls}" style="border-color:${col.hex}66">${pillHtml}</span>
-                <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成（存至日历保留半年）">✓</button>
+                <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成（存至日历保留半年）">${dmLine("check")}</button>
               </div>`;
           }).join("")
         : `<div class="dm-empty" style="padding:10px">暂无待办事件，点下方「新建事件」添加</div>`;
@@ -1416,7 +1497,7 @@
         <div class="dm-weather-box">
           <div class="dm-weather-top">
             <div class="dm-weather-left">
-              <div class="dm-weather-ic">${w ? weatherEmoji(w.icon, w.text) : "🌤"}</div>
+              <div class="dm-weather-ic">${dmWeather(w ? weatherEmoji(w.icon, w.text) : "🌤")}</div>
               <div class="dm-weather-txt">${esc(w ? w.text : "加载中")}</div>
               <div class="dm-weather-temp">${w && w.temp != null ? `${Math.round(w.temp)}°C` : "--"}</div>
             </div>
@@ -1429,7 +1510,7 @@
           </div>
           <div class="dm-weather-foot">
             <span>${wUpd ? `${wUpd} 实时` : "自动更新"}</span>
-            <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">↻ 刷新</button>
+            <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">${dmLine("refresh")} 刷新</button>
           </div>
         </div>`;
 
@@ -1440,9 +1521,9 @@
           <div class="dm-cal-top">
             <span class="dm-cal-label">${y}年 ${m}月</span>
             <div class="dm-cal-nav">
-              <button type="button" class="dm-ibtn" data-cal-nav="-1" title="上个月">‹</button>
+              <button type="button" class="dm-ibtn" data-cal-nav="-1" title="上个月">${dmLine("left")}</button>
               <button type="button" class="dm-ibtn" data-cal-nav="0" title="回到今天" style="width:auto;padding:0 7px;font-size:11px">今</button>
-              <button type="button" class="dm-ibtn" data-cal-nav="1" title="下个月">›</button>
+              <button type="button" class="dm-ibtn" data-cal-nav="1" title="下个月">${dmLine("right")}</button>
             </div>
           </div>
           <div class="dm-cal-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
@@ -1458,10 +1539,10 @@
         </div>`;
       const compactWeatherHtml = `
         <div class="dm-mini-weather">
-          <span class="dm-mw-ic">${w ? weatherEmoji(w.icon, w.text) : "🌤"}</span>
+          <span class="dm-mw-ic">${dmWeather(w ? weatherEmoji(w.icon, w.text) : "🌤")}</span>
           <span class="dm-mw-temp">${w && w.temp != null ? `${Math.round(w.temp)}°` : "--"}</span>
           <span class="dm-mw-meta">${esc(wCity)} · ${esc(w ? w.text : "加载中")}${hiLo ? ` ${hiLo}` : ""}${aqiTxt !== "--" ? ` · ${esc(aqiTxt)}` : ""}</span>
-          <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">↻</button>
+          <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="立即刷新天气">${dmLine("refresh")}</button>
         </div>`;
 
       const calDockHtml = renderCalDockHtml();
@@ -1494,9 +1575,9 @@
                 <div class="dm-tb-day is-sm"><span>${t.getDate()}</span><em>日</em></div>
                 <div class="dm-tb-info">
                   <div class="dm-tb-wk">${WEEK[t.getDay()]} · ${t.getMonth() + 1}月${todayBadge}</div>
-                  <div class="dm-tb-quote">${todayMeta.lunarFull ? `农历${esc(todayMeta.lunarFull)}` : ""}${w && w.temp != null ? ` · ${weatherEmoji(w.icon, w.text)} ${Math.round(w.temp)}° ${esc(wCity)}` : ""}</div>
+                  <div class="dm-tb-quote">${todayMeta.lunarFull ? `农历${esc(todayMeta.lunarFull)}` : ""}${w && w.temp != null ? ` · ${dmWeather(weatherEmoji(w.icon, w.text))} ${Math.round(w.temp)}° ${esc(wCity)}` : ""}</div>
                 </div>
-                <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="刷新天气">↻</button>
+                <button type="button" class="dm-weather-ref" data-act="refresh-weather" title="刷新天气">${dmLine("refresh")}</button>
               </div>
               ${calBlockHtml}
               ${calDockHtml}
@@ -1562,11 +1643,11 @@
                     <span class="dm-tl-time-val">${esc(c.shortVal)}</span>
                   </div>
                   <div class="dm-tl-card">
-                    <div class="dm-tl-ic" style="background:${col.grad}">${esc(ev.emoji || "✓")}</div>
+                    <div class="dm-tl-ic" style="background:${col.grad}">${dmDisplayIcon(ev.emoji, "calendar")}</div>
                     <div class="dm-tl-mid">
                       <div class="dm-tl-title">${esc(ev.title)}</div>
                       <div class="dm-tl-desc">完成于 ${fmtDoneTime(ev.completedAt)} · ${fmtHistoryRemain(ev.completedAt)}</div>
-                      <div class="dm-tl-date">📅 原定 ${esc(c.dotDate)}</div>
+                      <div class="dm-tl-date">${dmLine("calendar")} 原定 ${esc(c.dotDate)}</div>
                     </div>
                     <div class="dm-tl-right" style="gap:5px">
                       <button type="button" class="dm-mini-act ok" data-ev-undone="${esc(ev.id)}">↩ 恢复</button>
@@ -1583,18 +1664,18 @@
                   <span class="dm-tl-time-val">${esc(c.shortVal)}</span>
                 </div>
                 <div class="dm-tl-card">
-                  <div class="dm-tl-ic" style="background:${col.grad}">${esc(ev.emoji || "📅")}</div>
+                  <div class="dm-tl-ic" style="background:${col.grad}">${dmDisplayIcon(ev.emoji, "calendar")}</div>
                   <div class="dm-tl-mid">
                     <div class="dm-tl-title">${esc(ev.title)}${c.isDue ? `<span class="dm-due-tag">🔥 已到期</span>` : ev.pinned ? `<span class="dm-pin-tag">★ 置顶</span>` : ""}</div>
                     <div class="dm-tl-desc">${esc(ev.desc || `${c.targetStr} ${c.weekStr}`)}</div>
-                    <div class="dm-tl-date">📅 ${esc(c.dotDate)}${c.repeatBadge ? ` · ${esc(c.repeatBadge)}` : ""}</div>
+                    <div class="dm-tl-date">${dmLine("calendar")} ${esc(c.dotDate)}${c.repeatBadge ? ` · ${esc(c.repeatBadge)}` : ""}</div>
                   </div>
                   <div class="dm-tl-right">
                     <span class="dm-tl-lbl">${c.rel}</span>
                     <div class="dm-tl-num ${c.isDue ? "is-due" : c.absDays <= 3 ? "is-soon" : c.absDays <= 7 ? "is-near" : "is-calm"}">${c.isToday ? "今天" : `${c.absDays}<small>天</small>`}</div>
                     <div class="dm-tl-bar"><div class="dm-tl-fill" style="width:${c.pct}%;background:${c.isDue ? "linear-gradient(135deg,#fb923c,#f43f5e)" : col.grad}"></div></div>
                   </div>
-                  <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">✓</button>
+                  <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">${dmLine("check")}</button>
                 </div>
               </div>`;
           }).join("")}</div>`
@@ -1607,9 +1688,9 @@
         ${!isHistory ? `
         <div class="dm-tl-motto">✦ 每一个截止日期，都是成长的刻度<small>到期未勾选完成的事件会自动置顶提醒</small></div>
         <form class="dm-qadd" data-qadd-form="1">
-          <span style="opacity:.7">＋</span>
+          <span style="opacity:.7">${dmLine("plus")}</span>
           <input type="text" name="title" placeholder="添加新事件（回车快速创建到当前选中日期）…" maxlength="28" />
-          <button type="button" class="dm-ibtn" data-act="add" title="详细新建" style="width:22px;height:22px;font-size:11px">✎</button>
+          <button type="button" class="dm-ibtn" data-act="add" title="详细新建" style="width:22px;height:22px;font-size:11px">${dmLine("pencil")}</button>
         </form>` : ""}`;
     }
 
@@ -1631,12 +1712,12 @@
         : `天 · ${c.targetStr} ${c.weekStr}`;
       return `
         <div class="dm-sq">
-          <span class="dm-sq-tag" style="background:${tagBg}">${esc(ev.emoji || "📅")} ${esc(ev.title)} · ${c.isDue ? "🔥 " : ""}${c.rel}</span>
+          <span class="dm-sq-tag" style="background:${tagBg}">${dmDisplayIcon(ev.emoji, "calendar")} ${esc(ev.title)} · ${c.isDue ? "🔥 " : ""}${c.rel}</span>
           <div class="dm-sq-num" data-open-id="${esc(ev.id)}" title="点击查看/编辑">${numTxt}</div>
           <div style="font-size:12.5px;color:var(--g-sub);font-family:var(--g-num)">${subTxt}</div>
           ${ev.desc ? `<div style="font-size:11.5px;color:var(--g-muted)">${esc(ev.desc)}</div>` : ""}
           <div class="dm-sq-actions">
-            <button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}" style="padding:5px 14px;border-radius:99px">✓ 标记已完成</button>
+            <button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}" style="padding:5px 14px;border-radius:99px">${dmLine("check")} 标记已完成</button>
             <button type="button" class="dm-btn" data-open-id="${esc(ev.id)}" style="padding:5px 12px;border-radius:99px">详情 / 编辑</button>
           </div>
           <div class="dm-dots">${dots}</div>
@@ -1664,7 +1745,7 @@
                   <div class="dm-day-title">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` ${esc(ev.time)}` : ""}</div>
                   ${ev.desc ? `<div class="dm-day-sub">${esc(ev.desc)}</div>` : ""}
                 </div>
-                <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">✓</button>
+                <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">${dmLine("check")}</button>
               </div>`;
             }).join("")
           : "";
@@ -1718,7 +1799,7 @@
                 <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center">
                   ${ev.completed
                     ? `<button type="button" class="dm-btn success" data-ev-undone="${esc(ev.id)}">↩ 恢复为未完成</button>`
-                    : `<button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}">✓ 标记已完成</button>`}
+                    : `<button type="button" class="dm-btn success" data-ev-done="${esc(ev.id)}">${dmLine("check")} 标记已完成</button>`}
                   ${!ev.completed ? `<button type="button" class="dm-btn" data-ev-pin="${esc(ev.id)}">${ev.pinned ? "★ 已置顶" : "☆ 置顶"}</button>` : ""}
                   <button type="button" class="dm-btn" data-ev-edit="${esc(ev.id)}">编辑</button>
                   <button type="button" class="dm-btn danger" data-ev-del="${esc(ev.id)}">删除</button>
@@ -1901,6 +1982,66 @@
       return "";
     }
 
+
+    const displayPage = Object.create(null);
+    function fitStandaloneLists() {
+      if (!standalone) return;
+      const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"], [".dm-tl", ".dm-tl-row"]];
+      for (const [selector, rowSelector] of specs) {
+        const list = root.querySelector(selector);
+        if (!list) continue;
+        const rows = Array.from(list.querySelectorAll(":scope > " + rowSelector));
+        if (!rows.length) continue;
+        const key = selector === ".dm-tl" ? selector + ":" + state.filter : selector;
+        let pager = list.nextElementSibling;
+        if (!pager?.classList.contains("dm-fit-pager")) {
+          pager = document.createElement("div");
+          pager.className = "dm-fit-pager";
+          list.after(pager);
+        }
+        pager.hidden = true;
+        rows.forEach((row) => { row.hidden = false; });
+        const rects = rows.map((row) => row.getBoundingClientRect());
+        const sizes = rects.map((rect) => rect.height);
+        const gaps = rects.map((rect, i) => i ? Math.max(0, rect.top - rects[i - 1].bottom) : 0);
+        function pagesFor(height) {
+          const pages = [[]];
+          let used = 0;
+          rows.forEach((row, i) => {
+            let page = pages.at(-1);
+            if (page.length && used + gaps[i] + sizes[i] > height + 0.05) {
+              page = [];
+              pages.push(page);
+              used = 0;
+            }
+            used += sizes[i] + (page.length ? gaps[i] : 0);
+            page.push(row);
+          });
+          return pages;
+        }
+        if (pagesFor(list.getBoundingClientRect().height).length < 2) continue;
+        pager.hidden = false;
+        pager.innerHTML = `<button type="button" class="dm-ibtn" aria-label="上一页" title="上一页">${dmLine("left")}</button><span aria-live="polite"></span><button type="button" class="dm-ibtn" aria-label="下一页" title="下一页">${dmLine("right")}</button>`;
+        const pages = pagesFor(list.getBoundingClientRect().height);
+        const [prev, label, next] = pager.children;
+        let page = Math.min(displayPage[key] || 0, pages.length - 1);
+        function show() {
+          const visible = new Set(pages[page]);
+          rows.forEach((row) => { row.hidden = !visible.has(row); });
+          label.textContent = (page + 1) + " / " + pages.length;
+          prev.disabled = page === 0;
+          next.disabled = page === pages.length - 1;
+          displayPage[key] = page;
+        }
+        prev.onclick = () => { if (page > 0) { page--; show(); } };
+        next.onclick = () => { if (page < pages.length - 1) { page++; show(); } };
+        show();
+      }
+    }
+    const listResizeObserver = standalone && typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(fitStandaloneLists) : null;
+    listResizeObserver?.observe(root);
+
     function renderCurrentMainHtml() {
       if (state.view === "timeline") return renderTimelineHtml();
       if (state.view === "card") return renderSquareCardHtml();
@@ -1912,6 +2053,7 @@
       if (!bodyEl) { render(); return; }
       bodyEl.className = `dm-body ${state.view === "calendar" ? "is-cal-view" : ""}`;
       bodyEl.innerHTML = renderCurrentMainHtml();
+      fitStandaloneLists();
     }
 
     function render() {
@@ -1930,10 +2072,10 @@
       const doneCnt = doneEnriched().length;
       const syncDotCls = state.syncStatus === "synced" ? "is-synced" : state.syncStatus === "syncing" ? "is-syncing" : state.syncStatus === "error" ? "is-error" : "";
       const footHtml = `<div class="dm-foot">
-            <button type="button" class="dm-fbtn" data-act="add" title="新建事件 (快捷键 N)">⊕ 新建事件</button>
-            <button type="button" class="dm-fbtn" data-act="open-history">✓ 已完成(${doneCnt})</button>
+            <button type="button" class="dm-fbtn" data-act="add" title="新建事件 (快捷键 N)">${dmLine("plus")} 新建事件</button>
+            <button type="button" class="dm-fbtn" data-act="open-history">${dmLine("check")} 已完成(${doneCnt})</button>
             <button type="button" class="dm-fbtn" data-act="add-cat">🏷 分类管理</button>
-            <button type="button" class="dm-fbtn" data-act="sync" title="点击立即同步至云端">☁ 云同步<span class="dm-sync-dot ${syncDotCls}"></span></button>
+            <button type="button" class="dm-fbtn" data-act="sync" title="点击立即同步至云端">${dmLine("cloud")} 云同步<span class="dm-sync-dot ${syncDotCls}"></span></button>
           </div>`;
       const bgLayerHtml = `<div class="dm-bg-layer">
             <div class="dm-bg-grad"></div>
@@ -1943,7 +2085,7 @@
       root.innerHTML = `
         ${bgLayerHtml}
         <div class="dm-head" title="${IS_DESKTOP ? "按住拖动挂件，靠近屏幕边缘自动吸附" : ""}">
-          <span class="dm-logo">📅</span>
+          <span class="dm-logo">${dmLine("calendar")}</span>
           <div class="dm-head-title-wrap">
             <div class="dm-head-title">${titleText}</div>
             ${subText ? `<div class="dm-head-sub">${subText}</div>` : ""}
@@ -1954,15 +2096,16 @@
             ${standalone ? `<button type="button" class="${state.view === "card" ? "active" : ""}" data-view="card">方块</button>` : ""}
           </div>
           <span class="dm-spacer"></span>
-          <button type="button" class="dm-ibtn ${state.searchOpen ? "on" : ""}" data-act="toggle-search" title="搜索事件">🔍</button>
-          <button type="button" class="dm-ibtn" data-act="settings" title="外观、背景图、字体与缩放设置">⚙</button>
-          ${IS_DESKTOP ? `<button type="button" class="dm-ibtn" data-act="hide" title="隐藏挂件 (Alt+Shift+D)">—</button>` : ""}
+          <button type="button" class="dm-ibtn ${state.searchOpen ? "on" : ""}" data-act="toggle-search" title="搜索事件">${dmLine("search")}</button>
+          <button type="button" class="dm-ibtn" data-act="settings" title="外观、背景图、字体与缩放设置">${dmLine("settings")}</button>
+          ${IS_DESKTOP ? `<button type="button" class="dm-ibtn" data-act="hide" title="隐藏挂件 (Alt+Shift+D)">${dmLine("minus")}</button>` : ""}
         </div>
         ${state.searchOpen ? `<div class="dm-search-row"><input type="text" data-search-inp="1" value="${esc(state.query)}" placeholder="搜索事件名称或备注…" /><button type="button" class="dm-ibtn" data-act="clear-search">✕</button></div>` : ""}
         <div class="dm-body ${state.view === "calendar" ? "is-cal-view" : ""}">${mainHtml}</div>
         ${footHtml}
         ${IS_DESKTOP ? `<div class="dm-resize-grip" data-resize-grip="1" title="按住拖动等比缩放窗口大小"></div>` : ""}
         ${renderModalHtml()}`;
+      fitStandaloneLists();
     }
 
     root.addEventListener("click", (e) => {
