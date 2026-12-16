@@ -468,10 +468,10 @@
   }
 
   function resolveColorObj(ev, calc, cats) {
-    if (ev.color && COLOR_MAP[ev.color]) return COLOR_MAP[ev.color];
+    if (ev.color && Object.hasOwn(COLOR_MAP, ev.color)) return COLOR_MAP[ev.color];
     if (calc && calc.isPast) return COLOR_MAP.orange;
     const cat = cats.find((c) => c.id === ev.cat);
-    if (cat && COLOR_MAP[cat.color]) return COLOR_MAP[cat.color];
+    if (cat && Object.hasOwn(COLOR_MAP, cat.color)) return COLOR_MAP[cat.color];
     return COLOR_MAP.blue;
   }
 
@@ -1198,6 +1198,9 @@
       return changed;
     }
 
+    // The label color is independent of due/completed status styling.
+    const eventAccentStyle = (ev) => `--dm-event-accent:${resolveColorObj(ev, null, state.cats).hex}`;
+
     function renderCalDockHtml() {
       if (state.calDock === "none") return "";
       const now = new Date();
@@ -1412,7 +1415,7 @@
         : "";
       const nextHol = getUpcomingHols(1)[0];
       const dayPreviewHtml = evs.length
-        ? `<div class="dm-dock-evs">${evs.slice(0, 2).map((ev) => `<button type="button" class="dm-dock-ev" data-open-id="${esc(ev.id)}">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` <em>${esc(ev.time)}</em>` : ""}</button>`).join("")}</div>`
+        ? `<div class="dm-dock-evs">${evs.slice(0, 2).map((ev) => `<button type="button" class="dm-dock-ev" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` <em>${esc(ev.time)}</em>` : ""}</button>`).join("")}</div>`
         : `<div class="dm-dock-note">当日暂无待办${nextHol ? ` · 下个法定假「<b>${esc(nextHol.name)}</b>」剩 <b>${nextHol.diff}</b> 天` : ""}</div>`;
       return `
         <div class="dm-cal-dock">
@@ -1453,7 +1456,7 @@
         const evs = eventsOnDate(state.events, cell.y, cell.m, cell.d);
         const dones = doneEventsOnDate(state.events, cell.y, cell.m, cell.d);
         const activeDots = evs.slice(0, 2).map((ev) => {
-          const col = resolveColorObj(ev, calcEvent(ev), state.cats);
+          const col = resolveColorObj(ev, null, state.cats);
           return `<span class="dm-ddot" style="background:${col.hex};color:${col.hex}"></span>`;
         }).join("");
         const doneDot = dones.length ? `<span class="dm-ddot is-done-dot" title="当日已完成 ${dones.length} 项"></span>` : "";
@@ -1478,7 +1481,7 @@
               ? `<small>逾期</small><b class="dm-up-num">${c.absDays}</b><small>天</small>`
               : `<small>剩</small><b class="dm-up-num">${c.absDays}</b><small>天</small>`;
             return `
-              <div class="dm-up-item ${c.isDue ? "is-due" : ""}" data-open-id="${esc(ev.id)}">
+              <div class="dm-up-item ${c.isDue ? "is-due" : ""}" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">
                 <div class="dm-up-ic" style="background:${col.grad}">${dmDisplayIcon(ev.emoji, "calendar")}</div>
                 <div class="dm-up-mid">
                   <div class="dm-up-title">${esc(ev.title)}${ev.time ? `<span>${esc(ev.time)}</span>` : ""}${c.isDue ? `<span class="dm-due-tag">置顶</span>` : ""}</div>
@@ -1638,7 +1641,7 @@
             const col = resolveColorObj(ev, c, state.cats);
             if (isHistory) {
               return `
-                <div class="dm-tl-row is-done" data-open-id="${esc(ev.id)}">
+                <div class="dm-tl-row is-done" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">
                   <span class="dm-tl-node" style="background:#10b981;color:#10b981"></span>
                   <div class="dm-tl-time" style="background:linear-gradient(135deg,#10b981,#059669)">
                     <span class="dm-tl-time-top">已完成</span>
@@ -1659,7 +1662,7 @@
                 </div>`;
             }
             return `
-              <div class="dm-tl-row ${c.isDue ? "is-due" : ""}" data-open-id="${esc(ev.id)}">
+              <div class="dm-tl-row ${c.isDue ? "is-due" : ""}" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">
                 <span class="dm-tl-node" style="background:${c.isDue ? "#fb923c" : col.hex};color:${c.isDue ? "#fb923c" : col.hex}"></span>
                 <div class="dm-tl-time" style="background:${c.isDue ? "linear-gradient(135deg,#fb923c,#f43f5e)" : col.grad}">
                   <span class="dm-tl-time-top">${esc(c.shortTop)}</span>
@@ -1716,7 +1719,7 @@
         ? `⏰ 已逾期 ${c.absDays} 天（未完成已置顶）· ${c.targetStr}`
         : `天 · ${c.targetStr} ${c.weekStr}`;
       return `
-        <div class="dm-sq">
+        <div class="dm-sq" style="${eventAccentStyle(ev)}">
           <span class="dm-sq-tag" style="background:${tagBg}">${dmDisplayIcon(ev.emoji, "calendar")} ${esc(ev.title)} · ${c.isDue ? "🔥 " : ""}${c.rel}</span>
           <div class="dm-sq-num" data-open-id="${esc(ev.id)}" title="点击查看/编辑">${numTxt}</div>
           <div style="font-size:12.5px;color:var(--g-sub);font-family:var(--g-num)">${subTxt}</div>
@@ -1753,9 +1756,8 @@
         const tag = meta.isOff ? " · 法定假日" : meta.isWork ? " · 调休补班" : "";
         const actHtml = activeList.length
           ? `<div class="dm-day-sec">📌 待办事件 (${activeList.length})</div>` + activeList.map((ev) => {
-              const col = resolveColorObj(ev, calcEvent(ev), state.cats);
-              return `<div class="dm-day-row">
-                <span class="dm-cat-dot" style="background:${col.hex};width:8px;height:8px;flex-shrink:0"></span>
+              return `<div class="dm-day-row" style="${eventAccentStyle(ev)}">
+                <span class="dm-cat-dot" style="background:var(--dm-event-accent);width:8px;height:8px;flex-shrink:0"></span>
                 <div class="dm-day-mid" data-open-id="${esc(ev.id)}">
                   <div class="dm-day-title">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` ${esc(ev.time)}` : ""}</div>
                   ${ev.desc ? `<div class="dm-day-sub">${esc(ev.desc)}</div>` : ""}
@@ -1798,7 +1800,7 @@
         const c = calcEvent(ev), col = resolveColorObj(ev, c, state.cats);
         return `
           <div class="dm-sheet-mask" data-mask="1">
-            <div class="dm-sheet" ${dialogAttrs}>
+            <div class="dm-sheet" ${dialogAttrs} style="${eventAccentStyle(ev)}">
               ${head("clock", `${dmDisplayIcon(ev.emoji, "pin")} ${esc(ev.title)}`, "倒计时与事件记录", col.grad)}
               <div ${contentAttrs} style="align-items:center;text-align:center;padding:18px 14px 14px">
                 <div style="font-size:11.5px;opacity:.75">${c.rel}</div>

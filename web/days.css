@@ -1745,14 +1745,19 @@ html[data-ui-version="modern"][data-surface="days"] .dm-root:is([data-dmtheme="p
   & .dm-up-title span {white-space:nowrap}
   & .dm-up-pill.is-calm, & .dm-up-pill.is-calm .dm-up-num {color:var(--g-accent);border-color:transparent}
   & .dm-tl-row:not(.is-done,.is-due) .dm-tl-time, & :is(.dm-tl-ic,.dm-up-ic) {
-    color:var(--g-accent);background:var(--dm-tint)!important;border-radius:var(--corner);box-shadow:none;
+    color:var(--g-ink);
+    background:color-mix(in srgb, var(--dm-event-accent, var(--g-accent)) 24%, var(--g-card))!important;
+    border-radius:var(--corner);box-shadow:none;
   }
   & .dm-tl-motto {border-left:2px solid var(--g-accent);padding-left:10px}
   & .dm-dock-qadd input {background:var(--g-card-hover);color:var(--g-ink)}
   & .dm-dock-qadd input::placeholder {color:var(--g-sub)}
   & .dm-split-left .dm-cal-block {min-height:248px}
   @media(min-width:541px) { & .dm-board.is-layout-split {min-height:330px} }
-  & .dm-sq-tag {background:var(--dm-tint)!important;color:var(--g-accent);box-shadow:none}
+  & .dm-sq-tag {
+    background:color-mix(in srgb, var(--dm-event-accent, var(--g-accent)) 22%, var(--g-card))!important;
+    color:var(--g-ink);
+  }
   & .dm-sq-num {
     display:grid;place-items:center;min-width:1.9em;min-height:1.9em;
     font:600 clamp(42px,16vh,86px)/1 var(--g-num);letter-spacing:-.05em;
@@ -1863,12 +1868,18 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
   }
 }
 
-/* Calendar dialogs: only the content scrolls; titles and actions stay visible. */
+/* Every calendar dialog shares one centered, inset, content-sized shell. */
+html[data-surface="days"] body.dm-standalone #dmMount > .dm-root > .dm-sheet-mask {
+  position:absolute;
+}
 .dm-sheet {
   display:flex;
   flex-direction:column;
+  width:100%;
+  max-width:390px;
   min-height:0;
   max-height:100%;
+  border-radius:14px;
   overflow:hidden;
 }
 .dm-sheet-h {
@@ -1950,32 +1961,18 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
 }
 .dm-root[data-dmtheme="paper"] > .dm-sheet-mask {
   --dm-sheet-thumb:#a37c61;
-  & .dm-sheet {width:min(100%, 400px);border-radius:14px}
   & .dm-sheet-h {border-top:3px solid var(--g-accent)}
 }
-.dm-root[data-dmtheme="mist"] > .dm-sheet-mask:not(.is-settings) {
+.dm-root[data-dmtheme="mist"] > .dm-sheet-mask {
   --dm-sheet-thumb:#6786bd;
   --dm-sheet-header:#e7eefb;
-  align-items:stretch;
-  justify-content:flex-end;
-  padding:0;
-  & .dm-sheet {width:min(100%, 382px);height:100%;min-height:0;max-width:none;border-radius:16px 0 0 16px}
 }
-.dm-root[data-dmtheme="night"] > .dm-sheet-mask:not(.is-settings) {
+.dm-root[data-dmtheme="night"] > .dm-sheet-mask {
   --dm-sheet-thumb:#6e9b89;
   --dm-sheet-action-text:#173329;
-  align-items:flex-end;
-  padding:0;
-  & .dm-sheet {width:min(100%, 500px);max-width:none;max-height:89%;border-radius:18px 18px 0 0}
-  & .dm-sheet-h {position:relative;padding-top:14px}
-  & .dm-sheet-h::before {
-    content:"";position:absolute;top:4px;left:50%;width:34px;height:3px;
-    border-radius:10px;transform:translateX(-50%);background:var(--dm-sheet-thumb);
-  }
+  & .dm-sheet-h {border-top:3px solid #6e9b89}
 }
 @media(max-width:420px) {
-  .dm-root[data-dmtheme="mist"] > .dm-sheet-mask:not(.is-settings) .dm-sheet {width:96%}
-  .dm-root[data-dmtheme="night"] > .dm-sheet-mask:not(.is-settings) .dm-sheet {max-height:94%}
   .dm-sheet-f {padding-inline:9px;gap:5px}
   .dm-sheet-f .dm-btn {padding-inline:8px}
 }
@@ -1984,14 +1981,7 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
   .dm-sheet-f {padding-block:5px}
 }
 
-/* Settings stays centered; event sheets retain their theme's placement. */
-.dm-root > .dm-sheet-mask.is-settings {
-  align-items:center;
-  justify-content:center;
-  padding:12px;
-  & .dm-sheet {width:min(100%, 390px);max-width:none;max-height:100%;min-height:0}
-  & .dm-sheet-b {overflow-anchor:none}
-}
+.dm-root > .dm-sheet-mask.is-settings .dm-sheet-b {overflow-anchor:none}
 .dm-root :is(button,input,textarea,select,option,optgroup) {
   font-family:var(--g-font);
 }
@@ -1999,4 +1989,21 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
 /* The standalone window already has native shadows disabled. Remove CSS chrome too. */
 html[data-surface="days"] body.dm-standalone #dmMount > .dm-root:not(.dm-embedded) {
   box-shadow:none;
+}
+
+/* A visible label-color marker is kept separate from countdown and progress status. */
+.dm-ddot:not(.is-done-dot) {width:5px;height:5px}
+.dm-up-item .dm-up-ic,
+.dm-tl-row .dm-tl-ic,
+.dm-sheet[data-dm-modal="flip"] .dm-sheet-badge {
+  border:1px solid var(--dm-event-accent);
+}
+.dm-dock-ev {
+  border-inline-start:3px solid var(--dm-event-accent, var(--g-line));
+}
+.dm-sheet[data-dm-modal="flip"] .dm-sheet-h {
+  box-shadow:inset 4px 0 var(--dm-event-accent);
+}
+.dm-sq .dm-sq-tag {
+  border:1px solid var(--dm-event-accent);
 }
