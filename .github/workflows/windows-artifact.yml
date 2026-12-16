@@ -1,7 +1,7 @@
 name: Package Windows widget
 on:
   push:
-    branches: [security/widget-https]
+    branches: [main, security/widget-https]
     paths:
       - 'app/**'
       - 'ops/release/make-windows-artifact.ps1'
