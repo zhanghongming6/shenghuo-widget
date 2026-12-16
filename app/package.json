@@ -28,6 +28,7 @@
     },
     "files": [
       "main.js",
+      "origin-migration.js",
       "preload.js",
       "hardware.js",
       "activity.js",

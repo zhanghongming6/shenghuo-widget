@@ -211,7 +211,7 @@ class WallpaperEngine {
     this.userDataDir = userDataDir;
     this.cacheDir = path.join(userDataDir, "wallpapers");
     this.statePath = path.join(userDataDir, "wallpaper-state.json");
-    this.getBaseUrl = getBaseUrl || (() => "http://47.104.172.244/oil/");
+    this.getBaseUrl = getBaseUrl || (() => "https://www.cyagent.bond/oil/");
     this.onStateChange = onStateChange || (() => {});
     this.onNotice = onNotice || (() => {});
 

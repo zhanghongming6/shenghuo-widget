@@ -1,7 +1,7 @@
 "use strict";
 const { contextBridge, ipcRenderer } = require("electron");
 
-const ALLOWED = ["http://47.104.172.244", "https://cyagent.bond", "https://www.cyagent.bond", "http://cyagent.bond", "http://www.cyagent.bond"];
+const ALLOWED = ["https://cyagent.bond", "https://www.cyagent.bond"];
 const origin = location.origin;
 const isOffline = location.protocol === "file:";
 

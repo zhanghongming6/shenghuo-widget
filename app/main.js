@@ -5,17 +5,17 @@
  * 全屏自动避让 / 老板键(Alt+Shift+B) / 灵动岛紧凑态 / 游戏低耗模式
  * 系统通知 / 多屏选择 / 托盘实时硬件提示 / 开机自启
  */
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell, globalShortcut, Notification } = require("electron");
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, nativeImage, shell, globalShortcut, Notification, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
-const http = require("http");
 const https = require("https");
 const crypto = require("crypto");
 const { spawn, execFile } = require("child_process");
 const { HardwareMonitor } = require("./hardware");
 const { ActivityTracker } = require("./activity");
 const { WallpaperEngine } = require("./wallpaper");
+const { HTTPS_ORIGIN, LEGACY_DEFAULT, migrationTarget, migrateStorage } = require("./origin-migration");
 
 // Disable GPU hardware compositing for transparent frameless overlay window:
 // prevents AMD/Intel iGPU MPO & dxgkrnl KERNEL_MODE_HEAP_CORRUPTION (0x13A) on HiDPI laptops
@@ -45,8 +45,8 @@ const PEEK_W = 116;
 const PEEK_H = 38;
 const PEEK_VISIBLE = 3;
 const SNAP_PX = 36;
-const DEFAULT_URL = "http://47.104.172.244/oil/widget.html";
-const ALLOWED_ORIGINS = ["http://47.104.172.244", "https://cyagent.bond", "https://www.cyagent.bond", "http://cyagent.bond", "http://www.cyagent.bond"];
+const DEFAULT_URL = HTTPS_ORIGIN + "/oil/widget.html";
+const ALLOWED_ORIGINS = ["https://cyagent.bond", HTTPS_ORIGIN];
 
 const DEFAULT_CFG = {
   serverUrl: DEFAULT_URL,
@@ -154,8 +154,10 @@ function loadCfg() {
   try {
     const raw = JSON.parse(fs.readFileSync(cfgPath(), "utf8"));
     cfg = { ...DEFAULT_CFG, ...raw };
+    return raw.serverUrl || LEGACY_DEFAULT + "/oil/widget.html";
   } catch {
     cfg = { ...DEFAULT_CFG };
+    return LEGACY_DEFAULT + "/oil/widget.html";
   }
 }
 
@@ -901,8 +903,8 @@ function setUpdateState(patch) {
 function httpGetText(url, redirects = 0) {
   return new Promise((resolve, reject) => {
     if (redirects > 5) return reject(new Error("重定向次数过多"));
-    const mod = url.startsWith("https:") ? https : http;
-    const req = mod.get(url, { timeout: 15000, headers: { "Cache-Control": "no-cache" } }, (res) => {
+    if (!isAllowedUrl(url)) return reject(new Error("更新地址必须使用受信任的 HTTPS 域名"));
+    const req = https.get(url, { timeout: 15000, headers: { "Cache-Control": "no-cache" } }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         const nextUrl = new URL(res.headers.location, url).toString();
         res.resume();
@@ -933,7 +935,9 @@ async function checkAppUpdate() {
     const info = JSON.parse(raw);
     if (!info || !info.version) throw new Error("版本清单格式无效");
     const relUrl = IS_PORTABLE ? (info.portableUrl || info.setupUrl) : (info.setupUrl || info.portableUrl);
-    const fullUrl = relUrl ? new URL(relUrl, base).toString() : "";
+    const resolvedUrl = relUrl ? new URL(relUrl, base).toString() : "";
+    // 已发布的旧清单可能仍包含本站的 HTTP 安装包链接。
+    const fullUrl = migrationTarget(resolvedUrl) || resolvedUrl;
     if (fullUrl && !isAllowedUrl(fullUrl)) throw new Error("更新下载地址不在信任域名内");
     const sha256 = IS_PORTABLE ? (info.portableSha256 || "") : (info.setupSha256 || "");
     const size = Number(IS_PORTABLE ? (info.portableSize || 0) : (info.setupSize || 0)) || 0;
@@ -992,8 +996,10 @@ async function downloadAppUpdate() {
       if (redirects > 5) {
         return resolve(setUpdateState({ status: "error", error: "下载重定向次数过多" }));
       }
-      const mod = targetUrl.startsWith("https:") ? https : http;
-      const req = mod.get(targetUrl, { timeout: 30000 }, (res) => {
+      if (!isAllowedUrl(targetUrl)) {
+        return resolve(setUpdateState({ status: "error", error: "下载地址必须使用受信任的 HTTPS 域名" }));
+      }
+      const req = https.get(targetUrl, { timeout: 30000 }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           const nextUrl = new URL(res.headers.location, targetUrl).toString();
           res.resume();
@@ -1834,9 +1840,21 @@ if (!gotLock) {
 } else {
   app.on("second-instance", () => toggleWidget(true));
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     app.setAppUserModelId("bond.cyagent.shenghuo.widget");
-    loadCfg();
+    const previousUrl = loadCfg();
+    const targetUrl = migrationTarget(previousUrl);
+    if (targetUrl) {
+      try {
+        await migrateStorage(BrowserWindow, previousUrl, targetUrl);
+        cfg.serverUrl = targetUrl;
+        saveCfg();
+      } catch {
+        dialog.showErrorBox("生活晴雨表挂件", "无法完成 HTTPS 本地数据迁移。原数据未删除，请重启挂件重试。");
+        app.quit();
+        return;
+      }
+    } else if (!isAllowedUrl(cfg.serverUrl)) cfg.serverUrl = DEFAULT_URL;
     activity = new ActivityTracker(app.getPath("userData"), {
       onUpdate: (snap) => {
         if (win && !win.isDestroyed()) win.webContents.send("activity:update", snap);

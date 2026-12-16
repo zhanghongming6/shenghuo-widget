@@ -1958,7 +1958,7 @@
         if (a === "done") switchView("detail");
         if (a === "quit" && IS_DESKTOP) DW.quit();
         if (a === "upd-open-page") {
-          const dlUrl = S.updateState?.downloadUrl || "http://47.104.172.244/oil/#install-widget";
+          const dlUrl = S.updateState?.downloadUrl || "https://www.cyagent.bond/oil/#install-widget";
           if (IS_DESKTOP && typeof DW.openExternal === "function") {
             DW.openExternal(dlUrl);
             toast("🌐 已在默认浏览器打开下载链接");
