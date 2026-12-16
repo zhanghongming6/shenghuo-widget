@@ -852,15 +852,17 @@
       if (standalone) document.documentElement.dataset.dmtheme = state.theme;
       else root.dataset.dmtheme = state.theme;
       root.dataset.dmtheme = state.theme;
-      root.dataset.bgShade = state.bgOverlay;
+      if (!standalone) root.dataset.bgShade = state.bgOverlay;
       const fontObj = FONT_MAP[state.font] || FONT_MAP.apple;
       const bgSrc = resolveBgImageSrc();
       root.style.setProperty("--g-font", fontObj.stack);
       root.style.setProperty("--g-num", fontObj.numStack);
       root.style.setProperty("--dm-bg-alpha", String(state.bgAlpha));
       root.style.setProperty("--dm-bg-blur", `${state.bgBlur}px`);
-      const scrimRgb = state.bgOverlay === "light" ? "255, 255, 255" : "8, 13, 28";
-      root.style.setProperty("--dm-scrim", bgSrc ? `rgba(${scrimRgb}, ${state.bgOverlayAlpha})` : "transparent");
+      if (!standalone) {
+        const scrimRgb = state.bgOverlay === "light" ? "255, 255, 255" : "8, 13, 28";
+        root.style.setProperty("--dm-scrim", bgSrc ? `rgba(${scrimRgb}, ${state.bgOverlayAlpha})` : "transparent");
+      }
       if (state.textColor) {
         root.style.setProperty("--g-ink", state.textColor);
         root.style.setProperty("--g-sub", `color-mix(in srgb, ${state.textColor} 84%, transparent)`);
@@ -1918,7 +1920,7 @@
                     <button type="button" class="dm-btn" data-bg-url-apply="1" style="padding:4px 8px;font-size:11px">应用</button>
                   </div>
                 </div>
-                ${bgSrc ? `
+                ${bgSrc && !standalone ? `
                 <div class="dm-f"><label>背景图遮罩深浅（提升文字对比度）</label>
                   <div style="display:flex;gap:6px">
                     <button type="button" class="dm-set-pill ${state.bgOverlay === "dark" ? "active" : ""}" data-bg-shade="dark">🌙 暗色遮罩（配浅字）</button>
@@ -1927,8 +1929,8 @@
                 </div>
                 <div class="dm-f2">
                   <div class="dm-f"><label>遮罩浓度：<span id="dmScrimVal">${scrimA}%</span></label><input type="range" min="0" max="0.92" step="0.04" value="${state.bgOverlayAlpha}" data-bg-scrim-a="1" /></div>
-                  <div class="dm-f"><label>背景模糊：<span id="dmBlurVal">${state.bgBlur}px</span></label><input type="range" min="0" max="16" step="1" value="${state.bgBlur}" data-bg-blur="1" /></div>
                 </div>` : ""}
+                ${bgSrc ? `<div class="dm-f"><label>背景模糊：<span id="dmBlurVal">${state.bgBlur}px</span></label><input type="range" min="0" max="16" step="1" value="${state.bgBlur}" data-bg-blur="1" /></div>` : ""}
                 <div class="dm-f2">
                   <div class="dm-f"><label>背景透明度：<span id="dmBgAVal">${bgA}%</span></label><input type="range" min="0.15" max="1" step="0.05" value="${state.bgAlpha}" data-bg-alpha="1" /></div>
                   ${IS_DESKTOP ? `<div class="dm-f"><label>整体不透明：<span id="dmOpVal">${op}%</span></label><input type="range" min="0.4" max="1" step="0.05" value="${d.daysOpacity ?? 0.96}" data-desk-op="1" /></div>` : `<div></div>`}
@@ -2094,7 +2096,7 @@
           </div>`;
       const bgLayerHtml = `<div class="dm-bg-layer">
             <div class="dm-bg-grad"></div>
-            ${bgSrc ? `<div class="dm-bg-img" style="background-image:url('${esc(bgSrc)}')"></div><div class="dm-bg-scrim"></div>` : ""}
+            ${bgSrc ? `<div class="dm-bg-img" style="background-image:url('${esc(bgSrc)}')"></div>${standalone ? "" : '<div class="dm-bg-scrim"></div>'}` : ""}
           </div>`;
 
       root.innerHTML = `
