@@ -154,7 +154,10 @@ class WallpaperStore:
 
         if query:
             pool: list[dict[str, Any]] = []
-            pool.extend(self._get_cached("bing", 3600, _fetch_bing_archive))
+            try:
+                pool.extend(self._get_cached("bing", 3600, _fetch_bing_archive))
+            except Exception:
+                pass
             for scid in ("36", "9", "26", "10", "5", "15", "12", "14"):
                 try:
                     pool.extend(self._get_cached(f"360:{scid}:0:36", 1800, lambda c=scid: _fetch_360_category(c, 0, 36)))
