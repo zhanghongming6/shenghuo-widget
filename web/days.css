@@ -1995,3 +1995,8 @@ html[data-surface="days"] #dmMount .dm-root:not(.dm-embedded) {
 .dm-root :is(button,input,textarea,select,option,optgroup) {
   font-family:var(--g-font);
 }
+
+/* The standalone window already has native shadows disabled. Remove CSS chrome too. */
+html[data-surface="days"] body.dm-standalone #dmMount > .dm-root:not(.dm-embedded) {
+  box-shadow:none;
+}
