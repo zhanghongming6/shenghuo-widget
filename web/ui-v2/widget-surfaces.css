@@ -237,3 +237,48 @@ html[data-ui-version="modern"][data-surface="wallpaper"] {
   & .wp-modal-stage { min-height:0; min-width:0; background:var(--ui-night); }
   /* The image and live canvas keep their original rendering and fit behavior. */
 }
+
+/* Shared desktop popup scrollbars. Keep native scrolling/input behavior, not native chrome. */
+html:is([data-surface="wallpaper"],[data-surface="scratch"],[data-surface="alarms"],[data-surface="alarm_ring"],[data-surface="widget"],[data-surface="days"]) {
+  --popup-scroll-track: #242a31;
+  --popup-scroll-thumb: #63707e;
+  --popup-scroll-hover: #8998aa;
+  &:is([data-wtheme="light"],[data-dmtheme="light"]), & [data-dmtheme="paper"], & [data-dmtheme="mist"] {
+    --popup-scroll-track: #e4e9ee;
+    --popup-scroll-thumb: #8493a3;
+    --popup-scroll-hover: #65798c;
+  }
+  & [data-dmtheme="paper"] {
+    --popup-scroll-track: #ede2ce;
+    --popup-scroll-thumb: #aa9580;
+    --popup-scroll-hover: #8c7058;
+  }
+  & [data-dmtheme="night"] {
+    --popup-scroll-track: #26352e;
+    --popup-scroll-thumb: #6d8c7d;
+    --popup-scroll-hover: #91af9e;
+  }
+  /* CSS scrollbar colors do not inherit into pre-existing nested scrollers. */
+  &, & :where(body, body *) {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--popup-scroll-thumb) var(--popup-scroll-track) !important;
+  }
+  /* Fallback for older Electron/Chromium builds without CSS scrollbar colors. */
+  @supports not (scrollbar-color: auto) {
+    &::-webkit-scrollbar, & :where(body, body *)::-webkit-scrollbar {
+      display: block !important;
+      width: 7px !important;
+      height: 7px !important;
+    }
+    &::-webkit-scrollbar-track, & :where(body, body *)::-webkit-scrollbar-track {
+      background: var(--popup-scroll-track) !important;
+    }
+    &::-webkit-scrollbar-thumb, & :where(body, body *)::-webkit-scrollbar-thumb {
+      background: var(--popup-scroll-thumb) !important;
+      border-radius: 9px;
+    }
+    &::-webkit-scrollbar-thumb:hover, & :where(body, body *)::-webkit-scrollbar-thumb:hover {
+      background: var(--popup-scroll-hover) !important;
+    }
+  }
+}
