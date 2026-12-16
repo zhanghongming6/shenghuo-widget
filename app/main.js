@@ -240,6 +240,7 @@ function computeDockedBounds(display) {
   if (cfg.align === "right") x = wa.x + wa.width - width - 8;
   if (cfg.align === "full" && !(cfg.compactMode && compactCollapsed && !expanded)) x = wa.x;
   if (cfg.align === "custom" && Number.isFinite(cfg.x)) x = Math.min(Math.max(wa.x, cfg.x), wa.x + wa.width - width);
+  x = Math.min(Math.max(wa.x, x), wa.x + wa.width - width);
   return { x, y: wa.y, width, height: curHeight() };
 }
 
@@ -1387,6 +1388,21 @@ function openFull(target) {
   });
 }
 
+// On a small/high-DPI work area, prefer staying on-screen over nominal minimums.
+function centeredPopupBounds(wa, preferredWidth, preferredHeight, minimumWidth, minimumHeight) {
+  const fit = (available, preferred, minimum) => {
+    const size = Math.min(preferred, Math.max(available - 40, Math.min(minimum, available)));
+    return [size, Math.min(minimum, size)];
+  };
+  const [width, minWidth] = fit(wa.width, preferredWidth, minimumWidth);
+  const [height, minHeight] = fit(wa.height, preferredHeight, minimumHeight);
+  return {
+    x: wa.x + Math.round((wa.width - width) / 2),
+    y: wa.y + Math.round((wa.height - height) / 2),
+    width, height, minWidth, minHeight,
+  };
+}
+
 function openScratchPopup() {
   const url = `${baseWidgetUrl()}scratch.html`;
   if (scratchWin && !scratchWin.isDestroyed()) {
@@ -1396,15 +1412,8 @@ function openScratchPopup() {
     return true;
   }
   const wa = currentDisplay().workArea;
-  const w = Math.min(960, wa.width - 40);
-  const h = Math.min(760, wa.height - 40);
   scratchWin = new BrowserWindow({
-    x: Math.round(wa.x + (wa.width - w) / 2),
-    y: Math.round(wa.y + (wa.height - h) / 2),
-    width: w,
-    height: h,
-    minWidth: 500,
-    minHeight: 540,
+    ...centeredPopupBounds(wa, 960, 760, 500, 540),
     title: "真实刮刮乐体验厅 · 生活晴雨表",
     autoHideMenuBar: true,
     backgroundColor: "#f5efe6",
@@ -1438,15 +1447,8 @@ function openWallpaperStudio(tab = "") {
     return true;
   }
   const wa = currentDisplay().workArea;
-  const w = Math.min(1120, wa.width - 40);
-  const h = Math.min(760, wa.height - 40);
   wallpaperWin = new BrowserWindow({
-    x: Math.round(wa.x + (wa.width - w) / 2),
-    y: Math.round(wa.y + (wa.height - h) / 2),
-    width: w,
-    height: h,
-    minWidth: 680,
-    minHeight: 520,
+    ...centeredPopupBounds(wa, 1120, 760, 680, 520),
     title: "壁纸工坊 · 生活晴雨表 Wallpaper Engine",
     autoHideMenuBar: true,
     backgroundColor: "#0b0f19",
