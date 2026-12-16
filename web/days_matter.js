@@ -587,12 +587,12 @@
     { id: "oled", label: "🖤 纯黑极简" },
   ];
   const FONTS = [
-    { id: "apple", label: "苹果苹方", stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif', numStack: '-apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI Variable", "DIN Alternate", "PingFang SC", sans-serif' },
-    { id: "rounded", label: "苹果圆体", stack: '"SF Pro Rounded", "PingFang SC", "YouYuan", "Microsoft YaHei UI", sans-serif', numStack: '"SF Pro Rounded", "YouYuan", "Segoe UI Variable", sans-serif' },
-    { id: "songti", label: "宋体", stack: '"Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", serif', numStack: '"Songti SC", "STSong", "SimSun", Georgia, serif' },
-    { id: "kaiti", label: "楷体", stack: '"Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif', numStack: '"Kaiti SC", "STKaiti", "KaiTi", Georgia, serif' },
-    { id: "yahei", label: "微软雅黑", stack: '"Microsoft YaHei UI", "Microsoft YaHei", sans-serif', numStack: '"Segoe UI", "DIN Alternate", "Microsoft YaHei UI", sans-serif' },
-    { id: "mono", label: "等宽数字", stack: '"JetBrains Mono", "Cascadia Code", "Consolas", "PingFang SC", monospace', numStack: '"JetBrains Mono", "Cascadia Code", "Consolas", monospace' },
+    { id: "apple", label: "苹果苹方", stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif' },
+    { id: "rounded", label: "苹果圆体", stack: '"SF Pro Rounded", "PingFang SC", "YouYuan", "Microsoft YaHei UI", sans-serif' },
+    { id: "songti", label: "宋体", stack: '"Songti SC", "STSong", "SimSun", "NSimSun", "Noto Serif CJK SC", serif' },
+    { id: "kaiti", label: "楷体", stack: '"Kaiti SC", "STKaiti", "KaiTi", "FangSong", serif' },
+    { id: "yahei", label: "微软雅黑", stack: '"Microsoft YaHei UI", "Microsoft YaHei", sans-serif' },
+    { id: "mono", label: "等宽字体", stack: '"JetBrains Mono", "Cascadia Code", "Consolas", "PingFang SC", monospace' },
   ];
   const FONT_MAP = Object.fromEntries(FONTS.map((f) => [f.id, f]));
   const TEXT_SWATCHES = [
@@ -856,7 +856,7 @@
       const fontObj = FONT_MAP[state.font] || FONT_MAP.apple;
       const bgSrc = resolveBgImageSrc();
       root.style.setProperty("--g-font", fontObj.stack);
-      root.style.setProperty("--g-num", fontObj.numStack);
+      root.style.setProperty("--g-num", fontObj.stack);
       root.style.setProperty("--dm-bg-alpha", String(state.bgAlpha));
       root.style.setProperty("--dm-bg-blur", `${state.bgBlur}px`);
       if (!standalone) {
@@ -1895,20 +1895,20 @@
         const layoutBtns = LAYOUTS.map((l) => `<button type="button" class="dm-set-pill ${state.layout === l.id ? "active" : ""}" data-dm-layout="${l.id}">${l.label}</button>`).join("");
         const dockBtns = CAL_DOCKS.map((dk) => `<button type="button" class="dm-set-pill ${state.calDock === dk.id ? "active" : ""}" data-dm-dock="${dk.id}">${dk.label}</button>`).join("");
         const themeBtns = THEMES.map((t) => `<button type="button" class="dm-set-pill ${state.theme === t.id ? "active" : ""}" data-dm-theme="${t.id}">${t.label}</button>`).join("");
-        const fontBtns = FONTS.map((f) => `<button type="button" class="dm-set-pill ${state.font === f.id ? "active" : ""}" data-dm-font="${f.id}" style="font-family:${esc(f.stack)}">${f.label}</button>`).join("");
+        const fontBtns = FONTS.map((f) => `<button type="button" class="dm-set-pill ${state.font === f.id ? "active" : ""}" data-dm-font="${f.id}" aria-pressed="${state.font === f.id}" style="font-family:${esc(f.stack)}">${f.label}</button>`).join("");
         const textBtns = TEXT_SWATCHES.map((s) => s.val
           ? `<button type="button" class="dm-swatch ${state.textColor.toLowerCase() === s.val ? "active" : ""}" style="background:${s.val}" data-dm-tcolor="${s.val}" title="${s.label}"></button>`
           : `<button type="button" class="dm-set-pill ${!state.textColor ? "active" : ""}" data-dm-tcolor="" style="padding:2px 7px;font-size:10.5px">随主题</button>`
         ).join("") + `<input type="color" value="${state.textColor || "#ffffff"}" data-dm-tcolor-pick="1" title="自定义文字颜色" style="width:24px;height:22px;padding:0;border:none;background:transparent;cursor:pointer" />`;
         return `
-          <div class="dm-sheet-mask" data-mask="1">
+          <div class="dm-sheet-mask is-settings" data-mask="1">
             <div class="dm-sheet" ${dialogAttrs}>
               ${head("settings", label, "主题、挂件与提醒选项", "linear-gradient(135deg,#475569,#334155)")}
               <div ${contentAttrs}>
                 <div class="dm-f"><label>日历页布局（双区平分 / 长清单可一次显示 7~9 条事件）</label><div class="dm-set-grid">${layoutBtns}</div></div>
                 <div class="dm-f"><label>日历下方拓展卡（填补双区/长清单左侧留白）</label><div class="dm-set-grid">${dockBtns}</div></div>
                 <div class="dm-f"><label>主题风格</label><div class="dm-set-grid">${themeBtns}</div></div>
-                <div class="dm-f"><label>字体选择</label><div class="dm-set-grid">${fontBtns}</div></div>
+                <div class="dm-f"><label>字体选择（整个日历挂件）</label><div class="dm-set-grid">${fontBtns}</div></div>
                 <div class="dm-f"><label>文字颜色（搭配背景图手动可调）</label><div class="dm-swatch-row">${textBtns}</div></div>
                 <div class="dm-f">
                   <label>自定义背景图（本地上传或图片 URL）</label>
@@ -2351,7 +2351,21 @@
       const thBtn = e.target.closest("button[data-dm-theme]");
       if (thBtn) { state.theme = thBtn.dataset.dmTheme; savePref(); render(); return; }
       const fnBtn = e.target.closest("button[data-dm-font]");
-      if (fnBtn) { state.font = fnBtn.dataset.dmFont; savePref(); render(); return; }
+      if (fnBtn) {
+        const content = fnBtn.closest(".dm-sheet-b");
+        const scrollTop = content?.scrollTop;
+        state.font = fnBtn.dataset.dmFont;
+        savePref();
+        applyAppearance();
+        root.querySelectorAll("[data-dm-font]").forEach((button) => {
+          const active = button.dataset.dmFont === state.font;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", active);
+        });
+        if (content) content.scrollTop = scrollTop;
+        fitStandaloneLists();
+        return;
+      }
       const tcBtn = e.target.closest("button[data-dm-tcolor]");
       if (tcBtn) { state.textColor = tcBtn.dataset.dmTcolor || ""; savePref(); render(); return; }
       const shadeBtn = e.target.closest("button[data-bg-shade]");
