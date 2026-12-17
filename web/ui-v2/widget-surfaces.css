@@ -282,3 +282,76 @@ html:is([data-surface="wallpaper"],[data-surface="scratch"],[data-surface="alarm
     }
   }
 }
+
+/* Color-only bridge for the native alarm editor and ringing window. */
+html:is([data-surface="alarms"],[data-surface="alarm_ring"])[data-calendar-edition] {
+  --ca-accent:#0d7058;--ca-on:#fff;--ca-ink:#153b31;--ca-sub:#516e66;
+  --ca-line:#d3e4db;--ca-base:#f6fbf8;--ca-paper:#fff;--ca-soft:#e3f3eb;
+  &[data-calendar-edition="B"] {
+    --ca-accent:#b64427;--ca-ink:#302920;--ca-sub:#726351;--ca-line:#e5d8c7;
+    --ca-base:#fcf8f0;--ca-paper:#fffdf7;--ca-soft:#f4eadc;
+  }
+  &[data-calendar-edition="C"] {
+    --ca-accent:#b9b4ff;--ca-on:#111934;--ca-ink:#f0f1ff;--ca-sub:#b0bdd7;
+    --ca-line:#344460;--ca-base:#141a2b;--ca-paper:#1b253a;--ca-soft:#293553;
+  }
+  & :is(.alm-sheet,.ring-wrap) {
+    color-scheme:light;--ink:var(--ca-ink);--muted:var(--ca-sub);--sub:var(--ca-sub);
+    --line:var(--ca-line);--accent:var(--ca-accent);--accent-grad:var(--ca-accent);
+    --ui-slate:var(--ca-paper);--ui-silver:var(--ca-sub);--ui-graphite:var(--ca-soft);
+    --ui-night:var(--ca-base);--studio-subtle:var(--ca-soft);
+    background:var(--ca-paper);color:var(--ca-ink);box-shadow:none;
+  }
+  &[data-calendar-edition="C"] :is(.alm-sheet,.ring-wrap) {color-scheme:dark}
+  & #almModal {padding:10px;background:#11242352;backdrop-filter:blur(5px)}
+  & #almForm {
+    width:min(460px,100%);max-height:100%;border:1px solid var(--ca-line);
+    border-radius:14px;border-top:3px solid var(--ca-accent);
+  }
+  &[data-calendar-edition="B"] {
+    & #almModal {padding:0;justify-content:flex-end}
+    & #almForm {width:min(390px,100%);height:100%;border-radius:0}
+  }
+  & #almForm :is(.alm-sheet-h,.alm-sheet-f) {
+    padding:10px 14px;flex:none;gap:8px;background:var(--ca-base);box-shadow:none;color:var(--ca-ink);
+  }
+  & #almForm .alm-sheet-b {padding:12px 14px;min-height:0;overflow:auto;gap:12px}
+  & #almForm .alm-field label {color:var(--ca-sub);font-size:12px}
+  & #almForm :is(.alm-x,.alm-btn,.alm-wk-btn,input:not([type=checkbox]),select) {
+    background:var(--ca-paper);color:var(--ca-ink);border:1px solid var(--ca-line);
+    border-radius:8px;min-width:0;box-shadow:none;
+  }
+  & #almForm :is(input,select) {accent-color:var(--ca-accent)}
+  & #almForm :is(input,select,button):focus-visible {outline:2px solid var(--ca-accent);outline-offset:-2px}
+  & #almForm :is(.alm-btn.primary,.alm-wk-btn.active), & .ring-wrap .r-btn.done {
+    background:var(--ca-accent);color:var(--ca-on);border-color:transparent;
+  }
+  & :is(.alm-sheet-b,.ring-body) {scrollbar-color:auto;scrollbar-width:auto}
+  & :is(.alm-sheet-b,.ring-body)::-webkit-scrollbar {width:3px;height:3px}
+  & :is(.alm-sheet-b,.ring-body)::-webkit-scrollbar-thumb {border-radius:4px;background:color-mix(in srgb,var(--ca-sub) 36%,transparent)}
+  & :is(.alm-sheet-b,.ring-body)::-webkit-scrollbar-track {background:transparent}
+  & .ring-wrap :is(.ring-stage,.ring-ic,.ring-mute,.r-btn:not(.done)) {
+    background:var(--ca-soft);color:var(--ca-accent);border:1px solid var(--ca-line);
+    box-shadow:none;animation:none;
+  }
+  & .ring-wrap .ring-body {min-height:0;overflow:auto}
+  & .ring-wrap .ring-time {color:var(--ca-accent);font-variant-numeric:tabular-nums}
+  & .ring-wrap .ring-note {color:var(--ca-sub)}
+  & .ring-wrap [hidden] {display:none!important}
+  @media (max-width:440px) {
+    & #almForm .alm-row2 {flex-direction:column;gap:8px}
+    & #almForm .alm-row2 > .alm-field {flex:auto!important}
+    & .ring-wrap .ring-snooze-row .r-btn {min-width:0;padding:6px 3px;white-space:normal;font-size:11px}
+  }
+}
+html[data-surface="alarm_ring"][data-calendar-edition] .ca-label {
+  display:inline-flex;align-items:center;gap:.3em;justify-content:center;
+}
+html[data-surface="alarm_ring"][data-calendar-edition] .ca-label svg {
+  width:1.15em;height:1.15em;vertical-align:middle;flex:none;
+}
+html[data-surface="alarm_ring"][data-calendar-edition] .ring-ic .ca-label {display:grid;place-items:center}
+html[data-surface="alarms"][data-calendar-edition] #almForm input[name="icon"].ca-default:not(:focus) {
+  color:transparent;
+  background:var(--ca-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a9587' stroke-linecap='round' stroke-width='1.8'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 8v5l3 2M2 6l4-4M22 6l-4-4M6 20l-1 2M18 20l1 2'/%3E%3C/svg%3E") no-repeat center / 20px;
+}

@@ -381,3 +381,28 @@
   setInterval(updateClock, 1000);
   setInterval(() => renderList(), 30000);
 })();
+
+// Native reminder windows follow the device-local calendar palette only.
+(() => {
+  if (!window.desktopWidget?.isDesktop) return;
+  const root = document.documentElement;
+  const key = "life_hub_days_edition_v1";
+  function paint() {
+    let value;
+    try { value = localStorage.getItem(key); } catch {}
+    if (value === "classic" || (!value && root.dataset.uiVersion === "classic")) {
+      delete root.dataset.calendarEdition;
+    } else {
+      root.dataset.calendarEdition = ["B","C"].includes(value) ? value : "A";
+    }
+  }
+  const field = document.querySelector('#almForm [name="icon"]');
+  const preview = () => field.classList.toggle("ca-default",field.value === "⏰");
+  field.addEventListener("input",preview);
+  new MutationObserver(preview).observe(document.getElementById("almModal"),{attributes:true,attributeFilter:["hidden"]});
+  preview();
+  paint();
+  window.addEventListener("storage", event => {
+    if (!event.key || event.key === key || event.key === "life_hub_ui_version_v1") paint();
+  });
+})();

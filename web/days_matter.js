@@ -712,6 +712,10 @@
   }
   function dmDisplayIcon(glyph, fallback) {
     if (!glyph) return dmLine(fallback);
+    if (document.documentElement.dataset.calendarEdition) {
+      const svg = window.CalendarEditions?.icon(glyph);
+      if (svg) return svg;
+    }
     return Object.hasOwn(DM_LINE_GLYPHS, glyph) ? dmLine(DM_LINE_GLYPHS[glyph]) : esc(glyph);
   }
   function dmWeather(glyph) {
@@ -807,6 +811,12 @@
     container.innerHTML = "";
     container.appendChild(root);
 
+    // Keep desktop view choices independent from synced event and preference data.
+    const editions = IS_DESKTOP && window.CalendarEditions?.mount(root, state, {
+      esc, line: dmLine, taskIcon: dmDisplayIcon, color: resolveColorObj, meta: getCnDayMeta,
+      events: eventsOnDate, done: doneEventsOnDate, week: WEEK, rerender: render,
+    });
+
     function currentModal() {
       return state.modalStack.length ? state.modalStack[state.modalStack.length - 1] : null;
     }
@@ -843,7 +853,7 @@
     }
 
     function applyProportionalZoom() {
-      if (!standalone) { root.style.zoom = ""; return; }
+      if (!standalone || editions?.active) { root.style.zoom = ""; return; }
       const z = Math.min(1.55, Math.max(0.7, Math.min(window.innerWidth / UNIFIED_SIZE.daysW, window.innerHeight / UNIFIED_SIZE.daysH)));
       root.style.zoom = Math.abs(z - 1) < 0.01 ? "" : z.toFixed(4);
     }
@@ -1415,7 +1425,7 @@
         : "";
       const nextHol = getUpcomingHols(1)[0];
       const dayPreviewHtml = evs.length
-        ? `<div class="dm-dock-evs">${evs.slice(0, 2).map((ev) => `<button type="button" class="dm-dock-ev" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` <em>${esc(ev.time)}</em>` : ""}</button>`).join("")}</div>`
+        ? `<div class="dm-dock-evs">${evs.slice(0, 2).map((ev) => `<button type="button" class="dm-dock-ev" style="${eventAccentStyle(ev)}" data-open-id="${esc(ev.id)}">${editions?.active ? dmDisplayIcon(ev.emoji, "pin") : esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` <em>${esc(ev.time)}</em>` : ""}</button>`).join("")}</div>`
         : `<div class="dm-dock-note">当日暂无待办${nextHol ? ` · 下个法定假「<b>${esc(nextHol.name)}</b>」剩 <b>${nextHol.diff}</b> 天` : ""}</div>`;
       return `
         <div class="dm-cal-dock">
@@ -1551,6 +1561,10 @@
         </div>`;
 
       const calDockHtml = renderCalDockHtml();
+      if (editions?.active) {
+        return editions.board({ t, todayMeta, todayBadge, calBlockHtml, calDockHtml, upcoming, wCity,
+          weatherSymbol: dmWeather(w ? weatherEmoji(w.icon, w.text) : "🌤"), weatherHtml });
+      }
 
       if (state.layout === "split") {
         return `
@@ -1759,7 +1773,7 @@
               return `<div class="dm-day-row" style="${eventAccentStyle(ev)}">
                 <span class="dm-cat-dot" style="background:var(--dm-event-accent);width:8px;height:8px;flex-shrink:0"></span>
                 <div class="dm-day-mid" data-open-id="${esc(ev.id)}">
-                  <div class="dm-day-title">${esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` ${esc(ev.time)}` : ""}</div>
+                  <div class="dm-day-title">${editions?.active ? dmDisplayIcon(ev.emoji, "pin") : esc(ev.emoji || "📌")} ${esc(ev.title)}${ev.time ? ` ${esc(ev.time)}` : ""}</div>
                   ${ev.desc ? `<div class="dm-day-sub">${esc(ev.desc)}</div>` : ""}
                 </div>
                 <button type="button" class="dm-chk-btn" data-ev-done="${esc(ev.id)}" title="标记已完成">${dmLine("check")}</button>
@@ -1771,7 +1785,7 @@
               <div class="dm-day-row is-done">
                 <span class="dm-cat-dot" style="background:#10b981;width:8px;height:8px;flex-shrink:0"></span>
                 <div class="dm-day-mid" data-open-id="${esc(ev.id)}">
-                  <div class="dm-day-title">${esc(ev.title)}</div>
+                  <div class="dm-day-title">${editions?.active ? dmDisplayIcon(ev.emoji, "calendar") + " " : ""}${esc(ev.title)}</div>
                   <div class="dm-day-sub">${ev.desc ? `${esc(ev.desc)} · ` : ""}完成于 ${fmtDoneTime(ev.completedAt)}</div>
                 </div>
                 <button type="button" class="dm-mini-act ok" data-ev-undone="${esc(ev.id)}">↩ 恢复</button>
@@ -1988,6 +2002,7 @@
 
     const displayPage = Object.create(null);
     function fitStandaloneLists() {
+      if (editions?.active) return;
       if (!standalone) return;
       const specs = [[".dm-up-list", ".dm-up-item"], [".dm-dock-alm-list", ".dm-dock-alm-row"]];
       for (const [selector, rowSelector] of specs) {
@@ -2066,6 +2081,7 @@
       const timelineScroll = timelineScrollSnapshot();
       bodyEl.className = `dm-body ${state.view === "calendar" ? "is-cal-view" : ""}`;
       bodyEl.innerHTML = renderCurrentMainHtml();
+      if (editions) editions.decorate(bodyEl);
       restoreTimelineScroll(timelineScroll);
       fitStandaloneLists();
     }
@@ -2133,6 +2149,7 @@
         ${footHtml}
         ${IS_DESKTOP ? `<div class="dm-resize-grip" data-resize-grip="1" title="按住拖动等比缩放窗口大小"></div>` : ""}
         ${renderModalHtml()}`;
+      if (editions) editions.decorate(root);
       const nextDialog = root.querySelector("[data-dm-modal]");
       if (dialogScroll && nextDialog && nextDialog.dataset.dmModal === oldDialog?.dataset.dmModal) {
         nextDialog.querySelector(".dm-sheet-b").scrollTop = dialogScroll;
@@ -2862,4 +2879,444 @@
   }
 
   window.DaysMatterApp = { mount, DAYS_KEY, CATS_KEY };
+})();
+
+/* Desktop calendar presentation. No event writes, sync calls or scheduling here. */
+(() => {
+  "use strict";
+  if (!window.desktopWidget?.isDesktop || document.documentElement.dataset.surface !== "days") return;
+  const html = document.documentElement;
+  const key = "life_hub_days_edition_v1"; // Device-local, not a synced preference.
+  const labels = { A: "森间 · 月历", B: "笺页 · 今日", C: "星轨 · 周程", classic: "经典版" };
+
+  // Stored emoji are stable identifiers. Unknown (user-supplied) glyphs stay as text.
+  const paths = {
+    "🎯":"M20 12a8 8 0 1 1-8-8M16 12a4 4 0 1 1-4-4m0 4 9-9m-4 4V3m0 4h4",
+    "⭐":"m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z",
+    "⚡":"m13 2-10 12h8l-1 8 11-13h-9z",
+    "📝":"M12 4H4v16h16v-8M9 15l1-4 8-8 3 3-8 8zM16 5l3 3",
+    "💼":"M4 7h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM8 7V4h8v3M7 11v5m10-5v5",
+    "💻":"M4 16V5h16v11M3 16h18l1 3H2Z",
+    "📊":"M4 3v17h17M8 16v-5m5 5V5m5 11V8",
+    "🤝":"m2 10 5-5 5 1 5-1 5 5-3 4-6-5-3 2c-3 1-4-1-2-3l3-2m8 8-5 5q-2 2-4 0l-8-9m10 7-2-2m5-1-2-2",
+    "📄":"M5 3h10l4 4v14H5zM14 3v6h5M9 17v-3m3 3v-6m3 6v-2",
+    "🎓":"m2 9 10-5 10 5-10 5zM6 12v5q6 4 12 0v-5m4-3v7",
+    "📚":"M3 4h4v16H3zM9 4h4v16H9zm6 2 3-1 4 14-3 1z",
+    "🏆":"M7 3h10v5q0 6-5 7-5-1-5-7zM7 5H3q0 6 5 6M17 5h4q0 6-5 6m-4 4v5m-4 1h8",
+    "🏡":"m2 11 10-9 10 9m-17-2v11h5v-6h4v6h5V9",
+    "🧺":"M2 10h20l-3 10H5zM6 10l4-7m8 7-4-7m-6 11v2m4-2v2m4-2v2",
+    "🛒":"M2 4h3l3 12h11l3-9H6M9 20h1m7 0h1",
+    "🍽":"M3 4v5q2 3 4 0V4m-2 0v16M21 4q-5 4-3 10h3m0-10v16M15 12a2.5 4 0 1 1-5 0 2.5 4 0 1 1 5 0",
+    "☕":"M3 8h14v5q0 5-5 5H8q-5 0-5-5zM17 9h2a3 3 0 0 1 0 6h-2M2 21h17M8 3v2m4-2v2",
+    "🐾":"M12 10c-3 0-8 7-6 9s5 0 6 0 4 2 6 0-3-9-6-9zM3 10v1m6-7v2m6-2v2m6 4v1",
+    "🚗":"M3 10l3-6h12l3 6v8H3ZM3 10h18M6 14h2m8 0h2M6 18v2m12-2v2",
+    "🔧":"M21 7a6 6 0 0 1-8 7l-7 7-3-3 7-7a6 6 0 0 1 7-8l-4 4 4 4z",
+    "🎂":"M3 20v-9h18v9ZM3 15q2 3 5 0 4 3 8 0 3 3 5 0M7 8V6m5 2V3m5 5V6",
+    "🎁":"M2 8h20v4H2zm2 4v9h16v-9M12 8v13M12 8c-11 0-4-11 0 0 4-11 11 0 0 0Z",
+    "❤":"M12 21C-8 8 6-2 12 7c6-9 20 1 0 14Z",
+    "💍":"M18 15a6 6 0 1 1-12 0 6 6 0 1 1 12 0m-6-6-4-4 2-2h4l2 2z",
+    "🎉":"M3 21 7 8l9 9zM6 13l5 5m1-12 1-3m3 6 5-5m-2 9 3-1",
+    "🎆":"M12 3v4m0 5v9m-9-9h4m10 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3",
+    "🌸":"M12 8c-6-10-15 5-4 4-10 7 6 14 4 4 6 10 15-5 4-4 10-7-6-14-4-4Zm0 4h.1",
+    "💐":"M6 6q-4-4-4 1t5 3q4-5-1-4ZM16 5q-4-4-4 1t5 3q4-5-1-4ZM6 10l8 11m2-12-5 12m-1-5q-6 0-7-3 5 0 7 3Zm4 0q6 0 7-4-5 0-7 4Z",
+    "✈":"m2 13 8-4 1-6q1-2 2 0l1 6 8 4v2l-8-2-1 5 3 2v1l-4-1-4 1v-1l3-2-1-5-8 2z",
+    "🚄":"M5 5q0-2 7-2t7 2v11l-2 2H7l-2-2Zm0 6h14M9 14h.1m6 0h.1M8 18l-3 3m11-3 3 3",
+    "🏖":"M3 9q5-12 17 4Zm10 2-3 9M5 21q8-4 16 0M14 5q-4 0-5 5",
+    "🏕":"M2 20 13 3m9 17L11 3m-8 17h18m-13 0 4-7 4 7",
+    "🎬":"M3 9h18v12H3zM3 9 2 5l18-3 1 4zM7 4l3 3m3-4 3 3",
+    "🎵":"M8 18V6l12-3v12M8 18a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0m12-3a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M8 10l12-3",
+    "🎮":"M7 6h10q4 0 5 11-1 4-6-2H8q-5 6-6 2Q3 6 7 6ZM6 11h4m-2-2v4m7-2h.1m2-2h.1",
+    "📷":"M3 7h5l2-3h4l2 3h5v13H3zm13 6a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+    "💰":"M8 3h8l-2 4c12 10 5 14-2 14S-7 17 10 7L8 3zm1 4h6m-5 4 2 2 2-2m-4 3h4m-2-1v4",
+    "💳":"M2 5h20v14H2zm0 5h20M6 15h3",
+    "📈":"m2 17 7-7 5 5 8-9m-6 0h6v6",
+    "🏥":"M8 3h8v5h5v8h-5v5H8v-5H3V8h5z",
+    "💊":"M4 12 12 4a5.7 5.7 0 0 1 8 8l-8 8a5.7 5.7 0 0 1-8-8Zm4-4 8 8",
+    "🏃":"M16 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM5 11l4-4 5 1 2 4h5m-9-4-3 6 5 2 2 5m-7-7-3 5H2",
+    "🧘":"M14 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM3 15l5-5h8l5 5M9 11v5l-5 4h16l-5-4v-5",
+    "😴":"M12 4a9 9 0 1 0 8 12A9 9 0 0 1 12 4ZM16 4h5l-5 6h5",
+    "🏸":"M20 4c5 5-5 16-10 11S15-1 20 4ZM10 15l-7 7m13-16 2 2m-6 2 2 2",
+    "🖼":"M3 4h18v16H3zm0 12 6-6 5 5 3-3 4 4M16 8h.1",
+    "🔕":"M3 3l18 18M7 7q-2 2-2 7l-2 3h13M10 4q8-2 8 9M10 20h4",
+  };
+  const lineNames = {"🎯":"目标","⭐":"收藏","🔔":"提醒","🔥":"到期","⚡":"闪电","📝":"记录","📌":"置顶","📅":"日历",
+    "💼":"工作","💻":"电脑","📊":"统计","🤝":"会面","📄":"文件","🎓":"毕业","📚":"读书","🏆":"奖杯",
+    "🏡":"居家","🧺":"家务","🛒":"购物","🍽":"用餐","☕":"咖啡","🐾":"宠物","🚗":"汽车","🔧":"维修",
+    "🎂":"生日","🎁":"礼物","❤":"爱心","💍":"婚戒","🎉":"庆祝","🎆":"烟花","🌸":"花朵","💐":"花束",
+    "✈":"飞机","🚄":"列车","🏖":"海边","🏕":"露营","🎬":"电影","🎵":"音乐","🎮":"游戏","📷":"相机",
+    "💰":"收入","💳":"银行卡","📈":"趋势","🏥":"医疗","💊":"用药","🏃":"运动","🧘":"瑜伽","😴":"睡眠"};
+  const normalize = value => String(value || "").replace(/\ufe0f/g, "");
+  function icon(value) {
+    const glyph = normalize(value);
+    return Object.hasOwn(paths, glyph)
+      ? `<svg class="dm-inline-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[glyph]}"/></svg>`
+      : "";
+  }
+
+  const landscape = `<svg viewBox="0 0 360 94" preserveAspectRatio="none" aria-hidden="true" class="ce-landscape">
+    <circle cx="228" cy="31" r="18" fill="#ffca6e"/>
+    <path d="M177 20q5-1 7 3 3-5 7-4m7-7q3-1 5 2 2-3 4-3" fill="none" stroke="#306654" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M0 94 131 60l37 6 69-34 43 14 80-29v77Z" fill="#bedac3"/>
+    <path d="M20 94 131 69l31 1 67-15 22 3 109-34v70Z" fill="#8ab8a6"/>
+    <path d="M70 94 212 64l50 4 98-29v55Z" fill="#57947e"/>
+    <path d="M122 94 193 78l85-10 82-21v47Z" fill="#235b4b"/>
+    <path d="M252 63q61 12 16 31h14q33-21-30-31Z" fill="#f4f7e7"/>
+    ${Array.from({length:31}, (_, i) => {
+      const x = 152 + i * 6.8;
+      if (x > 249 && x < 288) return "";
+      return `<path transform="translate(${x} ${89-i*.94}) scale(${.62+i%5*.17})" fill="${i%3 ? "#174c41" : "#397461"}" d="M0 0v-3h-6l4-6h-3l4-6h-2l4-8 4 8H3l4 6H4l4 6H2v3Z"/>`;
+    }).join("")}
+  </svg>`;
+
+  function mount(root, state, api) {
+    if (!getComputedStyle(html).getPropertyValue("--ce-ready").trim()) return;
+    const {esc, line, taskIcon, color, meta, events, done, week, rerender} = api;
+    const el = (selector, node = root) => node.querySelector(selector);
+    const all = (selector, node = root) => [...node.querySelectorAll(selector)];
+    const category = ev => state.cats.find(cat => cat.id === ev.cat);
+    const eventIcon = ev => taskIcon(ev.emoji || category(ev)?.icon, "calendar");
+    const colorOf = ev => color(ev, null, state.cats).hex;
+    let edition, fullMonth = false, tab = "布局";
+    function apply(value) {
+      const modern = html.dataset.uiVersion === "modern";
+      edition = modern && Object.hasOwn(labels, value) ? value : modern ? "A" : "classic";
+      if (edition === "classic") delete html.dataset.calendarEdition;
+      else html.dataset.calendarEdition = edition;
+      fullMonth = false;
+      tab = "布局";
+    }
+    function read() { try { return localStorage.getItem(key); } catch { return null; } }
+    function restore() {
+      const saved = read();
+      if (saved && saved !== "classic" && Object.hasOwn(labels,saved) && elSheetReady()) html.dataset.uiVersion = "modern";
+      apply(saved);
+    }
+    restore();
+    window.addEventListener("storage", e => {
+      if (e.key === key || e.key === "life_hub_ui_version_v1" || !e.key) {
+        // A concurrent preference change must never destroy an open draft.
+        if (!el(".dm-sheet-form")) { restore(); rerender(); }
+      }
+    });
+
+    function entry(ev, c) {
+      const id = esc(ev.id);
+      const stamp = ev.time || c?.targetStr?.slice(5).replace("-", ".") || "全天";
+      const note = [category(ev)?.name, ev.desc].filter(Boolean).join(" · ");
+      const when = !c || c.isToday ? "今天" : (c.isPast ? "逾期 " : "") + c.absDays + "天";
+      return `<div class="ce-row ${ev.completed ? "ce-done" : ""}" style="--dm-event-accent:${colorOf(ev)}">
+        <button type="button" data-open-id="${id}" title="${esc([ev.title, c?.targetStr, ev.time, note].filter(Boolean).join(" · "))}">
+          <time>${esc(stamp)}</time><span class="ce-icon">${eventIcon(ev)}</span>
+          <span class="ce-main"><b>${esc(ev.title)} ${ev.pinned ? line("pin") : ""}</b>
+            <small>${edition === "A" ? esc(stamp) + "  ·  " : ""}${esc(note)}</small></span>
+          <span class="ce-when ${c?.isDue ? "ce-urgent" : ""}">${ev.completed ? "已完成" : c ? when : ""}</span>
+        </button>
+        <button type="button" class="dm-chk-btn" ${ev.completed ? "data-ev-undone" : "data-ev-done"}="${id}" title="${ev.completed ? "恢复为未完成" : "标记已完成"}">${line("check")}</button>
+      </div>`;
+    }
+
+    function weekStrip() {
+      const [y,m,d] = state.selDate.split("-").map(Number);
+      const monday = d - (new Date(y,m-1,d).getDay()+6)%7;
+      return `<div class="ce-week">${Array.from({length:7}, (_, i) => {
+        const day = new Date(y,m-1,monday+i);
+        const parts = [day.getFullYear(), day.getMonth()+1, day.getDate()];
+        const info = meta(...parts);
+        const marks = events(state.events, ...parts).slice(0,3).map(ev => `<i style="background:${colorOf(ev)}"></i>`).join("");
+        return `<button type="button" data-cal-date="${info.ds}" title="${esc(info.ds + " · " + info.lunarFull)}" aria-pressed="${info.ds === state.selDate}">${"一二三四五六日"[i]}<b>${parts[2]}</b><span>${marks}</span></button>`;
+      }).join("")}</div>`;
+    }
+
+    function board({t, todayMeta, todayBadge, calBlockHtml, calDockHtml, upcoming, wCity, weatherSymbol, weatherHtml}) {
+      const {layout, calDock, selDate} = state;
+      const split = layout === "split";
+      const planner = ((split && edition === "B") || layout === "classic") && !state.searchOpen;
+      const weekly = split && edition === "C" && !fullMonth;
+      const w = state.weather?.current;
+      const lunar = todayMeta.lunarFull ? "农历" + esc(todayMeta.lunarFull) : "";
+      const weekday = week[t.getDay()] + todayBadge;
+      const weather = `<button type="button" class="ce-weather" data-ce-weather title="天气详情">${weatherSymbol} ${esc(wCity)} ${w?.temp != null ? Math.round(w.temp) + "°" : "--"}</button>`;
+      const hero = `<section class="ce-hero">
+        ${edition === "A" ? landscape : ""}
+        <strong>${t.getDate()}</strong>
+        <div class="ce-date">
+          <b>${edition === "A" ? weekday+"　·　"+(t.getMonth()+1)+" 月" : (t.getMonth()+1)+" 月 "+t.getDate()+" 日　"+weekday}</b>
+          <small>${lunar}</small>
+        </div>
+        <span class="ce-quote" title="${esc(state.quote)}">${esc(state.quote)}</span>
+        ${weather}
+        ${split && edition === "C" ? `<button type="button" class="ce-month" data-ce-month>${line("calendar")} ${fullMonth ? "返回首页" : "完整月历"}</button>` : ""}
+      </section>`;
+      let rows = upcoming.map(({ev, c}) => entry(ev,c)).join("");
+      let heading = `<b>即将到来 <small>${upcoming.length}</small></b><button type="button" data-view="timeline">全部 ${line("right")}</button>`;
+      if (planner) {
+        const parts = selDate.split("-").map(Number);
+        const selected = [...events(state.events,...parts),...done(state.events,...parts)];
+        rows = selected.map(ev => entry(ev)).join("");
+        heading = `<b>${selDate === todayMeta.ds ? "当天计划" : esc(selDate.slice(5))+" 计划"}</b><button type="button" data-act="add">${line("plus")} 添加</button>`;
+      }
+      const quick = ((split && edition !== "A") || layout === "classic") && calDock !== "day";
+      const list = `<section class="ce-agenda"><div class="ce-heading">${heading}</div>
+        <div class="ce-list" role="region" tabindex="0" aria-label="事件清单">${rows || `<div class="ce-empty">${line("calendar")} ${state.query ? "没有匹配的事件" : "今天没有待办，享受空闲时光。"}<button type="button" data-act="add">新建事件</button></div>`}</div>
+        ${quick ? `<form data-qadd-form="1" class="dm-qadd">${line("plus")}<input name="title" maxlength="28" placeholder="快速记录，回车添加" title="添加到 ${esc(selDate)}"><button type="button" data-act="add" title="详细新建">${line("pencil")}</button></form>` : ""}
+      </section>`;
+      return `<div class="ce-board ce-${layout} ${weekly ? "ce-weekly" : ""}" data-ce-dock="${esc(calDock)}">
+        ${hero} ${weekly ? weekStrip() : calBlockHtml} ${list} ${calDockHtml}
+        <template id="ceWeather">${weatherHtml}</template>
+      </div>`;
+    }
+
+    function settings(body) {
+      const chooser = `<div class="dm-f ce-editions"><label>设计风格 · 仅此日历</label><div class="dm-set-grid">${Object.entries(labels).map(([id, name]) =>
+        `<button type="button" class="dm-set-pill ${id === edition ? "active" : ""}" data-ce-edition="${id}" aria-pressed="${id === edition}">${id === "classic" ? "" : id + " "}${name}</button>`
+      ).join("")}</div></div>`;
+      body.insertAdjacentHTML("afterbegin", chooser);
+      if (edition === "classic") return;
+      // Preserve original controls/handlers and all values. Only group them by tab.
+      const groups = {"字体":"[data-dm-font],[data-dm-tcolor]", "背景":"[data-bg-url-inp],[data-bg-blur],[data-bg-alpha]",
+        "窗口":"[data-desk-scale],[data-desk-snap],[data-desk-layer]", "同步与提醒":"[data-dm-autosync]"};
+      for (const section of body.children) {
+        if (el("[data-dm-theme]", section)) { section.hidden = true; continue; }
+        const group = Object.entries(groups).find(([,selector]) => el(selector,section))?.[0] || "布局";
+        section.dataset.ceGroup = group;
+        section.hidden = group !== tab;
+      }
+      body.insertAdjacentHTML("beforebegin", `<nav class="ce-tabs" aria-label="设置分区">${["布局", ...Object.keys(groups)].map(name =>
+        `<button type="button" data-ce-tab="${name}" aria-pressed="${name === tab}">${name}</button>`).join("")}</nav>`);
+      el("[data-dm-layout]").closest(".dm-f").querySelector("label").textContent = "日历布局";
+      el("[data-dm-dock]").closest(".dm-f").querySelector("label").textContent = "扩展卡";
+      all("[data-dm-dock]").forEach(b => b.textContent = ({day:"快记",alarm:"周期提醒",moyu:"工作进度",year:"年度进度",none:"留白"})[b.dataset.dmDock]);
+      for (const b of all("[data-dm-autosync],[data-dm-sound],[data-dm-font],label:has([data-bg-file])",body)) {
+        const text = b.firstChild;
+        if (text.nodeType === 3) text.nodeValue = text.nodeValue.replace(/^[☁🔔🔕🖼]\ufe0f?\s*/u,"");
+      }
+    }
+
+    function studio(form) {
+      const input = el("[data-icon-custom]",form);
+      const value = input.value.trim();
+      const col = colorOf({cat:form.elements.cat?.value, color:form.elements.color.value});
+      form.style.setProperty("--dm-event-accent",col);
+      for (const box of all("[data-icon-prev], [data-ce-preview]",form)) box.innerHTML = taskIcon(value,"calendar");
+      for (const button of all("[data-pick-icon]",form)) {
+        const glyph = button.dataset.pickIcon;
+        button.innerHTML = taskIcon(glyph,"calendar");
+        button.title = lineNames[normalize(glyph)] || glyph;
+        button.classList.toggle("active",value === glyph);
+        button.setAttribute("aria-pressed", String(value === glyph));
+      }
+      for (const button of all("[data-ce-cat]",form)) button.setAttribute("aria-pressed", String(form.elements.cat.value === button.dataset.ceCat));
+      const repeat = form.elements.repeat;
+      if (repeat) el("[data-ce-repeat]",form).textContent = repeat.selectedOptions[0]?.textContent || "";
+    }
+
+    function editor(form) {
+      const body = el(".dm-sheet-b",form);
+      const cat = form.elements.cat;
+      const title = form.elements.title.closest(".dm-f");
+      title.classList.add("ce-title");
+      title.insertAdjacentHTML("afterbegin",`<button type="button" class="ce-icon" data-ce-preview title="更换事件图标"></button>`);
+      form.elements.date.closest(".dm-f2").after(form.elements.desc.closest(".dm-f"));
+      const categoryBox = cat.closest(".dm-f");
+      const group = categoryBox.parentElement;
+      cat.hidden = true;
+      categoryBox.insertAdjacentHTML("beforeend",`<div class="ce-options">${state.cats.map(c =>
+        `<button type="button" data-ce-cat="${esc(c.id)}">${taskIcon(c.icon,"tag")} ${esc(c.name)}</button>`).join("")}</div>`);
+      group.before(categoryBox);
+      const folds = document.createElement("div");
+      folds.className = "ce-folds";
+      folds.innerHTML = `<details><summary>图标与颜色</summary></details><details><summary>重复与提醒 <span data-ce-repeat></span></summary></details>`;
+      group.before(folds);
+      folds.firstChild.append(el(".dm-icon-studio",form).closest(".dm-f"),el(".dm-palette",form).closest(".dm-f"));
+      folds.lastChild.append(form.elements.repeat.closest(".dm-f"),el(".dm-rep-hint",form));
+      group.remove();
+      body.lastElementChild.classList.add("ce-checks");
+    }
+
+    function categories(form) {
+      const body = el(".dm-sheet-b", form);
+      el("[data-del-cat]",form)?.closest(".dm-f")?.remove();
+      const items = state.cats.map(cat =>
+        `<div class="ce-category" style="--dm-event-accent:${colorOf({cat:cat.id})}"><span class="ce-icon">${taskIcon(cat.icon,"tag")}</span><b>${esc(cat.name)}</b>
+          <small>${state.events.filter(ev => ev.cat === cat.id).length} 件</small>
+          ${cat.builtin ? "内置" : `<button type="button" class="dm-mini-act danger" data-del-cat="${esc(cat.id)}">删除</button>`}</div>`).join("");
+      const details = document.createElement("details");
+      details.innerHTML = "<summary>＋ 新建分类</summary>";
+      details.append(...all(":scope > .dm-f",body));
+      body.insertAdjacentHTML("afterbegin", items);
+      body.append(details);
+      const submit = el('[type="submit"]',form);
+      submit.hidden = true;
+      details.addEventListener("toggle", () => {
+        submit.hidden = !details.open;
+        if (details.open) form.elements.name.focus();
+      });
+      form.elements.name.addEventListener("invalid", () => { details.open = true; });
+    }
+
+    function decorate(scope) {
+      const body = el('[data-dm-modal="settings"] .dm-sheet-b',scope);
+      if (body) settings(body);
+      else if (scope === root) tab = "布局";
+      if (edition === "classic") return;
+      const form = el(".dm-sheet-form",scope);
+      if (form) {
+        if (form.hasAttribute("data-ev-form")) editor(form);
+        else categories(form);
+        studio(form);
+      }
+      if (scope === root) {
+        const tags = el(".dm-foot [data-act='add-cat']");
+        tags.innerHTML = line("tag")+" 分类管理";
+        for (const button of all(".dm-fbtn")) button.setAttribute("aria-label",button.textContent.trim());
+        for (const element of all(":scope > :not(.dm-sheet-mask)")) element.inert = !!el(".dm-sheet-mask");
+        const dialog = el(".dm-sheet");
+        if (dialog) {
+          for (const field of all(".dm-f > :is(input,select)",dialog)) {
+            const label = el("label",field.parentElement);
+            if (label && !field.hasAttribute("aria-label")) field.setAttribute("aria-label",label.textContent);
+          }
+          const focus = el('[name="title"]',dialog) || el(".dm-sheet-x",dialog);
+          focus?.focus({preventScroll:true});
+        }
+      }
+      const weather = el(".ce-side .ce-weather",scope);
+      if (weather) el(".ce-side .dm-cal-label",scope)?.after(weather);
+      const dock = el(".dm-cal-dock",scope);
+      if (dock) {
+        const percentage = el(".dm-dock-pct",dock);
+        if (percentage && el(".ce-weekly",scope) && state.calDock === "moyu") {
+          const ring = el(".dm-dock-bar",dock);
+          ring.classList.add("ce-ring");
+          ring.style.setProperty("--ce-value", percentage.textContent);
+          ring.replaceChildren(percentage);
+        }
+        const heading = el(".dm-dock-title",dock);
+        if (heading && heading.firstChild?.nodeType === 3) {
+          heading.firstChild.nodeValue = heading.firstChild.nodeValue.replace(/^\p{Extended_Pictographic}\ufe0f?\s*/u,"");
+          heading.insertAdjacentHTML("afterbegin",line("clock")+" ");
+        }
+        for (const button of all("[data-dock-alm-tpl]",dock)) {
+          button.textContent = button.textContent.replace(/[📝📊📑]/gu,"");
+          button.insertAdjacentHTML("afterbegin",line("bell")+" ");
+        }
+      }
+      for (const row of all(".dm-tl-row,.dm-day-mid,.dm-sq-num[data-open-id]",scope)) {
+        row.tabIndex = 0;
+        if (!row.classList.contains("dm-tl-row")) row.setAttribute("role","button");
+        const ev = state.events.find(item => item.id === row.dataset.openId);
+        const desc = el(".dm-tl-desc",row);
+        if (desc && ev && !ev.completed) desc.textContent = [ev.time, category(ev)?.name, desc.textContent].filter(Boolean).join(" · ");
+      }
+      for (const node of all(".dm-due-tag,.dm-hist-note span,.dm-day-sec,.dm-tl-motto,.dm-sq-tag,.dm-sq-num + div,.dm-cat[data-filter='due']",scope)) {
+        for (const child of node.childNodes) if (child.nodeType === 3) child.nodeValue = child.nodeValue.replace(/[🔥🗂📌⏰]\ufe0f?/gu,"");
+      }
+      if (edition === "A") el(".dm-sq",scope)?.insertAdjacentHTML("afterbegin",landscape);
+    }
+
+    // Additional previews/confirmations delegate back to the original controls.
+    let confirmed = null;
+    function prompt(button, title, content, action, danger = false) {
+      const dialog = document.createElement("dialog");
+      dialog.className = "ce-prompt";
+      dialog.setAttribute("aria-label", title);
+      dialog.innerHTML = `<div class="dm-sheet-h"><b>${esc(title)}</b><button type="button" class="dm-sheet-x" title="关闭" data-ce-close>${line("close")}</button></div>
+        <div class="dm-sheet-b">${content}</div><div class="dm-sheet-f">
+        <button type="button" class="dm-btn" data-ce-close>${action ? "取消" : "关闭"}</button>
+        ${action ? `<button type="button" class="dm-btn ${danger ? "danger" : "primary"}" data-ce-ok>${action}</button>` : ""}</div>`;
+      root.append(dialog);
+      dialog.addEventListener("close", () => dialog.remove());
+      dialog.addEventListener("click", e => {
+        if (e.target.closest("[data-ce-close]")) dialog.close();
+        if (e.target.closest("[data-ce-ok]")) {
+          dialog.close();
+          if (!button.isConnected) return;
+          confirmed = button;
+          try { button.click(); } finally { confirmed = null; }
+        }
+      });
+      dialog.showModal();
+    }
+    document.addEventListener("keydown", e => {
+      if (edition === "classic") return;
+      if (el(".ce-prompt[open]")) {
+        if (e.key === "Escape") { e.preventDefault(); el(".ce-prompt[open]").close(); }
+        e.stopPropagation();
+        return;
+      }
+      if (e.target.matches(".dm-tl-row,.dm-day-mid,.dm-sq-num[data-open-id]") && ["Enter"," "].includes(e.key)) {
+        e.preventDefault();
+        e.target.click();
+      }
+    },true);
+
+    root.addEventListener("click", e => {
+      const target = e.target;
+      const choice = target.closest("[data-ce-edition]");
+      if (choice) {
+        if (html.dataset.uiVersion === "classic" && choice.dataset.ceEdition !== "classic" && elSheetReady()) {
+          // Local opt-in only: don't write the global hub's view setting.
+          html.dataset.uiVersion = "modern";
+        }
+        apply(choice.dataset.ceEdition);
+        try { localStorage.setItem(key,edition); } catch {}
+        rerender();
+        el("[data-ce-edition].active")?.focus({preventScroll:true});
+        return;
+      }
+      if (edition === "classic") return;
+      const tabButton = target.closest("[data-ce-tab]");
+      if (tabButton) {
+        tab = tabButton.dataset.ceTab;
+        all("[data-ce-group]").forEach(section => section.hidden = section.dataset.ceGroup !== tab);
+        all("[data-ce-tab]").forEach(b => b.setAttribute("aria-pressed",String(b === tabButton)));
+        el(".dm-sheet-b").scrollTop = 0;
+      }
+      if (target.closest("[data-ce-month]")) { fullMonth = !fullMonth; rerender(); return; }
+      if (target.closest("[data-ce-weather]")) prompt(null,"天气详情",el("#ceWeather").innerHTML);
+      const cat = target.closest("[data-ce-cat]");
+      if (cat) {
+        const select = el('select[name="cat"]');
+        select.value = cat.dataset.ceCat;
+        select.dispatchEvent(new Event("change",{bubbles:true}));
+      }
+      if (target.closest("[data-ce-preview]")) {
+        const first = el(".ce-folds details");
+        first.open = true;
+        first.scrollIntoView({block:"nearest"});
+      }
+      const destroy = target.closest("[data-del-cat],[data-ev-del]");
+      if (!confirmed && destroy) {
+        e.stopImmediatePropagation();
+        const item = destroy.hasAttribute("data-del-cat")
+          ? state.cats.find(c => c.id === destroy.dataset.delCat)
+          : state.events.find(ev => ev.id === destroy.dataset.evDel);
+        if (item) prompt(destroy, destroy.hasAttribute("data-del-cat") ? "删除分类" : "删除事件",
+          `<p>确认删除「${esc(item.name || item.title)}」？</p>${destroy.hasAttribute("data-del-cat") ? "原事件将归入「生活」。" : "删除后无法恢复。" }`, "删除", true);
+      }
+      const hide = target.closest('[data-act="hide"]');
+      if (!confirmed && hide) {
+        e.stopImmediatePropagation();
+        prompt(hide,"隐藏挂件","隐藏后可通过 Alt + Shift + D 再次显示日历。","隐藏挂件");
+      }
+      const sync = target.closest('[data-act="sync"]');
+      if (!confirmed && sync) {
+        e.stopImmediatePropagation();
+        const msg = ({off:"需先在主站或顶部挂件设置同步口令。",error:"上次同步失败，请检查网络后重试。",syncing:"正在同步…",synced:"已配置云同步。"})[state.syncStatus];
+        prompt(sync,"云同步",`<p>${msg}</p>自动同步：${state.autoSync ? "开" : "关"}。立即同步会将本机数据推送到云端。`, state.syncStatus === "syncing" ? "" : "立即同步");
+      }
+    },true);
+    for (const type of ["click","input","change"]) {
+      // Run after the original form handlers have resolved colors, icons and suggested values.
+      document.addEventListener(type, e => {
+        const form = e.target.closest(".dm-sheet-form");
+        if (edition !== "classic" && form && root.contains(form) && e.target.closest("[data-icon-tab],[data-pick-icon],[data-pick-color],input,select")) {
+          studio(form);
+        }
+      });
+    }
+    return { get active() {return edition !== "classic";}, board, decorate };
+  }
+  function elSheetReady() {return !!document.querySelector("#ui-v2-css")?.sheet?.cssRules.length;}
+  window.CalendarEditions = {mount,icon};
 })();
