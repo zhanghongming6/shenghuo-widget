@@ -38,6 +38,9 @@ def check_modal(p,edition):
     bounds=p.locator('.dm-sheet').evaluate("""e => {
         const r=e.getBoundingClientRect(), f=e.querySelector('.dm-sheet-f').getBoundingClientRect();
         const body=e.querySelector('.dm-sheet-b');
+        if (getComputedStyle(body).scrollbarWidth !== "auto" ||
+            getComputedStyle(body, "::-webkit-scrollbar").width !== "2px")
+            throw new Error("native scrollbar overrode the calendar");
         const before = f.top;
         body.scrollTop=body.scrollHeight;
         const after=e.querySelector('.dm-sheet-f').getBoundingClientRect().top;

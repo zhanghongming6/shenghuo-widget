@@ -2032,15 +2032,16 @@ html[data-ui-version="modern"][data-surface="days"][data-calendar-edition] {
     color-scheme:light; border:1px solid var(--ce-rule);border-radius:16px;
     font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;box-shadow:none;
     & *, & *::after, & *::before {box-sizing:border-box}
-    & * {scrollbar-width:auto;scrollbar-color:auto}
-    & *::-webkit-scrollbar {width:3px;height:3px}
+    /* Native Chromium ignores webkit sizing when legacy 'thin !important' wins. */
+    & * {scrollbar-width:auto!important;scrollbar-color:auto!important}
+    & *::-webkit-scrollbar {width:2px;height:2px}
     & *::-webkit-scrollbar-thumb {border-radius:4px;background:color-mix(in srgb,var(--ce-sub) 35%,transparent)}
     & *::-webkit-scrollbar-thumb:hover {background:var(--ce-sub)}
     & *::-webkit-scrollbar-track {background:transparent}
     & *::-webkit-scrollbar-button {display:none}
     & :is(button,summary){font-family:inherit;color:inherit;cursor:pointer}
     & :is(button,input,select){min-width:0}
-    & :is(.ce-heading button,.ce-week button,.ce-tabs button,.ce-hero button,.ce-empty button,.ce-options button,.ce-agenda .dm-qadd button,.ce-row [data-open-id],button.ce-icon) {
+    & :where(.ce-heading button,.ce-week button,.ce-tabs button,.ce-hero button,.ce-empty button,.ce-options button,.ce-agenda .dm-qadd button,.ce-row [data-open-id],button.ce-icon) {
       display:inline-flex;justify-content:center;align-items:center;gap:4px;
       background:none;padding:0;font-size:inherit;border:0;border-radius:6px;
     }
