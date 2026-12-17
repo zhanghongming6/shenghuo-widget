@@ -2772,6 +2772,14 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      if (standalone && e.key === "Escape" && state.searchOpen && !state.modalStack.length) {
+        state.query = "";
+        state.searchOpen = false;
+        render();
+        root.querySelector('[data-act="toggle-search"]')?.focus({ preventScroll: true });
+        return;
+      }
       if (e.key === "Escape" && state.modalStack.length) { popModal(); render(); return; }
       const ae = document.activeElement;
       const inInput = ae && ["INPUT", "TEXTAREA", "SELECT"].includes(ae.tagName);
@@ -3239,6 +3247,7 @@
     }
     document.addEventListener("keydown", e => {
       if (edition === "classic") return;
+      if (e.isComposing || e.keyCode === 229) return;
       if (el(".ce-prompt[open]")) {
         if (e.key === "Escape") { e.preventDefault(); el(".ce-prompt[open]").close(); }
         e.stopPropagation();

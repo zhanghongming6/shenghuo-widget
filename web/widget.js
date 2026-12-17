@@ -68,6 +68,7 @@
     stockRotate: 5,
     clockSeconds: true,
     autoCollapse: true,
+    collapseOnLeave: false,
     // Auto-hide (synced to desktop cfg & also previewable in browser)
     autoHide: false,
     autoHideDelay: 5,
@@ -1697,6 +1698,7 @@
             <h4>${moduleIcon("pin", "📌")} 独立挂件、自动收起与位置</h4>
             ${IS_DESKTOP ? `<div class="set-row"><span class="lbl">Days Matter 独立挂件 <span class="hint">贴底不挡窗口 · Alt+Shift+D</span></span>${sw("daysEnabled", d.daysEnabled !== false)}</div>` : ""}
             <div class="set-row"><span class="lbl">无操作自动收起 <span class="hint">移入顶端自动展出</span></span>${sw("autoHide", autoHideOn)}</div>
+            ${IS_DESKTOP && typeof DW.collapse === "function" ? `<div class="set-row"><span class="lbl">鼠标移出立即收回 <span class="hint">仅贴顶时生效</span></span>${sw("collapseOnLeave", cfg.collapseOnLeave)}</div>` : ""}
             <div class="set-row"><span class="lbl">自动收起延迟</span>${seg("autoHideDelay", [[3, "3秒"], [5, "5秒"], [10, "10秒"], [15, "15秒"]], autoHideDelay)}</div>
             <div class="set-row"><span class="lbl">收起/展出丝滑动画</span>${sw("autoHideAnim", autoHideAnim)}</div>
             <div class="set-row"><span class="lbl">灵动岛紧凑态 <span class="hint">移开变苹果风胶囊</span></span>${sw("compactMode", compactOn)}</div>
@@ -2085,7 +2087,7 @@
           if (key === "bossMode" || key === "gameMode") { renderChips(); pollData(false); }
           return;
         }
-        if (["autoCollapse", "clockSeconds", "notifyEnabled", "hwAlertNotify"].includes(key)) {
+        if (["autoCollapse", "collapseOnLeave", "clockSeconds", "notifyEnabled", "hwAlertNotify"].includes(key)) {
           setCfg({ [key]: t.checked });
           if (key === "clockSeconds") tickClock();
           if (key === "notifyEnabled" && t.checked && !IS_DESKTOP && "Notification" in window && Notification.permission === "default") {
@@ -2599,6 +2601,12 @@
     }, true);
     window.addEventListener("focus", () => {
       if (suppressAutoCollapseUntil > Date.now() + 1500) suppressAutoCollapseUntil = Date.now() + 800;
+    });
+    $("wgShell").addEventListener("mouseleave", (event) => {
+      if (!cfg.collapseOnLeave || event.buttons || Date.now() < suppressAutoCollapseUntil) return;
+      if (S.desk?.cfg?.dock !== "top" || typeof DW.collapse !== "function") return;
+      // Reuse the manual collapse path, including panel state and the anti-bounce delay.
+      $("wgCollapseBtn")?.click();
     });
     DW.onBlur(() => {
       if (Date.now() < suppressAutoCollapseUntil) return;
