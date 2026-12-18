@@ -52,6 +52,7 @@
   function saveSavedPicks() {
     try {
       localStorage.setItem(PICKS_KEY, JSON.stringify(state.savedPicks.slice(0, 20)));
+      window.AppSync?.schedulePush();
     } catch {}
   }
 
@@ -785,6 +786,10 @@
 
   window.LotteryModule = {
     onEnter,
+    reloadSavedPicks() {
+      state.savedPicks = loadSavedPicks();
+      if (window.__activeModule === "lottery" && state.subTab === "draws") renderAll();
+    },
     refresh: () => loadLottery(true, false),
     openScratchTab: () => { state.subTab = "scratch"; renderAll(); },
   };

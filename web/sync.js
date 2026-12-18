@@ -154,6 +154,7 @@
   }
 
   function reloadAllModulesFromStorage() {
+    window.LotteryModule?.reloadSavedPicks?.();
     try {
       window.AppShell?.reloadOilPrefs?.();
     } catch { /* ignore */ }
@@ -253,12 +254,17 @@
   }
 
   async function autoPullOnBoot() {
-    if (!syncState.passphrase) return;
+    if (!syncState.passphrase || syncState.status === "dirty") return;
     setStatus("syncing");
     try {
       const { status, data: resp } = await pullFromCloud(syncState.passphrase, { silent: true });
       if (status === 200 && resp.ok) {
+        if (syncState.status !== "syncing") return;
         if (resp.exists) {
+          const picksKey = "life_hub_lottery_picks_v1";
+          const localPicks = localStorage.getItem(picksKey);
+          // Older clients saved picks without scheduling a push. Never undo a synced deletion ([]).
+          const missingPicks = resp.data && !(picksKey in resp.data) && localPicks && localPicks !== "[]";
           if (resp.version > syncState.version) {
             applyDataToLocal(resp.data);
             saveMeta(syncState.passphrase, resp.version, resp.updatedAt, true);
@@ -268,6 +274,7 @@
             saveMeta(syncState.passphrase, resp.version, resp.updatedAt, true);
             setStatus("synced");
           }
+          if (missingPicks) schedulePush();
         } else {
           // Vault not created on server yet -> push local to create it
           await pushToCloud(syncState.passphrase, { force: true, silent: true });
