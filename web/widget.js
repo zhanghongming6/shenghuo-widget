@@ -2346,22 +2346,23 @@
       const runAlarmTick = () => {
         refreshAlarmBtnTip();
         window.AlarmEngine.tick(({ alarm, stage, label }) => {
-          if (stage === "ahead") {
+          const ahead = stage === "ahead";
+          if (alarm.strong && IS_DESKTOP && typeof DW.ringAlarm === "function") {
+            // Older shells forward label but not stage. Never grant an early notice a real alarm ID.
+            DW.ringAlarm({
+              id: ahead ? "" : alarm.id, title: alarm.title, note: alarm.note, icon: alarm.icon,
+              time: alarm.time, sound: ahead ? "mute" : alarm.sound, url: alarm.url, stage,
+              label: ahead ? `提前提醒 · ${label}` : label,
+            });
+            return;
+          }
+          if (ahead) {
             sendNotice(`alm-ahead-${alarm.id}`, `⏳ 即将提醒：${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 60000);
             return;
           }
-          if (alarm.strong) {
-            if (IS_DESKTOP && typeof DW.ringAlarm === "function") {
-              DW.ringAlarm({ id: alarm.id, title: alarm.title, note: alarm.note, icon: alarm.icon, time: alarm.time, sound: alarm.sound, url: alarm.url, stage, label });
-            } else {
-              window.AlarmEngine.playSound(alarm.sound);
-              toast(`⏰ ${alarm.title}（${label}）`);
-              sendNotice(`alm-${alarm.id}-${stage}`, `⏰ ${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 10000);
-            }
-          } else {
-            window.AlarmEngine.playSound(alarm.sound);
-            sendNotice(`alm-${alarm.id}-${stage}`, `⏰ ${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 10000);
-          }
+          window.AlarmEngine.playSound(alarm.sound);
+          if (alarm.strong) toast(`⏰ ${alarm.title}（${label}）`);
+          sendNotice(`alm-${alarm.id}-${stage}`, `⏰ ${alarm.title}`, `${label}${alarm.note ? ` · ${alarm.note}` : ""}`, 10000);
         });
       };
       setTimeout(runAlarmTick, 3500);

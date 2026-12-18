@@ -190,7 +190,7 @@
   });
 })();
   </script>
-  <script src="alarm_engine.js?v=3"></script>
+  <script src="alarm_engine.js?v=4"></script>
   <script>
     (() => {
       "use strict";
@@ -200,7 +200,8 @@
       const id = qs.get("id") || "";
       // Desktop wrappers from earlier versions pass the legacy preview label.
       const preview = qs.get("preview") === "1" || qs.get("label") === "预览测试响铃";
-      const stored = preview ? null : E.loadAlarms().find((a) => a.id === id);
+      const ahead = qs.get("stage") === "ahead" || (qs.get("label") || "").startsWith("提前提醒 · ");
+      const stored = preview || ahead ? null : E.loadAlarms().find((a) => a.id === id);
       const alarm = stored || {
         id: id || "preview",
         icon: qs.get("icon") || "⏰",
@@ -211,9 +212,9 @@
         url: qs.get("url") || "",
       };
 
-      if (preview) {
+      if (preview || ahead) {
         document.querySelector(".ring-snooze-row").hidden = true;
-        document.getElementById("ringDoneBtn").textContent = "关闭试听";
+        document.getElementById("ringDoneBtn").textContent = ahead ? "知道了" : "关闭试听";
       }
       document.getElementById("ringStage").textContent = `⏰ ${qs.get("label") || "到点提醒"}`;
       document.getElementById("ringIcon").textContent = alarm.icon || "⏰";

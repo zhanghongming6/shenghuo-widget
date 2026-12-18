@@ -23,7 +23,7 @@
         </div>
       </div>
       <div class="alm-head-acts">
-        <button type="button" class="alm-btn" id="almTestBtn" title="立即预览强提醒置顶闹钟弹窗与铃声"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#play"/></svg><span class="studio-original">🧪</span> 测试响铃</button>
+        <button type="button" class="alm-btn" id="almTestBtn" title="按照首个已启用闹钟的提醒方式测试"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#play"/></svg><span class="studio-original">🧪</span> 测试响铃</button>
         <button type="button" class="alm-btn primary" id="almAddBtn"><svg class="studio-glyph" style="display:none" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="ui-v2/studio-icons.svg?v=1#add"/></svg><span class="studio-original">＋</span> 新建闹钟</button>
       </div>
     </header>
@@ -47,6 +47,7 @@
 
     <section class="alm-filter-bar">
       <div class="alm-filters" id="almFilters"></div>
+      <button type="button" class="alm-btn" id="almAllPopup" hidden>全部改为右下角弹窗</button>
       <span class="alm-sync-hint">✦ 自动同步至桌面顶栏 ⏰ 与日历拓展卡</span>
     </section>
 
@@ -103,8 +104,8 @@
           <div class="alm-field" style="flex:1">
             <label>提醒强度</label>
             <select name="strong">
-              <option value="1">🔔 强提醒置顶弹窗 + 贪睡推迟（推荐）</option>
-              <option value="0">💬 仅静默系统通知（不弹窗）</option>
+              <option value="1">🔔 右下角置顶弹窗（提前提醒也弹窗，到点可贪睡）</option>
+              <option value="0">💬 系统通知（不显示自定义弹窗）</option>
             </select>
           </div>
           <div class="alm-field" style="flex:1">
@@ -154,8 +155,8 @@
 
   <div class="alm-toast" id="almToast" hidden></div>
 
-  <script src="alarm_engine.js?v=3"></script>
+  <script src="alarm_engine.js?v=4"></script>
   <script src="ui-v2/studio-icons.js?v=1"></script>
-  <script src="alarms.js?v=4"></script>
+  <script src="alarms.js?v=5"></script>
 </body>
 </html>

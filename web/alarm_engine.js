@@ -65,7 +65,7 @@
     { icon: "📊", title: "提交本周周报", note: "整理本周成果、问题与下周排期", time: "16:30", repeat: "weekly", weekdays: [5], monthDay: 28, strong: true, sound: "melody", aheadMin: 15, catchUp: true, url: "" },
     { icon: "📑", title: "提交月度总结/月报", note: "月末最后工作日汇总本月指标与复盘", time: "16:00", repeat: "month_last_workday", weekdays: [5], monthDay: 28, strong: true, sound: "urgent", aheadMin: 15, catchUp: true, url: "" },
     { icon: "🏢", title: "上班 / 下班考勤打卡", note: "别忘了手机或门禁打卡！", time: "17:02", repeat: "workday", weekdays: [1, 2, 3, 4, 5], monthDay: 1, strong: true, sound: "chime", aheadMin: 0, catchUp: false, url: "" },
-    { icon: "💧", title: "起来喝水 · 远眺护眼", note: "补充水分、活动肩颈 2 分钟", time: "15:00", repeat: "workday", weekdays: [1, 2, 3, 4, 5], monthDay: 1, strong: false, sound: "chime", aheadMin: 0, catchUp: false, url: "" },
+    { icon: "💧", title: "起来喝水 · 远眺护眼", note: "补充水分、活动肩颈 2 分钟", time: "15:00", repeat: "workday", weekdays: [1, 2, 3, 4, 5], monthDay: 1, strong: true, sound: "chime", aheadMin: 0, catchUp: false, url: "" },
   ];
 
   function isLegalWorkday(d) {

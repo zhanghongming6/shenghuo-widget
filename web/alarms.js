@@ -94,6 +94,9 @@
     renderTemplates();
     renderBanner();
     renderFilters(now);
+    const count = alarms.filter((a) => !a.strong).length;
+    $("almAllPopup").hidden = !count;
+    $("almAllPopup").textContent = `全部改为右下角弹窗（${count}）`;
 
     let list = alarms.map((a) => {
       const nextDt = E.getNextTrigger(a, now);
@@ -140,7 +143,7 @@
             ${a.note ? `<div class="alm-note">${esc(a.note)}</div>` : ""}
             <div class="alm-tags">
               <span class="alm-tag">${icon("repeat", "🔁")} ${esc(E.repeatSummary(a))}</span>
-              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? `${icon("bell", "🔔")} 强提醒弹窗` : `${icon("chat", "💬")} 系统通知`}</span>
+              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? `${icon("bell", "🔔")} 右下角弹窗` : `${icon("chat", "💬")} 系统通知`}</span>
               <span class="alm-tag">${esc(soundLbl)}</span>
               ${a.aheadMin > 0 ? `<span class="alm-tag">${icon("timer", "⏳")} 提前${a.aheadMin}分</span>` : ""}
               ${a.catchUp ? `<span class="alm-tag">${icon("shield", "🛡")} 漏响补提</span>` : ""}
@@ -227,6 +230,15 @@
 
   function triggerPreviewRing(alarm) {
     const target = alarm || alarms[0] || E.normalizeAlarm(E.TEMPLATES[0]);
+    if (!target.strong) {
+      const title = `测试提醒：${target.title}`;
+      const body = target.note || target.time;
+      E.playSound(target.sound);
+      if (IS_DESKTOP && DW.notify) DW.notify(title, body);
+      else if (window.Notification?.permission === "granted") new Notification(title, { body });
+      else toast(title);
+      return;
+    }
     if (IS_DESKTOP && typeof DW.ringAlarm === "function") {
       DW.ringAlarm({ id: "", title: target.title, note: target.note, icon: target.icon, time: target.time, sound: target.sound, url: target.url, stage: "preview", label: "预览测试响铃" });
       return;
@@ -249,6 +261,12 @@
     $("almSoundSel").innerHTML = E.SOUND_OPTIONS.map((o) => `<option value="${o.id}">${esc(o.label)}</option>`).join("");
 
     $("almAddBtn").addEventListener("click", () => openModal(null));
+    $("almAllPopup").addEventListener("click", () => {
+      const list = E.loadAlarms();
+      if (!list.some((a) => !a.strong)) return;
+      E.saveAlarms(list.map((a) => ({ ...a, strong: true })));
+      toast("已全部切换为右下角弹窗，提前提醒也会弹窗");
+    });
     $("almTestBtn").addEventListener("click", () => triggerPreviewRing(alarms.find((a) => a.enabled) || alarms[0]));
     $("almCloseBtn").addEventListener("click", closeModal);
     $("almCancelBtn").addEventListener("click", closeModal);
