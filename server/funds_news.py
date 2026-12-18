@@ -7,6 +7,8 @@ Zero third-party dependencies (Python 3.11 stdlib only).
 
 from __future__ import annotations
 
+import nav_shadow
+
 from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
@@ -426,6 +428,7 @@ def _downsample_nav_series(raw_points: list[dict[str, Any]]) -> list[dict[str, A
             "date": dt_str,
             "ts": int(ts_ms),
             "nav": round(val, 4),
+            "returnKnown": eq_ret is not None,
             "dayPct": round(eq_ret, 2) if eq_ret is not None else 0.0,
         })
     return out
@@ -472,6 +475,7 @@ class FundAndNewsStore:
         self._fund_meta_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._tracked_codes: set[str] = set()
         self._news_cache: tuple[float, list[dict[str, Any]]] = (0.0, [])
+        self._close_attempts = {}
         self._init_lock_db()
 
     # -------------------------------------------------------------------------
@@ -503,9 +507,14 @@ class FundAndNewsStore:
                     );
                     CREATE INDEX IF NOT EXISTS idx_fund_locks_date
                         ON fund_daily_locks(trade_date);
-                    """
+                    """ + nav_shadow.SCHEMA
                 )
                 conn.commit()
+                # Resume recently observed funds even when the service restarts before close.
+                since = (datetime.now(CN_TZ) - timedelta(days=7)).date().isoformat()
+                self._tracked_codes.update(row[0] for row in conn.execute(
+                    "SELECT DISTINCT code FROM fund_daily_locks WHERE trade_date >= ?", (since,)
+                ))
             finally:
                 conn.close()
 
@@ -558,8 +567,8 @@ class FundAndNewsStore:
                     """,
                     (trade_date, code, est_pct, est_nav, est_method, locked_at, h_json),
                 )
-                # Prune locks older than 30 days to keep DB tiny
-                cutoff = (datetime.now(CN_TZ) - timedelta(days=30)).strftime("%Y-%m-%d")
+                # Keep original snapshots alongside the shadow experiment
+                cutoff = (datetime.now(CN_TZ) - timedelta(days=550)).strftime("%Y-%m-%d")
                 conn.execute("DELETE FROM fund_daily_locks WHERE trade_date < ?", (cutoff,))
                 conn.commit()
             finally:
@@ -579,7 +588,23 @@ class FundAndNewsStore:
             return 0
         # Only lock codes not yet locked today
         trade_date = phase_info["tradeDate"]
-        pending = [c for c in codes if not self._get_daily_lock(trade_date, c)]
+        # A quote stamped 14:59 can still be returned on the first 15:00 poll.
+        # Retry unscored locks without modifying the original control snapshot.
+        with self._lock:
+            if trade_date not in self._close_attempts:
+                self._close_attempts = {trade_date: {}}
+            attempts = self._close_attempts[trade_date]
+            conn = self._connect_lock_db()
+            try:
+                captured = {row[0] for row in conn.execute(
+                    "SELECT code FROM nav_shadow WHERE day=?", (trade_date,)
+                )}
+            finally:
+                conn.close()
+            pending = sorted((c for c in codes if c not in captured and attempts.get(c, 0)<4),
+                             key=lambda c: attempts.get(c, 0))[:25]
+            for c in pending:
+                attempts[c] = attempts.get(c, 0)+1
         if not pending:
             return 0
         try:
@@ -733,6 +758,7 @@ class FundAndNewsStore:
             "hasExactWeights": has_exact_weights,
             "holdingsQuarter": quarter_label,
             "isIndexLike": is_index_like,
+            "sectorMatch": _match_index_etf_proxy(name, True),
             "proxyMatch": proxy_match,  # (qcode, beta, label) or None
             "stockRatio": stock_ratio,
             "bondRatio": bond_ratio,
@@ -997,10 +1023,25 @@ class FundAndNewsStore:
         for meta in metas:
             for hm in (meta.get("holdingsMeta") or []):
                 needed.append(hm["qcode"])
-            pm = meta.get("proxyMatch")
+            pm = meta.get("proxyMatch") or meta.get("sectorMatch")
             if pm:
                 needed.append(pm[0])
+        if metas:
+            needed.extend(nav_shadow.FACTORS)
         return needed
+
+    def _with_analysis(self, meta, quotes, phase, pred, detail=False):
+        conn = None
+        try:
+            conn = self._connect_lock_db()
+            with conn:
+                return nav_shadow.analyze(conn, meta, quotes, phase, pred, CN_MARKET_HOLIDAYS, detail)
+        except Exception:
+            log.exception("NAV comparison unavailable for %s", meta["code"])
+            return dict(pred, analysis=None)
+        finally:
+            if conn is not None:
+                conn.close()
 
     # -------------------------------------------------------------------------
     # 3. Batch Fund Summary (for Watchlist) & Single Fund Full Detail
@@ -1036,7 +1077,9 @@ class FundAndNewsStore:
         items: list[dict[str, Any]] = []
         for meta in metas:
             pred = self._compute_live_prediction(meta, quotes_map, gold_pct=gold_pct, now_dt=now_dt)
+            pred = self._with_analysis(meta, quotes_map, phase_info, pred)
             items.append({
+                "analysis": pred["analysis"],
                 "code": meta["code"],
                 "name": meta["name"],
                 "nav": meta["nav"],
@@ -1080,7 +1123,9 @@ class FundAndNewsStore:
         phase_info = get_fund_market_phase(now_dt)
         quotes_map = _fetch_tencent_quotes(self._collect_needed_qcodes([meta]))
         pred = self._compute_live_prediction(meta, quotes_map, gold_pct=gold_pct, now_dt=now_dt)
+        pred = self._with_analysis(meta, quotes_map, phase_info, pred, detail=True)
         return {
+            "analysis": pred["analysis"],
             "code": meta["code"],
             "name": meta["name"],
             "nav": meta["nav"],

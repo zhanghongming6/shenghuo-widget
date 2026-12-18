@@ -1253,7 +1253,7 @@
       const f = fundsSummary();
       const phMap = { trading: "盘中实时预估", lunch_break: "午间休市", locked: "15:00已锁定", confirmed: "官方已确认", pre_open: "待开盘", holiday: "休市中" };
       const phase = (f.mp && (phMap[f.mp.phase] || f.mp.phaseLabel)) || "";
-      const rows = f.rows.slice(0, 8).map((r) => `<div class="row clickable" data-go="#stocks"><span class="n">${esc(r.name)}</span><span class="c ${dirCls(r.pct)}">${r.pct === null ? (r.live && r.live.phase === "holiday" ? "休市" : "待开盘") : `${sign(r.pct)}%`}</span><span class="c ${dirCls(r.est)}">${r.est === null || !r.amt ? "--" : money(r.est)}</span></div>`).join("");
+      const rows = f.rows.slice(0, 8).map((r) => `<div class="row clickable" data-go="#stocks" title="${esc(r.live?.analysis?.reason || (r.live?.analysis ? '校准可信度：'+r.live.analysis.confidence+' · 对照 '+r.live.analysis.samples+' 期' : ''))}"><span class="n">${r.live?.analysis?.active ? '校准 · ' : ''}${esc(r.name)}</span><span class="c ${dirCls(r.pct)}">${r.pct === null ? (r.live?.analysis?.unavailable ? "待确认" : r.live && r.live.phase === "holiday" ? "休市" : "待开盘") : `${sign(r.pct)}%`}</span><span class="c ${dirCls(r.est)}">${r.est === null || !r.amt ? "--" : money(r.est)}</span></div>`).join("");
       return card("funds", "💰 自选基金", esc(phase), "#stocks",
         `<div class="kv"><div><div class="k">今日估算</div><div class="val ${dirCls(f.today)}">${f.ready ? money(f.today, 0) : "--"}</div></div><div><div class="k">累计盈亏</div><div class="val ${dirCls(f.cum)}">${money(f.cum, 0)}</div></div><div><div class="k">持仓</div><div class="val">¥${fmt(f.hold, 0)}</div></div></div>
         <div class="rows" style="margin-top:6px">${rows}</div>`);
