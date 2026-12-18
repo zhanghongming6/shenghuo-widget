@@ -58,5 +58,12 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     with db:
         shifted = model.analyze(db,dict(meta,navDate=stamp,history=[]),q,later,pred,[])
     assert shifted["analysis"]["drift"] and not shifted["analysis"]["active"]
+    lunch = dict(phase,phase="lunch_break",nowTime="11:39:44")
+    def fresh_at(stamp, at=lunch):
+        return model.fresh(dict(quoteDate=at["tradeDate"],quoteTime=stamp,pct=.5),at)
+    assert fresh_at("11:39:21") and fresh_at("11:30:00")
+    assert not fresh_at("12:40:00") and not fresh_at("11:10:00")
+    assert fresh_at("11:30:00",dict(lunch,phase="trading",nowTime="13:02:00"))
+    assert not fresh_at("11:30:00",dict(lunch,phase="trading",nowTime="13:11:00"))
     db.close()
     print("PASS: 130 snapshots, frozen baseline, gated activation, official priority, stale inputs")

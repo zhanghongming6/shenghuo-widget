@@ -32,8 +32,14 @@ def fresh(q, phase):
         return "15:00:00" <= stamp <= "23:59:59"
     def mins(t):
         return int(t[:2])*60 + int(t[3:5])
-    now = "11:30:00" if phase["phase"] == "lunch_break" else phase["nowTime"]
-    return stamp >= "09:30:00" and -1 <= mins(now) - mins(stamp) <= 10
+    now = phase["nowTime"]
+    # Some feeds keep timestamping during the break, others freeze at 11:30.
+    # Count trading minutes only, without accepting timestamps from the future.
+    def trading_minutes(t):
+        minute = mins(t)
+        return minute - min(90, max(0, minute - 690))
+    return ("09:30:00" <= stamp and mins(stamp) <= mins(now)+1
+            and trading_minutes(now)-trading_minutes(stamp) <= 10)
 
 
 def fit(rows, factors, size):
