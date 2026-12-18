@@ -1,0 +1,27 @@
+[Unit]
+Description=In-memory lottery ticket OCR
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/oil-ticket-ocr
+ExecStart=/opt/oil-ticket-ocr/venv/bin/python -B ticket_ocr.py
+Environment=OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 HOME=/nonexistent
+Restart=on-failure
+RestartSec=4
+MemoryMax=450M
+MemorySwapMax=0
+CPUQuota=150%
+LimitCORE=0
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

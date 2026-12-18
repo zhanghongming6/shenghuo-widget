@@ -2186,6 +2186,11 @@ class HubRequestHandler(BaseHTTPRequestHandler):
             self._send_json(err_code, err_payload)
             return
 
+        if path == "/api/lottery/scan":
+            # Bodyless Nginx auth_request only. Ticket bytes go directly to the OCR worker.
+            self._send_json(200, {"ok": True})
+            return
+
         if path == "/api/refresh":
             scope = qs.get("scope", ["all"])[0]
             ok, msg = store.manual_refresh(scope=scope)
