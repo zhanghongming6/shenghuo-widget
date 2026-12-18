@@ -437,6 +437,7 @@
       </div>
 
       <div id="lotPaneDraws" ${state.subTab === "draws" ? "" : "hidden"}>
+        <div class="tk-bar"><strong>我的彩票</strong><button class="lot-act-btn" data-ticket="scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>拍照录入</button><button class="lot-act-btn" data-ticket="rule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-7 4 3 8-10m-7 0h7v7"/></svg>规则选号</button><button class="lot-act-btn" data-ticket="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2z M8 8h8M8 13h6"/></svg>购买记录</button></div>
         <div class="lot-hero-grid">
           ${renderHeroCard("ssq")}
           ${renderHeroCard("dlt")}
@@ -613,6 +614,21 @@
     root.dataset.bound = "1";
 
     root.addEventListener("click", (e) => {
+      const ticket = e.target.closest("[data-ticket]");
+      if (ticket) {
+        window.TicketBook.open(ticket.dataset.ticket, {
+          api: API_BASE, game: state.checkGame, data: () => state.data,
+          front: state.selFront, back: state.selBack,
+          use(game, front, back) {
+            state.checkGame = game;
+            state.selFront = front;
+            state.selBack = back;
+            runCheck();
+            root.querySelector("[data-lot-ckgame]")?.scrollIntoView({ block: "center" });
+          },
+        });
+        return;
+      }
       const tabBtn = e.target.closest("[data-lot-tab]");
       if (tabBtn) {
         state.subTab = tabBtn.dataset.lotTab;

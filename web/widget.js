@@ -622,7 +622,7 @@
   const SYNC_KEYS = [
     "life_hub_work_cfg_v1", "life_hub_memos_v1", "life_hub_funds_watchlist_v1",
     "life_hub_theme_v1", "life_hub_widget_cfg_v1", "life_hub_days_matter_v1", "life_hub_days_cats_v1",
-    "life_hub_days_pref_v1", "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1", "life_hub_alarms_v1",
+    "life_hub_days_pref_v1", "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1", "life_hub_lottery_tickets_v1", "life_hub_alarms_v1",
     "oil_app_city_v1", "oil_app_grade_v1", "oil_app_brand_v1", "oil_app_custom_discounts_v1",
     "oil_app_tank_size_v1", "oil_app_mpg_v1",
   ];
@@ -640,6 +640,7 @@
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
       if (!j.exists || !j.data) { toast("云端尚无此口令存档，可点「推送」首次备份"); return; }
+      if (localStorage.getItem("life_hub_ticket_pending") === "1") { toast("购票记录尚未上传，请先在完整版完成同步"); return; }
       Object.entries(j.data).forEach(([k, v]) => {
         if (SYNC_KEYS.includes(k) && typeof v === "string") localStorage.setItem(k, v);
       });
@@ -669,7 +670,7 @@
       const res = await fetch(`${API}/sync/push`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ passphrase: p, data, force: true }),
+        body: JSON.stringify({ passphrase: p, data, baseVersion: Number(localStorage.getItem(SYNC_VER_KEY)) || null, force: true }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);

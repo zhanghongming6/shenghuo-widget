@@ -13,7 +13,7 @@
   const ALL_SYNC_KEYS = [
     "life_hub_work_cfg_v1", "life_hub_memos_v1", "life_hub_funds_watchlist_v1",
     "life_hub_theme_v1", "life_hub_widget_cfg_v1", DAYS_KEY, CATS_KEY, PREF_KEY,
-    "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1", "life_hub_alarms_v1",
+    "life_hub_scratch_stats_v1", "life_hub_lottery_picks_v1", "life_hub_lottery_tickets_v1", "life_hub_alarms_v1",
     "oil_app_city_v1", "oil_app_grade_v1", "oil_app_brand_v1",
     "oil_app_custom_discounts_v1", "oil_app_tank_size_v1", "oil_app_mpg_v1",
   ];
@@ -1122,6 +1122,7 @@
         });
         const j = await r.json().catch(() => null);
         const localVer = Number(localStorage.getItem(SYNC_VER_KEY) || "0") || 0;
+        if (localStorage.getItem("life_hub_ticket_pending") === "1") return;
         if (r.ok && j && j.ok && j.exists && j.data && Number(j.version || 0) > localVer) {
           let changed = false;
           ALL_SYNC_KEYS.forEach((k) => {

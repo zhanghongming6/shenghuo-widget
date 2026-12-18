@@ -55,7 +55,7 @@ ALLOWED_STORAGE_KEYS = frozenset({
     "life_hub_days_cats_v1",
     "life_hub_days_pref_v1",
     "life_hub_scratch_stats_v1",
-    "life_hub_lottery_picks_v1",
+    "life_hub_lottery_picks_v1", "life_hub_lottery_tickets_v1",
     "life_hub_alarms_v1",
     "oil_app_city_v1",
     "oil_app_grade_v1",
@@ -352,11 +352,14 @@ class CloudSyncStore:
 
                 if row:
                     cur_ver = int(row["version"])
-                    if not force and base_ver_int is not None and cur_ver > base_ver_int:
-                        try:
-                            server_data = json.loads(row["payload_json"])
-                        except Exception:
-                            server_data = {}
+                    tickets = "life_hub_lottery_tickets_v1"
+                    previous = json.loads(row["payload_json"])
+                    # Older widget and calendar clients force-push whole snapshots.
+                    stale_tickets = (tickets in data and tickets in previous
+                                     and data[tickets] != previous[tickets]
+                                     and base_ver_int != cur_ver)
+                    if stale_tickets or (not force and base_ver_int is not None and cur_ver > base_ver_int):
+                        server_data = previous
                         return 409, {
                             "ok": False,
                             "conflict": True,
@@ -366,6 +369,15 @@ class CloudSyncStore:
                             "serverData": server_data,
                             "serverSummary": _summarize_data(server_data),
                         }
+
+                    # A pre-ledger client cannot distinguish an absent field from a deletion.
+                    # An explicit empty list from a current client is a real deletion.
+                    if tickets in previous and tickets not in data:
+                        data[tickets] = previous[tickets]
+                        payload_json = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+                        payload_bytes = len(payload_json.encode("utf-8"))
+                        if payload_bytes > MAX_PAYLOAD_BYTES:
+                            return 413, {"ok": False, "error": "同步容量不足，请先导出备份"}
 
                     # Save previous version into rolling history
                     conn.execute(

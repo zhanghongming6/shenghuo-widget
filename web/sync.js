@@ -21,7 +21,7 @@
     "life_hub_days_cats_v1",
     "life_hub_days_pref_v1",
     "life_hub_scratch_stats_v1",
-    "life_hub_lottery_picks_v1",
+    "life_hub_lottery_picks_v1", "life_hub_lottery_tickets_v1",
     "life_hub_alarms_v1",
     "oil_app_city_v1",
     "oil_app_grade_v1",
@@ -79,6 +79,7 @@
   }
 
   function clearMeta() {
+    localStorage.removeItem("life_hub_ticket_pending");
     syncState.passphrase = "";
     syncState.version = 0;
     syncState.updatedAt = "";
@@ -105,6 +106,11 @@
   }
 
   function summarizeData(data) {
+    let ticketCount = 0;
+    try {
+      const tickets = JSON.parse(data.life_hub_lottery_tickets_v1 || "[]");
+      if (Array.isArray(tickets)) ticketCount = tickets.length;
+    } catch {}
     let memoCount = 0;
     let fundCount = 0;
     let daysCount = 0;
@@ -128,6 +134,7 @@
       }
     } catch { /* ignore */ }
     return {
+      ticketCount,
       memoCount,
       fundCount,
       daysCount,
@@ -145,6 +152,7 @@
         if (Object.prototype.hasOwnProperty.call(data, k) && data[k] !== null && data[k] !== undefined) {
           const val = typeof data[k] === "string" ? data[k] : JSON.stringify(data[k]);
           localStorage.setItem(k, val);
+          if (k === "life_hub_lottery_tickets_v1") localStorage.removeItem("life_hub_ticket_pending");
         }
       }
     } finally {
@@ -155,6 +163,7 @@
 
   function reloadAllModulesFromStorage() {
     window.LotteryModule?.reloadSavedPicks?.();
+    window.TicketBook?.refresh();
     try {
       window.AppShell?.reloadOilPrefs?.();
     } catch { /* ignore */ }
@@ -222,6 +231,9 @@
         return { ok: false };
       }
 
+      if (data.life_hub_lottery_tickets_v1 === localStorage.getItem("life_hub_lottery_tickets_v1")) {
+        localStorage.removeItem("life_hub_ticket_pending");
+      }
       const remember = $("syncRememberCheck") ? $("syncRememberCheck").checked : Boolean(localStorage.getItem(META_PASS_KEY));
       saveMeta(passphrase, resp.version, resp.updatedAt, remember);
       syncState.pendingChoice = null;
@@ -255,6 +267,10 @@
 
   async function autoPullOnBoot() {
     if (!syncState.passphrase || syncState.status === "dirty") return;
+    if (localStorage.getItem("life_hub_ticket_pending") === "1") {
+      await pushToCloud(syncState.passphrase, { silent: true });
+      return;
+    }
     setStatus("syncing");
     try {
       const { status, data: resp } = await pullFromCloud(syncState.passphrase, { silent: true });
@@ -397,6 +413,7 @@
         <span class="sync-scope-pill">📅 倒数日 <b>${localSum.daysCount}</b> 项</span>
         <span class="sync-scope-pill">📝 备忘录 <b>${localSum.memoCount}</b> 篇</span>
         <span class="sync-scope-pill">💰 自选基金 <b>${localSum.fundCount}</b> 只</span>
+        <span class="sync-scope-pill">购票记录 <b>${localSum.ticketCount}</b> 张</span>
         <span class="sync-scope-pill">⛽ 油价与挂件外观</span>
       `;
     }
@@ -432,12 +449,12 @@
             <div class="sync-compare-col">
               <div class="sync-compare-lbl">☁️ 云端档案（v${pc.serverVersion}）</div>
               <div class="sync-compare-meta">更新于 ${escHtml(pc.serverUpdatedAt || "--")}</div>
-              <div class="sync-compare-items">备忘录 ${cs.memoCount} 篇 · 自选基金 ${cs.fundCount} 只</div>
+              <div class="sync-compare-items">购票 ${summarizeData(pc.serverData || {}).ticketCount} 张 · 备忘录 ${cs.memoCount} 篇 · 自选基金 ${cs.fundCount} 只</div>
             </div>
             <div class="sync-compare-col">
               <div class="sync-compare-lbl">💻 当前本机</div>
               <div class="sync-compare-meta">当前浏览器内数据</div>
-              <div class="sync-compare-items">备忘录 ${localSum.memoCount} 篇 · 自选基金 ${localSum.fundCount} 只</div>
+              <div class="sync-compare-items">购票 ${localSum.ticketCount} 张 · 备忘录 ${localSum.memoCount} 篇 · 自选基金 ${localSum.fundCount} 只</div>
             </div>
           </div>
           <div class="sync-choice-btns">
