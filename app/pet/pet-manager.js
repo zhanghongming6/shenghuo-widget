@@ -37,6 +37,7 @@ const PRIORITY_RANK = {
 
 const DEFAULT_PET_CFG = {
   enabled: true,
+  character: "lulu", // lulu | lumei
   assetsPath: "",
   size: "md", // sm | md | lg | xl
   opacity: 0.94, // 0.30..1.00 (CSS opacity only, never win.setOpacity on transparent window)
@@ -74,6 +75,7 @@ function sanitizePetCfg(raw = {}, base = DEFAULT_PET_CFG) {
     if (allowed.includes(k)) next[k] = raw[k];
   }
   next.enabled = Boolean(next.enabled);
+  if (!["lulu", "lumei"].includes(next.character)) next.character = "lulu";
   next.assetsPath = typeof next.assetsPath === "string" ? next.assetsPath.trim().slice(0, 500) : "";
   if (!Object.prototype.hasOwnProperty.call(SIZE_MAP, next.size)) next.size = "md";
   const op = Number(next.opacity);
@@ -193,7 +195,7 @@ class PetManager {
     this.onRequestAgenda = deps.onRequestAgenda || (() => {});
 
     this.cfg = this.loadCfg();
-    this.catalog = loadAssetCatalog(this.cfg.assetsPath);
+    this.catalog = loadAssetCatalog(this.cfg.assetsPath, { character: this.cfg.character });
     this.win = null;
     this.rendererReady = false;
     this.fsHidden = false;
@@ -403,8 +405,8 @@ class PetManager {
     this.cfg = sanitizePetCfg(patch, this.cfg);
     this.saveCfg();
 
-    if (prev.assetsPath !== this.cfg.assetsPath) {
-      this.catalog = loadAssetCatalog(this.cfg.assetsPath);
+    if (prev.assetsPath !== this.cfg.assetsPath || prev.character !== this.cfg.character) {
+      this.catalog = loadAssetCatalog(this.cfg.assetsPath, { character: this.cfg.character });
       if (this.win && !this.win.isDestroyed() && this.rendererReady) {
         try { this.win.webContents.send("pet:assets", summarizeCatalog(this.catalog)); } catch {}
       }
@@ -448,7 +450,7 @@ class PetManager {
     const chosen = res.filePaths[0];
     this.cfg.assetsPath = chosen;
     this.saveCfg();
-    this.catalog = loadAssetCatalog(chosen);
+    this.catalog = loadAssetCatalog(chosen, { character: this.cfg.character });
     if (this.win && !this.win.isDestroyed() && this.rendererReady) {
       try { this.win.webContents.send("pet:assets", summarizeCatalog(this.catalog)); } catch {}
     }
@@ -460,7 +462,7 @@ class PetManager {
   }
 
   reloadAssets() {
-    this.catalog = loadAssetCatalog(this.cfg.assetsPath);
+    this.catalog = loadAssetCatalog(this.cfg.assetsPath, { character: this.cfg.character });
     if (this.win && !this.win.isDestroyed() && this.rendererReady) {
       try { this.win.webContents.send("pet:assets", summarizeCatalog(this.catalog)); } catch {}
     }
@@ -863,6 +865,18 @@ class PetManager {
         click: () => this.toggleFocus(25),
       },
       { label: "🔔 测试桌宠提醒", click: () => this.previewReminder("alarm") },
+      {
+        label: "🎭 切换形象",
+        submenu: [
+          ["lulu", "噜噜（经典）"],
+          ["lumei", "噜妹（蕾丝帽）"],
+        ].map(([id, label]) => ({
+          label,
+          type: "radio",
+          checked: (this.cfg.character || "lulu") === id,
+          click: () => this.updateSettings({ character: id }),
+        })),
+      },
       {
         label: "📐 桌宠大小",
         submenu: [

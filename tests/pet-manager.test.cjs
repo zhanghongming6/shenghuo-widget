@@ -67,19 +67,25 @@ function run() {
     assert.strictEqual(sorted[2].stage, "ahead");
     assert.strictEqual(sorted[3].type, "life");
 
-    // 4. Settings persistence in userData/pet-config.json (never cloud-synced)
+    // 4. Settings persistence & character switching in userData/pet-config.json (never cloud-synced)
     const mgr = new PetManager(tmp);
-    mgr.updateSettings({ size: "lg", opacity: 0.85, lifeOffWork: true });
+    mgr.updateSettings({ size: "lg", opacity: 0.85, lifeOffWork: true, character: "lumei" });
     const saved = JSON.parse(fs.readFileSync(path.join(tmp, "pet-config.json"), "utf8"));
     assert.strictEqual(saved.size, "lg");
     assert.strictEqual(saved.opacity, 0.85);
     assert.strictEqual(saved.lifeOffWork, true);
+    assert.strictEqual(saved.character, "lumei");
 
-    // Reload preserves settings
+    // Invalid character falls back safely to lulu
+    assert.strictEqual(sanitizePetCfg({ character: "unknown" }).character, "lulu");
+
+    // Reload preserves settings & switches active catalog
     const mgr2 = new PetManager(tmp);
     assert.strictEqual(mgr2.cfg.size, "lg");
     assert.strictEqual(mgr2.cfg.opacity, 0.85);
     assert.strictEqual(mgr2.cfg.lifeOffWork, true);
+    assert.strictEqual(mgr2.cfg.character, "lumei");
+    assert.strictEqual(mgr2.getSettingsPayload().assets.character, "lumei");
     assert.strictEqual(DEFAULT_PET_CFG.randomWalk, false);
 
     mgr.destroy();

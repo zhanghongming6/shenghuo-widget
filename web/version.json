@@ -1,11 +1,11 @@
 {
-    "version":  "1.5.1",
-    "releasedAt":  "2026-12-19T05:48:52.6871451Z",
-    "notes":  "内置精简版真实经典噜噜 9 组核心 WebP 动画（待机/睡眠/安静/开心庆祝/点击互动/挥手提醒/小动作/走动，仅增量 1.27 MB，附完整原作者 NOTICE.md 版权声明，限个人非商业使用）：安装后无需手动配置目录即可直接展示真实噜噜桌宠，同时保留手动指定本地完整 LuluPet 目录能力。",
-    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.1.exe",
-    "setupSize":  83443927,
-    "setupSha256":  "dcd0c56bf87327261b3b891642589ebac47373949b1347ae5a5e3934fb012515",
-    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.1.exe",
-    "portableSize":  83193430,
-    "portableSha256":  "5bf5935fba3f39304d56e39f666fd4bb927f1e1fbe3589516011902c61b0f567"
+    "version":  "1.5.2",
+    "releasedAt":  "2026-12-19T06:08:44.8489799Z",
+    "notes":  "新增「噜妹（蕾丝帽）」7 组核心 WebP 动画并与「噜噜（经典）」9 组动作一同内置（共 16 个文件 / 2.84 MB，附原作者 NOTICE.md）：可在「挂件设置 → 桌宠助手 → 外观设置」、系统托盘菜单及桌宠右键菜单随时一键切换「噜噜 / 噜妹」形象。",
+    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.2.exe",
+    "setupSize":  85118718,
+    "setupSha256":  "246661b1280927428c7e33b9dbeaf7c74ba73d913834ffaee1597b88f43ba806",
+    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.2.exe",
+    "portableSize":  84868221,
+    "portableSha256":  "14dd9287a1d19b8c1618cb4275219e6ce5fc6e7486a21699d2a5ab1683b93b28"
 }

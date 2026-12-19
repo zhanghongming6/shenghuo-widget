@@ -1687,11 +1687,23 @@ function buildTrayMenu() {
     { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
     { label: "⏰ 闹钟与周期提醒  (Alt+Shift+A)", click: () => openAlarmsStudio() },
     {
-      label: "🐾 噜噜桌宠",
+      label: `🐾 桌宠（${pet && pet.cfg.character === "lumei" ? "噜妹" : "噜噜"}）`,
       submenu: [
         {
-          label: pet && pet.getSettingsPayload().visible ? "隐藏噜噜桌宠  (Alt+Shift+L)" : "显示噜噜桌宠  (Alt+Shift+L)",
+          label: pet && pet.getSettingsPayload().visible ? "隐藏桌宠  (Alt+Shift+L)" : "显示桌宠  (Alt+Shift+L)",
           click: () => pet && pet.toggle(),
+        },
+        {
+          label: "🎭 切换形象",
+          submenu: [
+            ["lulu", "噜噜（经典）"],
+            ["lumei", "噜妹（蕾丝帽）"],
+          ].map(([id, lbl]) => ({
+            label: lbl,
+            type: "radio",
+            checked: Boolean(pet && (pet.cfg.character || "lulu") === id),
+            click: () => pet && pet.updateSettings({ character: id }),
+          })),
         },
         {
           label: "启用桌宠功能",

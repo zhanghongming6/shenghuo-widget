@@ -11,6 +11,10 @@ const os = require("os");
 const MAX_CLIP_BYTES = 12 * 1024 * 1024; // 12 MB safety ceiling
 const BUNDLED_ASSETS_DIR = path.join(__dirname, "assets");
 const CANONICAL_ACTIONS = ["idle", "sleep", "quiet", "happy", "react", "wave", "fidget", "run"];
+const CHARACTER_LABELS = {
+  lulu: "噜噜",
+  lumei: "噜妹",
+};
 const DEFAULT_MODES = {
   idle: "loop",
   sleep: "loop",
@@ -131,19 +135,31 @@ function normalizeClipMeta(clipId, raw, assetsDir, modeHint) {
   };
 }
 
-function parseManifest(manifest, assetsDir, rootDir = assetsDir) {
+function parseManifest(manifest, assetsDir, rootDir = assetsDir, opts = {}) {
   if (!manifest || typeof manifest !== "object") {
     return buildPlaceholderCatalog("清单格式无效");
   }
   const rawClips = manifest.clips && typeof manifest.clips === "object" ? manifest.clips : {};
   const modes = { ...DEFAULT_MODES, ...(manifest.modes && typeof manifest.modes === "object" ? manifest.modes : {}) };
 
-  // Resolve primary outfit (prefer characters.lulu.outfits.classic, fallback to first available or top-level actions)
+  // Resolve requested character (lulu | lumei) and outfit
   let outfit = null;
+  let resolvedChar = "lulu";
+  const availableCharacters = [];
   if (manifest.characters && typeof manifest.characters === "object") {
-    const lulu = manifest.characters.lulu || Object.values(manifest.characters)[0];
-    if (lulu && lulu.outfits && typeof lulu.outfits === "object") {
-      outfit = lulu.outfits.classic || Object.values(lulu.outfits)[0];
+    const charEntries = Object.entries(manifest.characters).filter(([, ch]) => ch && typeof ch === "object" && ch.outfits && typeof ch.outfits === "object");
+    for (const [cid, ch] of charEntries) {
+      availableCharacters.push({ id: cid, label: ch.label || CHARACTER_LABELS[cid] || cid });
+    }
+    const preferredChar = typeof opts.character === "string" && opts.character.trim() ? opts.character.trim() : "lulu";
+    const chosenEntry = charEntries.find(([cid]) => cid === preferredChar)
+      || charEntries.find(([cid]) => cid === "lulu")
+      || charEntries[0];
+    if (chosenEntry) {
+      resolvedChar = chosenEntry[0];
+      const ch = chosenEntry[1];
+      const firstOrderId = Array.isArray(ch.order) && ch.order.length ? ch.order[0] : "";
+      outfit = ch.outfits.classic || (firstOrderId && ch.outfits[firstOrderId]) || Object.values(ch.outfits)[0];
     }
   }
   const rawActions = (outfit && outfit.actions) || manifest.actions || {};
@@ -203,6 +219,8 @@ function parseManifest(manifest, assetsDir, rootDir = assetsDir) {
   return {
     ok: true,
     mode: "lulu",
+    character: resolvedChar,
+    availableCharacters,
     source: "local",
     rootDir,
     assetsDir,
@@ -224,6 +242,8 @@ function buildPlaceholderCatalog(reason = "", attemptedPath = "") {
   return {
     ok: true,
     mode: "placeholder",
+    character: "lulu",
+    availableCharacters: [],
     source: "builtin",
     rootDir: attemptedPath || "",
     assetsDir: "",
@@ -267,7 +287,7 @@ function loadAssetCatalog(preferredPath = "", opts = {}) {
     }
     try {
       const raw = JSON.parse(fs.readFileSync(resolved.manifestPath, "utf8"));
-      const parsed = parseManifest(raw, resolved.assetsDir, resolved.rootDir);
+      const parsed = parseManifest(raw, resolved.assetsDir, resolved.rootDir, opts);
       if (parsed.mode === "lulu") {
         parsed.source = cand.source;
         if (cand.source === "bundled") parsed.rootDir = "";
@@ -304,6 +324,8 @@ function summarizeCatalog(catalog) {
   return {
     ok: Boolean(c.ok),
     mode: c.mode,
+    character: c.character || "lulu",
+    availableCharacters: Array.isArray(c.availableCharacters) ? c.availableCharacters : [],
     source: c.source,
     rootDir: c.rootDir || "",
     assetsDir: c.assetsDir || "",
@@ -359,6 +381,7 @@ function readClipAsset(catalog, clipId) {
 
 module.exports = {
   BUNDLED_ASSETS_DIR,
+  CHARACTER_LABELS,
   CANONICAL_ACTIONS,
   DEFAULT_MODES,
   MAX_CLIP_BYTES,

@@ -27,15 +27,28 @@ function run() {
     assert.strictEqual(missing.actions.idle, "placeholder:idle");
     assert.strictEqual(missing.actions.wave, "placeholder:wave");
 
-    // 2b. Built-in bundled classic Lulu pack loads out of the box
-    const bundled = loadAssetCatalog("", { autoDetect: false, allowBundled: true });
+    // 2b. Built-in bundled classic Lulu & Lumei packs load out of the box
+    const bundled = loadAssetCatalog("", { autoDetect: false, allowBundled: true, character: "lulu" });
     assert.strictEqual(bundled.ok, true);
     assert.strictEqual(bundled.mode, "lulu");
     assert.strictEqual(bundled.source, "bundled");
+    assert.strictEqual(bundled.character, "lulu");
+    assert.ok(bundled.availableCharacters.some((c) => c.id === "lulu"));
+    assert.ok(bundled.availableCharacters.some((c) => c.id === "lumei"));
     assert.ok(bundled.clipCount >= 8);
     const bundledWave = readClipAsset(bundled, bundled.actions.wave);
     assert.strictEqual(bundledWave.ok, true);
     assert.strictEqual(bundledWave.mime, "image/webp");
+
+    const bundledLumei = loadAssetCatalog("", { autoDetect: false, allowBundled: true, character: "lumei" });
+    assert.strictEqual(bundledLumei.ok, true);
+    assert.strictEqual(bundledLumei.mode, "lulu");
+    assert.strictEqual(bundledLumei.source, "bundled");
+    assert.strictEqual(bundledLumei.character, "lumei");
+    assert.notStrictEqual(bundledLumei.actions.idle, bundled.actions.idle);
+    const lumeiIdle = readClipAsset(bundledLumei, bundledLumei.actions.idle);
+    assert.strictEqual(lumeiIdle.ok, true);
+    assert.strictEqual(lumeiIdle.mime, "image/webp");
 
     // 3. Real LuluConnect v2 manifest structure (resources/web/assets/manifest.json)
     const assetsDir = path.join(tmp, "LuluPet", "resources", "web", "assets");

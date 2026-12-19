@@ -5,7 +5,10 @@
 - 参考项目：[richardzhuang0412/LuluConnect](https://github.com/richardzhuang0412/LuluConnect)（代码遵循 MIT 协议）。
 - 角色与动画素材版权说明：[LuluConnect NOTICE.md](https://github.com/richardzhuang0412/LuluConnect/blob/main/NOTICE.md)。
 - 「水豚噜噜」角色形象及相关动画二创素材版权归原作者/版权方所有，仅限**个人非商业**使用。
-- 本项目面向个人非商业自用，已在 `app/pet/assets/` 内置精简版经典噜噜 9 组核心 WebP 动作（待机、睡眠、安静、庆祝、互动、挥手、小动作、走动），并完整保留原作者版权与出处声明文件 [`app/pet/assets/NOTICE.md`](../app/pet/assets/NOTICE.md) 及 [`app/pet/assets/LICENSE.LuluConnect.txt`](../app/pet/assets/LICENSE.LuluConnect.txt)。
+- 本项目面向个人非商业自用，已在 `app/pet/assets/` 内置精简版双角色核心 WebP 动作（共 16 个文件，约 2.84 MB）：
+  - **噜噜（经典）**：9 组动作（待机、睡眠、安静、庆祝、互动、挥手、小动作×2、走动）。
+  - **噜妹（蕾丝帽）**：7 组动作（待机、睡眠、安静、庆祝、互动、挥手/欢呼、小动作×2）。
+  并完整保留原作者版权与出处声明文件 [`app/pet/assets/NOTICE.md`](../app/pet/assets/NOTICE.md) 及 [`app/pet/assets/LICENSE.LuluConnect.txt`](../app/pet/assets/LICENSE.LuluConnect.txt)。
 
 ---
 
@@ -13,7 +16,7 @@
 
 1. **用户手动选择目录**：在「挂件设置 → 桌宠助手 → 素材管理」点击「选择目录」，支持覆盖使用本机完整版 `LuluPet`（路径仅存本机 `userData/pet-config.json`，不进云同步）。
 2. **自动检测本机安装目录**：若本机已安装 `LuluPet`（如 `D:\LuluPet`、`%LOCALAPPDATA%\Programs\LuluPet` 等），自动优先加载。
-3. **内置精简经典噜噜素材（默认开箱即用）**：位于 `app/pet/assets/`，包含经典噜噜 9 组核心动作 WebP 精灵图与精简 `manifest.json`，无需手动配置即可立即显示真实噜噜动画。
+3. **内置精简双角色素材（默认开箱即用）**：位于 `app/pet/assets/`，支持在设置页、托盘菜单与右键菜单随时一键切换「噜噜」与「噜妹」。
 4. **内置几何占位降级（Placeholder）**：当内置与本地素材均不可用时自动降级，确保提醒、交互与测试永不中断。
 
 ---

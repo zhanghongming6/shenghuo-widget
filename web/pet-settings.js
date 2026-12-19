@@ -472,15 +472,16 @@
     if (!hasNativePet) {
       return `
         <div class="set-sec" id="wgPetSection" style="margin-top:10px">
-          <h4>${iconFn("pet", "🐾")} 桌宠助手 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">桌面版 v1.5.0 专属</span></h4>
-          <div class="hw-tip">噜噜桌宠需要在 Windows 桌面挂件 v1.5.0 中运行，支持透明悬浮、闹钟/日历气泡提醒与本地素材目录加载。</div>
+          <h4>${iconFn("pet", "🐾")} 桌宠助手 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">桌面版 v1.5.2 专属</span></h4>
+          <div class="hw-tip">噜噜 / 噜妹桌宠需要在 Windows 桌面挂件 v1.5.2 中运行，支持一键切换形象、透明悬浮、闹钟/日历气泡提醒与本地素材目录加载。</div>
         </div>`;
     }
 
+    const charLabel = (assets.character || c.character) === "lumei" ? "噜妹" : "噜噜";
     const assetStatusText = assets.mode === "lulu"
       ? (assets.source === "bundled"
-        ? `内置经典噜噜 (${assets.clipCount || 0} 组动作)`
-        : `本地 LuluPet (${assets.clipCount || 0} 组动作)`)
+        ? `内置经典${charLabel} (${assets.clipCount || 0} 组动作)`
+        : `本地 LuluPet · ${charLabel} (${assets.clipCount || 0} 组动作)`)
       : "内置占位模式";
     const assetStatusColor = assets.mode === "lulu" ? "var(--drop)" : "var(--ink-sub)";
     const alarmsList = window.AlarmEngine ? window.AlarmEngine.loadAlarms() : [];
@@ -504,6 +505,7 @@
         ${assets.rootDir ? `<div class="hw-tip" style="word-break:break-all;margin-top:0">当前目录：${esc(assets.rootDir)}</div>` : ""}
 
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">外观设置</div>
+        <div class="set-row"><span class="lbl">形象选择</span>${seg("character", [["lulu", "噜噜"], ["lumei", "噜妹"]], c.character || "lulu")}</div>
         <div class="set-row"><span class="lbl">桌宠大小</span>${seg("size", [["sm", "小"], ["md", "标准"], ["lg", "大"], ["xl", "超大"]], c.size || "md")}</div>
         <div class="set-row"><label>透明度</label><input type="range" min="0.3" max="1" step="0.02" value="${c.opacity ?? 0.94}" data-pet-range="opacity"/><span class="val-tag" id="v-pet-opacity">${Math.round((c.opacity ?? 0.94) * 100)}%</span></div>
         <div class="set-row"><span class="lbl">始终置顶</span>${sw("alwaysOnTop", Boolean(c.alwaysOnTop))}</div>
@@ -574,7 +576,13 @@
         const key = segBtn.parentElement.dataset.petSeg;
         const val = segBtn.dataset.v;
         segBtn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b === segBtn));
-        DW.petUpdateSettings({ [key]: val }).then((st) => { onStateUpdate?.(st); }).catch(() => {});
+        DW.petUpdateSettings({ [key]: val }).then((st) => {
+          onStateUpdate?.(st);
+          if (key === "character") {
+            toast?.(val === "lumei" ? "🎀 已切换为「噜妹」" : "🐾 已切换为「噜噜」");
+            rerender?.();
+          }
+        }).catch(() => {});
         return true;
       }
       const actBtn = target.closest("[data-pet-act]");
