@@ -1660,9 +1660,12 @@
 
     $("wgSettingsView").innerHTML = `
       <div class="set-grid">
-        <div class="set-sec">
-          <h4>${moduleIcon("detail", "🧩")} 显示内容 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">开关 + 排序</span></h4>
-          <div class="mod-list">${mods}</div>
+        <div>
+          <div class="set-sec">
+            <h4>${moduleIcon("detail", "🧩")} 显示内容 <span class="hint" style="font-weight:400;font-size:.78em;color:var(--ink-muted)">开关 + 排序</span></h4>
+            <div class="mod-list">${mods}</div>
+          </div>
+          ${window.PetSettingsBridge ? window.PetSettingsBridge.renderSection(S.petState, { moduleIcon }) : ""}
         </div>
         <div>
           <div class="set-sec">
@@ -1720,8 +1723,7 @@
         </div>
         <div>
           ${IS_DESKTOP ? `<div class="set-sec" id="wgUpdateSection" style="margin-bottom:10px">${renderUpdateSectionInner()}</div>` : ""}
-          ${window.PetSettingsBridge ? window.PetSettingsBridge.renderSection(S.petState, { moduleIcon }) : ""}
-          <div class="set-sec" style="margin-top:10px">
+          <div class="set-sec">
             <h4>${moduleIcon("bell", "🔔")} 智能告警与活动提醒</h4>
             ${IS_DESKTOP ? `
             <div class="set-row"><span class="lbl">记录最近活动 <span class="hint">纯本机存7天</span></span>${sw("activityEnabled", d.activityEnabled !== false)}</div>
@@ -2366,7 +2368,7 @@
             IS_DESKTOP &&
             typeof DW.petRemind === "function" &&
             pCfg.enabled &&
-            (alarm.remindMode === "pet" || (pCfg.alarmRemindMode === "pet" && alarm.remindMode !== "system"))
+            alarm.remindMode === "pet"
           );
           if (wantPet) {
             if (ahead && pCfg.aheadRemind === false) return;

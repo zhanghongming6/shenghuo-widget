@@ -196,28 +196,26 @@
       const diffDay = daysDiffFromToday(ev.date, now);
       if (diffDay !== 0) continue;
 
-      // Special birthday / anniversary greeting once per day when pet is enabled
-      if (usePet && !ev.time && now.getHours() >= 9) {
-        const isBirthday = /生日|birthday/i.test(String(ev.title || "")) || ev.emoji === "🎂";
-        const isAnniv = ev.cat === "anniversary" || /纪念日|周年/i.test(String(ev.title || ""));
-        if (isBirthday || isAnniv) {
-          const bk = `${ev.id}|${todayStr}|special`;
-          if (!rec[bk]) {
-            rec[bk] = Date.now();
-            dirty = true;
-            window.desktopWidget.petRemind({
-              type: "calendar",
-              stage: isBirthday ? "birthday" : "anniversary",
-              taskId: ev.id,
-              icon: ev.emoji || (isBirthday ? "🎂" : "💐"),
-              title: ev.title,
-              note: ev.desc || (isBirthday ? "祝生日快乐，万事顺意！" : "值得纪念的美好一天～"),
-              time: "今天",
-              label: isBirthday ? "生日快乐" : "纪念日快乐",
-              sound: pref.alertSound === false ? "mute" : "chime",
-              strong: false,
-            }).catch(() => {});
-          }
+      const isBirthday = /生日|birthday/i.test(String(ev.title || "")) || ev.emoji === "🎂";
+      const isAnniv = ev.cat === "anniversary" || /纪念日|周年/i.test(String(ev.title || ""));
+      // Special birthday / anniversary greeting once per day for all-day events when pet is enabled
+      if (usePet && !ev.time && now.getHours() >= 9 && (isBirthday || isAnniv)) {
+        const bk = `${ev.id}|${todayStr}|special`;
+        if (!rec[bk]) {
+          rec[bk] = Date.now();
+          dirty = true;
+          window.desktopWidget.petRemind({
+            type: "calendar",
+            stage: isBirthday ? "birthday" : "anniversary",
+            taskId: ev.id,
+            icon: ev.emoji || (isBirthday ? "🎂" : "💐"),
+            title: ev.title,
+            note: ev.desc || (isBirthday ? "祝生日快乐，万事顺意！" : "值得纪念的美好一天～"),
+            time: "今天",
+            label: isBirthday ? "生日快乐" : "纪念日快乐",
+            sound: pref.alertSound === false ? "mute" : "chime",
+            strong: false,
+          }).catch(() => {});
         }
       }
 
@@ -232,8 +230,8 @@
       let label = "";
       if (diffMin <= 0 && diffMin >= -2) {
         stage = "ontime";
-        petStage = "due";
-        label = `${ev.time} 日历事件到点`;
+        petStage = isBirthday ? "birthday" : isAnniv ? "anniversary" : "due";
+        label = isBirthday ? "生日快乐" : isAnniv ? "纪念日快乐" : `${ev.time} 日历事件到点`;
       } else if (ahead > 0 && diffMin > 0 && diffMin <= ahead) {
         if (usePet && pCfg.aheadRemind === false) continue;
         stage = `ahead${ahead}`;
@@ -271,6 +269,40 @@
     }
 
     if (dirty) saveJSON(DM_NOTIFIED_KEY, rec);
+  }
+
+  // Derive continuous active seconds from app/activity.js snapshot ({ current, recent, wasAway })
+  function calcContinuousActiveSec(activity, gapMs = 5 * 60 * 1000, nowMs = Date.now()) {
+    if (!activity || activity.wasAway) return 0;
+    const direct = Number(activity.continuousActiveSec || 0);
+    if (direct > 0) return direct;
+    const segs = [];
+    if (Array.isArray(activity.recent)) {
+      for (const r of activity.recent) {
+        if (r && Number.isFinite(Number(r.start)) && Number.isFinite(Number(r.end))) {
+          segs.push({ start: Number(r.start), end: Number(r.end) });
+        }
+      }
+    }
+    if (activity.current && Number.isFinite(Number(activity.current.start)) && Number.isFinite(Number(activity.current.end))) {
+      segs.push({ start: Number(activity.current.start), end: Number(activity.current.end) });
+    }
+    if (!segs.length) return 0;
+    segs.sort((a, b) => a.start - b.start);
+    const last = segs[segs.length - 1];
+    if (nowMs - last.end > gapMs) return 0;
+    let streakStart = last.start;
+    let streakEnd = last.end;
+    for (let i = segs.length - 2; i >= 0; i--) {
+      const s = segs[i];
+      if (streakStart - s.end <= gapMs) {
+        streakStart = Math.min(streakStart, s.start);
+        streakEnd = Math.max(streakEnd, s.end);
+      } else {
+        break;
+      }
+    }
+    return Math.max(0, Math.round((streakEnd - streakStart) / 1000));
   }
 
   // Phase 5: Life linkage proactive tips (all default OFF, max 1 per category per day)
@@ -405,7 +437,7 @@
     }
 
     if (pCfg.lifeSedentary && ctx.activity) {
-      const continuousSec = Number(ctx.activity.continuousActiveSec || ctx.activity.todayTotalSec || 0);
+      const continuousSec = calcContinuousActiveSec(ctx.activity);
       if (continuousSec >= 3600) {
         fireOnce("sedentary", {
           icon: "💧",
@@ -514,7 +546,7 @@
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">提醒融合</div>
         <div class="set-row">
           <label>闹钟提醒</label>
-          <select data-pet-sel="alarmRemindMode" style="max-width:136px">
+          <select data-pet-sel="alarmRemindMode" style="width:176px">
             <option value="pet" ${(c.alarmRemindMode || "pet") === "pet" ? "selected" : ""}>桌宠气泡（自动回退）</option>
             <option value="popup" ${c.alarmRemindMode === "popup" ? "selected" : ""}>右下角弹窗</option>
             <option value="system" ${c.alarmRemindMode === "system" ? "selected" : ""}>系统通知</option>
@@ -522,13 +554,15 @@
         </div>
         <div class="set-row">
           <label>日历提醒</label>
-          <select data-pet-sel="calendarRemindMode" style="max-width:136px">
+          <select data-pet-sel="calendarRemindMode" style="width:176px">
             <option value="pet" ${(c.calendarRemindMode || "pet") === "pet" ? "selected" : ""}>桌宠气泡</option>
             <option value="system" ${c.calendarRemindMode === "system" ? "selected" : ""}>系统通知</option>
           </select>
         </div>
-        <div class="set-row"><span class="lbl">提前提醒</span>${sw("aheadRemind", c.aheadRemind !== false)}</div>
-        <div class="set-row"><span class="lbl">完成庆祝</span>${sw("celebrateOnDone", c.celebrateOnDone !== false)}</div>
+        <div class="pet-sw-grid">
+          <div class="set-row"><span class="lbl">提前提醒</span>${sw("aheadRemind", c.aheadRemind !== false)}</div>
+          <div class="set-row"><span class="lbl">完成庆祝</span>${sw("celebrateOnDone", c.celebrateOnDone !== false)}</div>
+        </div>
         ${alarmsList.length ? `
         <div class="set-row">
           <span class="lbl">批量切换已有闹钟 <span class="hint">桌宠 ${petAlarmCount}/${alarmsList.length}</span></span>
@@ -539,18 +573,24 @@
         </div>` : ""}
 
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">行为设置</div>
-        <div class="set-row"><span class="lbl">全屏自动隐藏</span>${sw("autoHideFullscreen", c.autoHideFullscreen !== false)}</div>
-        <div class="set-row"><span class="lbl">自动睡眠</span>${sw("autoSleep", c.autoSleep !== false)}</div>
-        <div class="set-row"><span class="lbl">允许互动</span>${sw("allowInteract", c.allowInteract !== false)}</div>
-        <div class="set-row"><span class="lbl">随机走动 <span class="hint">默认关闭</span></span>${sw("randomWalk", Boolean(c.randomWalk))}</div>
+        <div class="pet-sw-grid">
+          <div class="set-row"><span class="lbl">全屏隐藏</span>${sw("autoHideFullscreen", c.autoHideFullscreen !== false)}</div>
+          <div class="set-row"><span class="lbl">自动睡眠</span>${sw("autoSleep", c.autoSleep !== false)}</div>
+          <div class="set-row"><span class="lbl">允许互动</span>${sw("allowInteract", c.allowInteract !== false)}</div>
+          <div class="set-row"><span class="lbl">随机走动</span>${sw("randomWalk", Boolean(c.randomWalk))}</div>
+        </div>
 
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">生活联动（每日最多一次）</div>
-        <div class="set-row"><span class="lbl">上班 / 午休提醒</span><span>${sw("lifeWorkStart", Boolean(c.lifeWorkStart))} ${sw("lifeLunch", Boolean(c.lifeLunch))}</span></div>
-        <div class="set-row"><span class="lbl">下班倒计时与打卡</span>${sw("lifeOffWork", Boolean(c.lifeOffWork))}</div>
-        <div class="set-row"><span class="lbl">周五 / 节假日提醒</span><span>${sw("lifeFriday", Boolean(c.lifeFriday))} ${sw("lifeHoliday", Boolean(c.lifeHoliday))}</span></div>
-        <div class="set-row"><span class="lbl">发薪日提醒</span>${sw("lifePayday", Boolean(c.lifePayday))}</div>
-        <div class="set-row"><span class="lbl">天气出行提醒</span>${sw("lifeWeather", Boolean(c.lifeWeather))}</div>
-        <div class="set-row"><span class="lbl">久坐提醒</span>${sw("lifeSedentary", Boolean(c.lifeSedentary))}</div>
+        <div class="pet-sw-grid">
+          <div class="set-row"><span class="lbl">上班提醒</span>${sw("lifeWorkStart", Boolean(c.lifeWorkStart))}</div>
+          <div class="set-row"><span class="lbl">午休提醒</span>${sw("lifeLunch", Boolean(c.lifeLunch))}</div>
+          <div class="set-row"><span class="lbl">下班打卡</span>${sw("lifeOffWork", Boolean(c.lifeOffWork))}</div>
+          <div class="set-row"><span class="lbl">周五提醒</span>${sw("lifeFriday", Boolean(c.lifeFriday))}</div>
+          <div class="set-row"><span class="lbl">节假日提醒</span>${sw("lifeHoliday", Boolean(c.lifeHoliday))}</div>
+          <div class="set-row"><span class="lbl">发薪日提醒</span>${sw("lifePayday", Boolean(c.lifePayday))}</div>
+          <div class="set-row"><span class="lbl">天气出行</span>${sw("lifeWeather", Boolean(c.lifeWeather))}</div>
+          <div class="set-row"><span class="lbl">久坐提醒</span>${sw("lifeSedentary", Boolean(c.lifeSedentary))}</div>
+        </div>
         <div class="set-row">
           <span class="lbl">番茄专注（25 分钟）</span>
           <button type="button" class="wg-mini-act" data-pet-act="toggle-focus">${focusActive ? "⏹ 停止专注" : "🍅 开启专注"}</button>
@@ -669,6 +709,7 @@
     buildTodayAgenda,
     completeCalendarEvent,
     checkCalendarReminders,
+    calcContinuousActiveSec,
     tickLifeLinkage,
     batchSwitchAlarmsToPet,
     batchRestoreAlarmsFromPet,
