@@ -190,7 +190,7 @@
   });
 })();
   </script>
-  <script src="alarm_engine.js?v=4"></script>
+  <script src="alarm_engine.js?v=5"></script>
   <script>
     (() => {
       "use strict";
@@ -254,7 +254,10 @@
       document.getElementById("ringDoneBtn").addEventListener("click", () => {
         muted = true;
         clearInterval(ringTimer);
-        if (stored) E.markDone(stored.id);
+        if (stored) {
+          E.markDone(stored.id);
+          if (DW?.petCelebrate) DW.petCelebrate({ text: `完成「${stored.title}」` }).catch(() => {});
+        }
         window.close();
       });
 

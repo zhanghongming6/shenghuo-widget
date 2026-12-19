@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-pet-theme="light" data-anchor="right">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>生活晴雨表 · 噜噜桌宠</title>
+  <link rel="stylesheet" href="pet.css" />
+</head>
+<body>
+  <div class="pet-stage" id="petStage">
+    <!-- Main Interactive Bubble (Agenda / Alarm / Calendar / Life) -->
+    <div class="pet-bubble" id="petBubble" hidden role="dialog" aria-live="polite"></div>
+
+    <!-- Hover Mini Next-Todo Pill -->
+    <div class="pet-hover-pill" id="petHoverPill" hidden></div>
+
+    <!-- Celebration / Status Mini Badge -->
+    <div class="pet-toast-badge" id="petToastBadge" hidden></div>
+
+    <!-- Pet Canvas Hitbox -->
+    <div class="pet-hit" id="petHit" tabindex="0" role="button" aria-label="噜噜桌宠：单击查看今日事项，双击打开日历，右键快捷菜单，拖动移动位置">
+      <canvas id="petCanvas" width="200" height="200"></canvas>
+      <span class="pet-focus-pill" id="petFocusPill" hidden>🍅 25:00</span>
+    </div>
+  </div>
+  <script src="pet-renderer.js"></script>
+</body>
+</html>

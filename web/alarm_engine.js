@@ -60,6 +60,12 @@
     { id: "mute", label: "🔕 静音" },
   ];
 
+  const REMIND_MODE_OPTIONS = [
+    { id: "pet", label: "🐾 噜噜桌宠提醒（异常自动回退弹窗）" },
+    { id: "popup", label: "🔔 右下角自定义弹窗（提前提醒也弹窗，到点可贪睡）" },
+    { id: "system", label: "💬 Windows 系统通知" },
+  ];
+
   const TEMPLATES = [
     { icon: "📝", title: "填写每日日报", note: "总结今日进展与明日工作计划", time: "16:45", repeat: "workday", weekdays: [1, 2, 3, 4, 5], monthDay: 28, strong: true, sound: "chime", aheadMin: 5, catchUp: true, url: "" },
     { icon: "📊", title: "提交本周周报", note: "整理本周成果、问题与下周排期", time: "16:30", repeat: "weekly", weekdays: [5], monthDay: 28, strong: true, sound: "melody", aheadMin: 15, catchUp: true, url: "" },
@@ -103,6 +109,11 @@
     const sound = SOUND_OPTIONS.some((x) => x.id === raw.sound) ? raw.sound : "chime";
     const aheadMin = [0, 5, 10, 15].includes(Number(raw.aheadMin)) ? Number(raw.aheadMin) : 0;
     const url = /^https?:\/\//i.test(String(raw.url || "").trim()) ? String(raw.url).trim() : "";
+    const remindMode = ["pet", "popup", "system"].includes(raw.remindMode)
+      ? raw.remindMode
+      : (raw.strong === false ? "system" : "popup");
+    const prevRemindMode = ["pet", "popup", "system"].includes(raw.prevRemindMode) ? raw.prevRemindMode : "";
+    const strong = remindMode !== "system";
     return {
       id: String(raw.id || `alm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`),
       icon: String(raw.icon || "⏰").trim().slice(0, 4) || "⏰",
@@ -114,7 +125,9 @@
       weekdays,
       monthDay,
       onceDate: String(raw.onceDate || dateStr(new Date())).slice(0, 10),
-      strong: raw.strong !== false,
+      strong,
+      remindMode,
+      prevRemindMode,
       sound,
       aheadMin,
       catchUp: raw.catchUp !== false,
@@ -392,6 +405,7 @@
     ALARMS_KEY,
     REPEAT_OPTIONS,
     SOUND_OPTIONS,
+    REMIND_MODE_OPTIONS,
     TEMPLATES,
     WEEK_NAMES,
     isLegalWorkday,
