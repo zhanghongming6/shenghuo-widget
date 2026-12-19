@@ -478,8 +478,10 @@
     }
 
     const assetStatusText = assets.mode === "lulu"
-      ? `已加载 (${assets.clipCount || 0} 组动作)`
-      : "内置占位模式（未检测到本地 LuluPet）";
+      ? (assets.source === "bundled"
+        ? `内置经典噜噜 (${assets.clipCount || 0} 组动作)`
+        : `本地 LuluPet (${assets.clipCount || 0} 组动作)`)
+      : "内置占位模式";
     const assetStatusColor = assets.mode === "lulu" ? "var(--drop)" : "var(--ink-sub)";
     const alarmsList = window.AlarmEngine ? window.AlarmEngine.loadAlarms() : [];
     const petAlarmCount = alarmsList.filter((a) => a.remindMode === "pet").length;

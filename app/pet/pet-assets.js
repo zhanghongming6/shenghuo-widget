@@ -9,6 +9,7 @@ const path = require("path");
 const os = require("os");
 
 const MAX_CLIP_BYTES = 12 * 1024 * 1024; // 12 MB safety ceiling
+const BUNDLED_ASSETS_DIR = path.join(__dirname, "assets");
 const CANONICAL_ACTIONS = ["idle", "sleep", "quiet", "happy", "react", "wave", "fidget", "run"];
 const DEFAULT_MODES = {
   idle: "loop",
@@ -241,13 +242,19 @@ function buildPlaceholderCatalog(reason = "", attemptedPath = "") {
 function loadAssetCatalog(preferredPath = "", opts = {}) {
   const candidates = [];
   if (preferredPath && typeof preferredPath === "string" && preferredPath.trim()) {
-    candidates.push({ dir: preferredPath.trim(), explicit: true });
+    candidates.push({ dir: preferredPath.trim(), source: "manual" });
   }
   if (opts.autoDetect !== false) {
     for (const d of getCandidateDirs(opts.env, opts.homedir)) {
       if (!candidates.some((c) => path.resolve(c.dir) === path.resolve(d))) {
-        candidates.push({ dir: d, explicit: false });
+        candidates.push({ dir: d, source: "auto" });
       }
+    }
+  }
+  if (opts.allowBundled !== false) {
+    const bundledDir = opts.bundledDir || BUNDLED_ASSETS_DIR;
+    if (bundledDir && !candidates.some((c) => path.resolve(c.dir) === path.resolve(bundledDir))) {
+      candidates.push({ dir: bundledDir, source: "bundled" });
     }
   }
 
@@ -255,19 +262,20 @@ function loadAssetCatalog(preferredPath = "", opts = {}) {
   for (const cand of candidates) {
     const resolved = resolveAssetsDir(cand.dir);
     if (!resolved) {
-      if (cand.explicit) explicitErr = `目录中未找到 manifest.json：${cand.dir}`;
+      if (cand.source === "manual") explicitErr = `目录中未找到 manifest.json：${cand.dir}`;
       continue;
     }
     try {
       const raw = JSON.parse(fs.readFileSync(resolved.manifestPath, "utf8"));
       const parsed = parseManifest(raw, resolved.assetsDir, resolved.rootDir);
       if (parsed.mode === "lulu") {
-        parsed.source = cand.explicit ? "manual" : "auto";
+        parsed.source = cand.source;
+        if (cand.source === "bundled") parsed.rootDir = "";
         return parsed;
       }
-      if (cand.explicit) explicitErr = parsed.error || "素材清单校验未通过";
+      if (cand.source === "manual") explicitErr = parsed.error || "素材清单校验未通过";
     } catch (err) {
-      if (cand.explicit) explicitErr = `清单解析失败：${err?.message || err}`;
+      if (cand.source === "manual") explicitErr = `清单解析失败：${err?.message || err}`;
     }
   }
 
@@ -350,6 +358,7 @@ function readClipAsset(catalog, clipId) {
 }
 
 module.exports = {
+  BUNDLED_ASSETS_DIR,
   CANONICAL_ACTIONS,
   DEFAULT_MODES,
   MAX_CLIP_BYTES,

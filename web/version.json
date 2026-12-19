@@ -1,11 +1,11 @@
 {
-    "version":  "1.5.0",
-    "releasedAt":  "2026-12-19T05:29:30.7143534Z",
-    "notes":  "新增「🐾 噜噜桌宠」深度融合（Alt+Shift+L 显隐）：复用现有 Electron 透明无边框窗口，支持本地 LuluPet 素材目录自动探测与手动选择（无素材自动降级内置占位模式）、边缘吸附与多屏恢复、全屏自动隐藏、今日事项气泡、闹钟/日历三方式提醒与 1 秒 ACK 超时自动回退、一键批量切换与恢复，以及下班/发薪/天气/久坐/番茄专注生活联动。",
-    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.0.exe",
-    "setupSize":  82133407,
-    "setupSha256":  "df3481bd7fa006f84e93a33353495030a81421879191a8bc5aa12206ae8fbee5",
-    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.0.exe",
-    "portableSize":  81882899,
-    "portableSha256":  "150d4b1d072da53ef0819bd2da8c37f70d27fbdcb8230a7a860d5c9183366196"
+    "version":  "1.5.1",
+    "releasedAt":  "2026-12-19T05:48:52.6871451Z",
+    "notes":  "内置精简版真实经典噜噜 9 组核心 WebP 动画（待机/睡眠/安静/开心庆祝/点击互动/挥手提醒/小动作/走动，仅增量 1.27 MB，附完整原作者 NOTICE.md 版权声明，限个人非商业使用）：安装后无需手动配置目录即可直接展示真实噜噜桌宠，同时保留手动指定本地完整 LuluPet 目录能力。",
+    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.1.exe",
+    "setupSize":  83443927,
+    "setupSha256":  "dcd0c56bf87327261b3b891642589ebac47373949b1347ae5a5e3934fb012515",
+    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.1.exe",
+    "portableSize":  83193430,
+    "portableSha256":  "5bf5935fba3f39304d56e39f666fd4bb927f1e1fbe3589516011902c61b0f567"
 }

@@ -20,12 +20,22 @@ function run() {
     assert.strictEqual(isPathInside(tmp, path.join(tmp, "..", "secret.txt")), false);
     assert.strictEqual(isPathInside(tmp, tmp), false);
 
-    // 2. Fallback to placeholder when directory is missing
-    const missing = loadAssetCatalog(path.join(tmp, "nonexistent"), { autoDetect: false });
+    // 2. Fallback to placeholder when directory is missing & bundled disabled
+    const missing = loadAssetCatalog(path.join(tmp, "nonexistent"), { autoDetect: false, allowBundled: false });
     assert.strictEqual(missing.ok, true);
     assert.strictEqual(missing.mode, "placeholder");
     assert.strictEqual(missing.actions.idle, "placeholder:idle");
     assert.strictEqual(missing.actions.wave, "placeholder:wave");
+
+    // 2b. Built-in bundled classic Lulu pack loads out of the box
+    const bundled = loadAssetCatalog("", { autoDetect: false, allowBundled: true });
+    assert.strictEqual(bundled.ok, true);
+    assert.strictEqual(bundled.mode, "lulu");
+    assert.strictEqual(bundled.source, "bundled");
+    assert.ok(bundled.clipCount >= 8);
+    const bundledWave = readClipAsset(bundled, bundled.actions.wave);
+    assert.strictEqual(bundledWave.ok, true);
+    assert.strictEqual(bundledWave.mime, "image/webp");
 
     // 3. Real LuluConnect v2 manifest structure (resources/web/assets/manifest.json)
     const assetsDir = path.join(tmp, "LuluPet", "resources", "web", "assets");
