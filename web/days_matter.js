@@ -983,6 +983,10 @@
       const top = currentModal();
       if (top && top.type === "flip" && top.id === id) popModal();
       persistEvents();
+      if (done && IS_DESKTOP && typeof DW.petCelebrate === "function") {
+        const remainingToday = state.events.filter((ev) => !ev.completed && calcEvent(ev).days <= 0).length;
+        DW.petCelebrate({ text: `完成「${targetTitle}」`, allDone: remainingToday === 0 }).catch(() => {});
+      }
       if (toastMsg) showToast(toastMsg);
     }
 
@@ -1181,6 +1185,25 @@
         if (rec[dedupKey]) continue;
         rec[dedupKey] = Date.now();
         saveJSON(NOTIFIED_KEY, rec);
+        const petEnabled = Boolean(state.petState?.cfg?.enabled && state.petState?.cfg?.calendarRemindMode === "pet");
+        if (IS_DESKTOP && petEnabled && typeof DW.petRemind === "function") {
+          const isAheadStage = stage.startsWith("ahead");
+          if (isAheadStage && state.petState?.cfg?.aheadRemind === false) continue;
+          DW.petRemind({
+            type: "calendar",
+            stage: isAheadStage ? "ahead" : "due",
+            taskId: ev.id,
+            icon: ev.emoji || "📅",
+            title: ev.title,
+            note: ev.desc || (isAheadStage ? `预定 ${ev.time}` : "时间到了！"),
+            time: ev.time,
+            label: isAheadStage ? `还有 ${diffMin} 分钟` : `${ev.time} 日历事件`,
+            sound: (isAheadStage || !state.alertSound) ? "mute" : "chime",
+            strong: false,
+            autoCloseSec: isAheadStage ? 15 : 0,
+          }).catch(() => {});
+          continue;
+        }
         if (state.alertSound) playReminderChime();
         if (IS_DESKTOP && DW?.notify) {
           DW.notify(title, body);
@@ -1687,8 +1710,8 @@
                   <div class="dm-tl-ic" style="background:${col.grad}">${dmDisplayIcon(ev.emoji, "calendar")}</div>
                   <div class="dm-tl-mid">
                     <div class="dm-tl-title">${esc(ev.title)}${c.isDue ? `<span class="dm-due-tag">🔥 已到期</span>` : ev.pinned ? `<span class="dm-pin-tag">★ 置顶</span>` : ""}</div>
-                    <div class="dm-tl-desc">${esc(ev.desc || `${c.targetStr} ${c.weekStr}`)}</div>
-                    <div class="dm-tl-date">${dmLine("calendar")} ${esc(c.dotDate)}${c.repeatBadge ? ` · ${esc(c.repeatBadge)}` : ""}</div>
+                    <div class="dm-tl-desc${!standalone && !ev.desc ? " dm-fallback-date" : ""}">${esc(ev.desc || `${c.targetStr} ${c.weekStr}`)}</div>
+                    <div class="dm-tl-date">${dmLine("calendar")} ${esc(c.dotDate)}${!standalone && !ev.desc ? `<span class="dm-inline-week"> ${esc(c.weekStr)}</span>` : ""}${c.repeatBadge ? ` · ${esc(c.repeatBadge)}` : ""}</div>
                   </div>
                   <div class="dm-tl-right">
                     <span class="dm-tl-lbl">${c.rel}</span>
@@ -1712,7 +1735,7 @@
         ${!isHistory ? `
         <form class="dm-qadd" data-qadd-form="1">
           <span style="opacity:.7">${dmLine("plus")}</span>
-          <input type="text" name="title" placeholder="添加新事件（回车快速创建到当前选中日期）…" maxlength="28" />
+          <input type="text" name="title" placeholder="${standalone ? "添加新事件（回车快速创建到当前选中日期）…" : "输入事件，回车添加"}" aria-label="快速添加到当前选中日期" maxlength="28" />
           <button type="button" class="dm-ibtn" data-act="add" title="详细新建" style="width:22px;height:22px;font-size:11px">${dmLine("pencil")}</button>
         </form>` : ""}`;
     }
@@ -2845,6 +2868,25 @@
       });
       DW.onDaysState?.((st) => { state.desk = st; renderAfterBackgroundChange(); });
       DW.onStorageMaybeChanged?.(() => { reloadFromStorage(); fetchWeather(false); });
+      DW.petGetSettings?.().then((pst) => { state.petState = pst; }).catch(() => {});
+      DW.onPetState?.((pst) => { state.petState = pst; });
+      DW.onDaysCommand?.((cmd) => {
+        if (!cmd || typeof cmd !== "object") return;
+        if (cmd.createNew) {
+          closeAllModals();
+          pushModal({ type: "edit", date: state.selDate || localTodayStr() });
+          render();
+          return;
+        }
+        if (cmd.eventId) {
+          const hit = state.events.find((ev) => ev.id === cmd.eventId);
+          if (hit) {
+            closeAllModals();
+            pushModal({ type: "flip", id: hit.id });
+            render();
+          }
+        }
+      });
     }
 
     // Auto-snap calendar back to today when user switches to another app (blur) or hides tab while not editing

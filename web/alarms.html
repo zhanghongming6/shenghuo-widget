@@ -47,8 +47,10 @@
 
     <section class="alm-filter-bar">
       <div class="alm-filters" id="almFilters"></div>
+      <button type="button" class="alm-btn" id="almAllPet" hidden>🐾 一键切桌宠</button>
+      <button type="button" class="alm-btn" id="almRestoreMode" hidden>↩ 恢复原提醒</button>
       <button type="button" class="alm-btn" id="almAllPopup" hidden>全部改为右下角弹窗</button>
-      <span class="alm-sync-hint">✦ 自动同步至桌面顶栏 ⏰ 与日历拓展卡</span>
+      <span class="alm-sync-hint">✦ 自动同步至桌面顶栏 ⏰、噜噜桌宠与日历拓展卡</span>
     </section>
 
     <main class="alm-main">
@@ -102,10 +104,11 @@
 
         <div class="alm-row2">
           <div class="alm-field" style="flex:1">
-            <label>提醒强度</label>
-            <select name="strong">
-              <option value="1">🔔 右下角置顶弹窗（提前提醒也弹窗，到点可贪睡）</option>
-              <option value="0">💬 系统通知（不显示自定义弹窗）</option>
+            <label>提醒方式</label>
+            <select name="remindMode" id="almRemindModeSel">
+              <option value="pet">🐾 噜噜桌宠气泡（异常自动回退弹窗）</option>
+              <option value="popup">🔔 右下角自定义弹窗（提前提醒也弹窗，到点可贪睡）</option>
+              <option value="system">💬 Windows 系统通知（不显示自定义弹窗）</option>
             </select>
           </div>
           <div class="alm-field" style="flex:1">
@@ -155,8 +158,8 @@
 
   <div class="alm-toast" id="almToast" hidden></div>
 
-  <script src="alarm_engine.js?v=4"></script>
+  <script src="alarm_engine.js?v=5"></script>
   <script src="ui-v2/studio-icons.js?v=1"></script>
-  <script src="alarms.js?v=5"></script>
+  <script src="alarms.js?v=6"></script>
 </body>
 </html>

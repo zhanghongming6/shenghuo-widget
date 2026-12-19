@@ -1,11 +1,11 @@
 {
-  "version": "1.4.1",
-  "releasedAt": "2026-12-15",
-  "notes": "新增「⏰ 闹钟与周期提醒」独立模块（顶栏 ⏰ 图标 + 全局快捷键 Alt+Shift+A）：内置日报/周报/月报/打卡/喝水 5 大一键模板，支持每日、法定工作日（含调休）、每周多选、每月指定日、每月最后工作日及单次；支持到点强提醒置顶弹窗、5/10/15分钟贪睡推迟、关联填报网址一键直达、3种合成铃声试听、提前预告、休眠漏响补提与多电脑云同步。",
-  "setupUrl": "install/shenghuo-widget-setup-1.4.1.exe",
-  "setupSize": 82109811,
-  "setupSha256": "e72411c16a4a782626e3c267346eb71d37600d54e4fa1a8303d52245b15ed416",
-  "portableUrl": "install/shenghuo-widget-portable-1.4.1.exe",
-  "portableSize": 81859339,
-  "portableSha256": "359728c5dfaa2b0356c463f788ba2c13c1dd931c77014a5b51983b3fefa97d84"
+    "version":  "1.5.0",
+    "releasedAt":  "2026-12-19T05:29:30.7143534Z",
+    "notes":  "新增「🐾 噜噜桌宠」深度融合（Alt+Shift+L 显隐）：复用现有 Electron 透明无边框窗口，支持本地 LuluPet 素材目录自动探测与手动选择（无素材自动降级内置占位模式）、边缘吸附与多屏恢复、全屏自动隐藏、今日事项气泡、闹钟/日历三方式提醒与 1 秒 ACK 超时自动回退、一键批量切换与恢复，以及下班/发薪/天气/久坐/番茄专注生活联动。",
+    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.0.exe",
+    "setupSize":  82133407,
+    "setupSha256":  "df3481bd7fa006f84e93a33353495030a81421879191a8bc5aa12206ae8fbee5",
+    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.0.exe",
+    "portableSize":  81882899,
+    "portableSha256":  "150d4b1d072da53ef0819bd2da8c37f70d27fbdcb8230a7a860d5c9183366196"
 }

@@ -15,6 +15,7 @@ const { spawn, execFile } = require("child_process");
 const { HardwareMonitor } = require("./hardware");
 const { ActivityTracker } = require("./activity");
 const { WallpaperEngine } = require("./wallpaper");
+const { PetManager } = require("./pet/pet-manager");
 const { HTTPS_ORIGIN, LEGACY_DEFAULT, migrationTarget, migrateStorage } = require("./origin-migration");
 
 // Disable GPU hardware compositing for transparent frameless overlay window:
@@ -107,6 +108,7 @@ let tray = null;
 let hw = null;
 let activity = null;
 let wpEngine = null;
+let pet = null;
 let expanded = false;
 let expandedH = BAR_H;
 let hiddenUp = false;
@@ -836,6 +838,7 @@ function startMousePoll() {
 
 function handleFullscreen(isFs) {
   if (wpEngine) wpEngine.onFullscreenChange(isFs);
+  if (pet) pet.onFullscreenChange(isFs);
   if (!win || win.isDestroyed()) return;
   if (!cfg.autoHideFullscreen) {
     if (fsHidden) {
@@ -1684,6 +1687,46 @@ function buildTrayMenu() {
     { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
     { label: "⏰ 闹钟与周期提醒  (Alt+Shift+A)", click: () => openAlarmsStudio() },
     {
+      label: "🐾 噜噜桌宠",
+      submenu: [
+        {
+          label: pet && pet.getSettingsPayload().visible ? "隐藏噜噜桌宠  (Alt+Shift+L)" : "显示噜噜桌宠  (Alt+Shift+L)",
+          click: () => pet && pet.toggle(),
+        },
+        {
+          label: "启用桌宠功能",
+          type: "checkbox",
+          checked: Boolean(pet && pet.cfg.enabled),
+          click: (i) => pet && pet.updateSettings({ enabled: i.checked }),
+        },
+        {
+          label: "始终置顶",
+          type: "checkbox",
+          checked: Boolean(pet && pet.cfg.alwaysOnTop),
+          click: (i) => pet && pet.updateSettings({ alwaysOnTop: i.checked }),
+        },
+        {
+          label: "桌宠大小",
+          submenu: [
+            ["sm", "小 (80px)"],
+            ["md", "标准 (100px)"],
+            ["lg", "大 (128px)"],
+            ["xl", "超大 (156px)"],
+          ].map(([id, lbl]) => ({
+            label: lbl,
+            type: "radio",
+            checked: Boolean(pet && pet.cfg.size === id),
+            click: () => pet && pet.updateSettings({ size: id }),
+          })),
+        },
+        { type: "separator" },
+        { label: "🔔 测试桌宠提醒", click: () => pet && pet.previewReminder("alarm") },
+        { label: "📂 选择本地素材目录…", click: () => pet && pet.selectAssetsDir(win) },
+        { label: "🔄 恢复桌宠默认位置", click: () => pet && pet.resetPosition() },
+        { label: "⚙️ 桌宠设置…", click: () => { toggleWidget(true); if (win && !win.isDestroyed()) win.webContents.send("widget:command", "pet-settings"); } },
+      ],
+    },
+    {
       label: "🎨 壁纸引擎",
       submenu: [
         { label: "🎲 一键切换随机 4K 壁纸  (Alt+Shift+P)", click: () => wpEngine && wpEngine.randomWallpaper("all").catch(() => {}) },
@@ -1834,6 +1877,39 @@ function registerIpc() {
     if (daysWin && !daysWin.isDestroyed() && e.sender !== daysWin.webContents) daysWin.webContents.send("widget:storage-maybe-changed");
     return true;
   });
+
+  // Lulu Pet IPC (strict sender allowlists: fromWidget vs fromPet)
+  const fromPet = (e) => Boolean(pet && pet.win && !pet.win.isDestroyed() && e.sender === pet.win.webContents);
+  ipcMain.handle("pet:getSettings", (e) => (fromWidget(e) && pet ? pet.getSettingsPayload() : null));
+  ipcMain.handle("pet:updateSettings", (e, patch) => (fromWidget(e) && pet ? pet.updateSettings(patch) : null));
+  ipcMain.handle("pet:selectAssets", (e) => (fromWidget(e) && pet ? pet.selectAssetsDir(win) : null));
+  ipcMain.handle("pet:reloadAssets", (e) => (fromWidget(e) && pet ? pet.reloadAssets() : null));
+  ipcMain.handle("pet:show", (e) => (fromWidget(e) && pet ? pet.show() : null));
+  ipcMain.handle("pet:hide", (e) => (fromWidget(e) && pet ? pet.hide(false) : null));
+  ipcMain.handle("pet:remind", (e, payload) => (fromWidget(e) && pet ? pet.remind(payload) : { ok: false, delivered: "fallback", reason: "unavailable" }));
+  ipcMain.handle("pet:action", (e, payload) => (fromWidget(e) && pet ? pet.handleUserAction(payload) : { ok: false }));
+  ipcMain.handle("pet:preview", (e, kind) => (fromWidget(e) && pet ? pet.previewReminder(kind) : { ok: false }));
+  ipcMain.handle("pet:resetPosition", (e) => (fromWidget(e) && pet ? pet.resetPosition() : null));
+  ipcMain.handle("pet:resetDefaults", (e) => (fromWidget(e) && pet ? pet.resetDefaults() : null));
+  ipcMain.handle("pet:syncAgenda", (e, agenda) => (fromWidget(e) && pet ? pet.syncAgenda(agenda) : false));
+  ipcMain.handle("pet:syncTheme", (e, themeInfo) => { if (fromWidget(e) && pet) pet.syncTheme(themeInfo); return true; });
+  ipcMain.handle("pet:celebrate", (e, payload) => (fromWidget(e) && pet ? pet.celebrate(payload) : false));
+  ipcMain.handle("pet:toggleFocus", (e, minutes) => (fromWidget(e) && pet ? pet.toggleFocus(minutes) : { ok: false }));
+
+  // Internal pet renderer channels (ONLY accessible from local pet window)
+  ipcMain.handle("pet:renderer-ready", (e) => (fromPet(e) ? pet.handleRendererReady() : null));
+  ipcMain.handle("pet:ack", (e, reminderId) => (fromPet(e) ? pet.handleAck(String(reminderId || "")) : { ok: false }));
+  ipcMain.handle("pet:load-clip", (e, clipId) => (fromPet(e) ? pet.readClip(String(clipId || "")) : { ok: false }));
+  ipcMain.on("pet:set-ignore-mouse", (e, ignore) => { if (fromPet(e)) pet.setIgnoreMouse(Boolean(ignore)); });
+  ipcMain.on("pet:drag-move", (e, dx, dy) => { if (fromPet(e)) pet.dragMove(dx, dy); });
+  ipcMain.handle("pet:drag-end", (e) => (fromPet(e) ? pet.dragEnd() : null));
+  ipcMain.on("pet:open-menu", (e) => { if (fromPet(e)) pet.showContextMenu(); });
+  ipcMain.handle("pet:user-action", (e, payload) => (fromPet(e) ? pet.handleUserAction(payload) : { ok: false }));
+  ipcMain.handle("pet:request-agenda", (e) => {
+    if (!fromPet(e)) return false;
+    if (win && !win.isDestroyed()) win.webContents.send("pet:request-agenda");
+    return true;
+  });
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -1903,7 +1979,45 @@ if (!gotLock) {
       },
       onNotice: (t, b) => showSystemNotice(t, b),
     });
+    pet = new PetManager(app.getPath("userData"), {
+      electron: { BrowserWindow, screen, Menu, dialog },
+      onStateChange: (st) => {
+        if (win && !win.isDestroyed()) win.webContents.send("pet:state", st);
+        if (alarmsWin && !alarmsWin.isDestroyed()) alarmsWin.webContents.send("pet:state", st);
+        if (daysWin && !daysWin.isDestroyed()) daysWin.webContents.send("pet:state", st);
+        buildTrayMenu();
+      },
+      onAction: (act) => {
+        if (act && act.action === "open-url" && /^https?:\/\//i.test(String(act.url || ""))) {
+          shell.openExternal(String(act.url));
+          return;
+        }
+        if (win && !win.isDestroyed()) win.webContents.send("pet:action", act);
+      },
+      onFallbackAlarm: (payload) => openAlarmRingPopup(payload),
+      onFallbackNotice: (title, body) => showSystemNotice(title, body),
+      onOpenCalendar: (cmd = {}) => {
+        toggleDaysWidget(true);
+        const sendCmd = () => {
+          if (daysWin && !daysWin.isDestroyed()) daysWin.webContents.send("days:command", cmd);
+        };
+        if (daysWin && !daysWin.isDestroyed() && !daysWin.webContents.isLoading()) {
+          setTimeout(sendCmd, 80);
+        } else if (daysWin && !daysWin.isDestroyed()) {
+          daysWin.webContents.once("did-finish-load", () => setTimeout(sendCmd, 120));
+        }
+      },
+      onOpenAlarms: () => openAlarmsStudio(),
+      onOpenSettings: () => {
+        toggleWidget(true);
+        if (win && !win.isDestroyed()) win.webContents.send("widget:command", "pet-settings");
+      },
+      onRequestAgenda: () => {
+        if (win && !win.isDestroyed()) win.webContents.send("pet:request-agenda");
+      },
+    });
     createTray();
+    pet.boot();
     wpEngine.restoreOnBoot();
     startMousePoll();
     applyAutoStart();
@@ -1919,6 +2033,7 @@ if (!gotLock) {
       globalShortcut.register("Alt+Shift+G", () => { openScratchPopup(); });
       globalShortcut.register("Alt+Shift+A", () => { openAlarmsStudio(); });
       globalShortcut.register("Alt+Shift+P", () => { wpEngine && wpEngine.randomWallpaper("all").catch(() => {}); });
+      globalShortcut.register("Alt+Shift+L", () => { pet && pet.toggle(); });
     } catch {}
 
     const clampDaysToDisplays = () => {
@@ -1930,9 +2045,9 @@ if (!gotLock) {
       sendDaysState();
     };
     syncDisplayInfo();
-    screen.on("display-metrics-changed", () => { syncDisplayInfo(); applyLayout(); clampDaysToDisplays(); buildTrayMenu(); });
+    screen.on("display-metrics-changed", () => { syncDisplayInfo(); applyLayout(); clampDaysToDisplays(); if (pet) pet.clampToDisplays(); buildTrayMenu(); });
     screen.on("display-added", () => { syncDisplayInfo(); buildTrayMenu(); sendState(); });
-    screen.on("display-removed", () => { syncDisplayInfo(); applyLayout(); clampDaysToDisplays(); buildTrayMenu(); sendState(); });
+    screen.on("display-removed", () => { syncDisplayInfo(); applyLayout(); clampDaysToDisplays(); if (pet) pet.clampToDisplays(); buildTrayMenu(); sendState(); });
   });
 
   app.on("before-quit", () => {
@@ -1944,6 +2059,7 @@ if (!gotLock) {
     clearInterval(animTimer);
     globalShortcut.unregisterAll();
     shutdownDeskHelper();
+    if (pet) pet.destroy();
     if (wpEngine) wpEngine.destroy();
     if (activity) activity.stop();
     if (hw) hw.stop();

@@ -97,6 +97,16 @@
     const count = alarms.filter((a) => !a.strong).length;
     $("almAllPopup").hidden = !count;
     $("almAllPopup").textContent = `全部改为右下角弹窗（${count}）`;
+    const nonPetCount = alarms.filter((a) => a.remindMode !== "pet").length;
+    const petCount = alarms.filter((a) => a.remindMode === "pet").length;
+    if ($("almAllPet")) {
+      $("almAllPet").hidden = !IS_DESKTOP || !nonPetCount;
+      $("almAllPet").textContent = `🐾 一键切桌宠（${nonPetCount}）`;
+    }
+    if ($("almRestoreMode")) {
+      $("almRestoreMode").hidden = !IS_DESKTOP || !petCount;
+      $("almRestoreMode").textContent = `↩ 恢复原提醒（${petCount}）`;
+    }
 
     let list = alarms.map((a) => {
       const nextDt = E.getNextTrigger(a, now);
@@ -143,7 +153,7 @@
             ${a.note ? `<div class="alm-note">${esc(a.note)}</div>` : ""}
             <div class="alm-tags">
               <span class="alm-tag">${icon("repeat", "🔁")} ${esc(E.repeatSummary(a))}</span>
-              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.strong ? `${icon("bell", "🔔")} 右下角弹窗` : `${icon("chat", "💬")} 系统通知`}</span>
+              <span class="alm-tag ${a.strong ? "is-strong" : ""}">${a.remindMode === "pet" ? `🐾 噜噜桌宠` : a.strong ? `${icon("bell", "🔔")} 右下角弹窗` : `${icon("chat", "💬")} 系统通知`}</span>
               <span class="alm-tag">${esc(soundLbl)}</span>
               ${a.aheadMin > 0 ? `<span class="alm-tag">${icon("timer", "⏳")} 提前${a.aheadMin}分</span>` : ""}
               ${a.catchUp ? `<span class="alm-tag">${icon("shield", "🛡")} 漏响补提</span>` : ""}
@@ -210,7 +220,7 @@
     f.elements.repeat.value = a.repeat;
     f.elements.monthDay.value = String(a.monthDay);
     f.elements.onceDate.value = a.onceDate;
-    f.elements.strong.value = a.strong ? "1" : "0";
+    if (f.elements.remindMode) f.elements.remindMode.value = a.remindMode || (a.strong ? "popup" : "system");
     f.elements.sound.value = a.sound;
     f.elements.aheadMin.value = String(a.aheadMin);
     f.elements.catchUp.checked = a.catchUp;
@@ -230,6 +240,22 @@
 
   function triggerPreviewRing(alarm) {
     const target = alarm || alarms[0] || E.normalizeAlarm(E.TEMPLATES[0]);
+    if (target.remindMode === "pet" && IS_DESKTOP && typeof DW.petRemind === "function") {
+      DW.petRemind({
+        type: "alarm",
+        stage: "preview",
+        taskId: "",
+        title: target.title,
+        note: target.note,
+        icon: target.icon,
+        time: target.time,
+        sound: target.sound,
+        url: target.url,
+        label: "预览测试响铃",
+        strong: true,
+      }).catch(() => {});
+      return;
+    }
     if (!target.strong) {
       const title = `测试提醒：${target.title}`;
       const body = target.note || target.time;
@@ -264,8 +290,29 @@
     $("almAllPopup").addEventListener("click", () => {
       const list = E.loadAlarms();
       if (!list.some((a) => !a.strong)) return;
-      E.saveAlarms(list.map((a) => ({ ...a, strong: true })));
+      E.saveAlarms(list.map((a) => ({ ...a, strong: true, remindMode: a.remindMode === "pet" ? "pet" : "popup" })));
       toast("已全部切换为右下角弹窗，提前提醒也会弹窗");
+    });
+    $("almAllPet")?.addEventListener("click", () => {
+      const list = E.loadAlarms();
+      if (!list.some((a) => a.remindMode !== "pet")) return;
+      E.saveAlarms(list.map((a) => (a.remindMode === "pet" ? a : {
+        ...a,
+        prevRemindMode: a.remindMode || (a.strong ? "popup" : "system"),
+        remindMode: "pet",
+        strong: true,
+      })));
+      toast("🐾 已全部切换为噜噜桌宠提醒（已保存原提醒方式，可一键恢复）");
+    });
+    $("almRestoreMode")?.addEventListener("click", () => {
+      const list = E.loadAlarms();
+      if (!list.some((a) => a.remindMode === "pet")) return;
+      E.saveAlarms(list.map((a) => {
+        if (a.remindMode !== "pet") return a;
+        const prev = ["popup", "system"].includes(a.prevRemindMode) ? a.prevRemindMode : "popup";
+        return { ...a, remindMode: prev, strong: prev !== "system" };
+      }));
+      toast("↩ 已全部恢复为原提醒方式");
     });
     $("almTestBtn").addEventListener("click", () => triggerPreviewRing(alarms.find((a) => a.enabled) || alarms[0]));
     $("almCloseBtn").addEventListener("click", closeModal);
@@ -317,6 +364,7 @@
         toast("此闹钟已在其他窗口删除，未保存");
         return;
       }
+      const rMode = String(fd.get("remindMode") || "popup");
       const item = E.normalizeAlarm({
         id: id || `alm-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
         icon: fd.get("icon"),
@@ -326,7 +374,9 @@
         weekdays: selectedWeekdays,
         monthDay: Number(fd.get("monthDay")) || 28,
         onceDate: fd.get("onceDate"),
-        strong: fd.get("strong") === "1",
+        remindMode: rMode,
+        prevRemindMode: existing ? (existing.prevRemindMode || "") : "",
+        strong: rMode !== "system",
         sound: fd.get("sound"),
         aheadMin: Number(fd.get("aheadMin")) || 0,
         catchUp: Boolean(fd.get("catchUp")),
@@ -365,6 +415,9 @@
       if (act === "ring") triggerPreviewRing(item);
       if (act === "done") {
         E.markDone(id);
+        if (IS_DESKTOP && typeof DW.petCelebrate === "function") {
+          DW.petCelebrate({ text: `完成「${item.title}」` }).catch(() => {});
+        }
         renderList();
         toast(`✓ 已打卡完成今日「${item.title}」`);
       }

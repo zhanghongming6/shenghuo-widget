@@ -1,8 +1,8 @@
 {
   "name": "shenghuo-widget",
   "productName": "生活晴雨表挂件",
-  "version": "1.4.4",
-  "description": "生活晴雨表 · 桌面挂件：油价 / 金价 / 股市 / 基金 / 摸鱼日历 / 硬件监控",
+  "version": "1.5.0",
+  "description": "生活晴雨表 · 桌面挂件：油价 / 金价 / 股市 / 基金 / 摸鱼日历 / 噜噜桌宠 / 硬件监控",
   "main": "main.js",
   "author": "生活晴雨表",
   "license": "UNLICENSED",
@@ -34,6 +34,7 @@
       "activity.js",
       "wallpaper.js",
       "offline.html",
+      "pet/**/*",
       "assets/**/*",
       "node_modules/systeminformation/**/*"
     ],

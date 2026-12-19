@@ -3,7 +3,7 @@
 **文档名称：** `LULU_PET_DEVELOPMENT_PLAN.md`  
 **目标版本：** v1.5.0  
 **使用场景：** 个人非商业使用  
-**当前状态：** 开发中（v1.5.0）  
+**当前状态：** 已完成并验收（v1.5.0）  
 **文档位置：** `shenghuo-widget/docs/LULU_PET_DEVELOPMENT_PLAN.md`
 
 ---

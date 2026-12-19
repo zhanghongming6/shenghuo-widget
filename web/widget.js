@@ -135,6 +135,7 @@
     panelOpen: false,
     view: "detail",
     desk: null,
+    petState: null,
     lastOk: 0,
     updateInfo: null,
     updateState: null,
@@ -952,7 +953,7 @@
   const V = (t, cls = "") => `<b class="v ${cls}">${esc(t)}</b>`;
   const D = (t, cls = "") => `<span class="d ${cls}">${esc(t)}</span>`;
   const SEP = '<span class="sep"></span>';
-  const moduleIcon = (id, original) => `<svg class="ui-glyph" style="display:none" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#${id}"/></svg><span class="ui-original">${original}</span>`;
+  const moduleIcon = (id, original) => `<svg class="ui-glyph" style="display:none" aria-hidden="true"><use href="ui-v2/icons.svg?v=22#${id}"/></svg><span class="ui-original">${original}</span>`;
 
   function chipAlertState(id) {
     const hw = S.hw;
@@ -1194,7 +1195,7 @@
   }
 
   function card(id, title, sub, go, body) {
-    const heading = title.replace(/^(\S+) /, `<span class="ui-old-icon">$1</span><svg class="ui-line-icon" style="display:none" width="16" height="16" aria-hidden="true"><use href="ui-v2/icons.svg?v=21#${id}"/></svg>`);
+    const heading = title.replace(/^(\S+) /, `<span class="ui-old-icon">$1</span><svg class="ui-line-icon" style="display:none" width="16" height="16" aria-hidden="true"><use href="ui-v2/icons.svg?v=22#${id}"/></svg>`);
     return `<div class="card-h"><div class="card-t">${heading}${sub ? `<span class="card-sub">${sub}</span>` : ""}</div>${go ? `<button class="card-go" data-go="${go}" type="button">完整版 ↗</button>` : ""}</div>${body}`;
   }
 
@@ -1719,7 +1720,8 @@
         </div>
         <div>
           ${IS_DESKTOP ? `<div class="set-sec" id="wgUpdateSection" style="margin-bottom:10px">${renderUpdateSectionInner()}</div>` : ""}
-          <div class="set-sec">
+          ${window.PetSettingsBridge ? window.PetSettingsBridge.renderSection(S.petState, { moduleIcon }) : ""}
+          <div class="set-sec" style="margin-top:10px">
             <h4>${moduleIcon("bell", "🔔")} 智能告警与活动提醒</h4>
             ${IS_DESKTOP ? `
             <div class="set-row"><span class="lbl">记录最近活动 <span class="hint">纯本机存7天</span></span>${sw("activityEnabled", d.activityEnabled !== false)}</div>
@@ -1820,6 +1822,9 @@
     const animOn = IS_DESKTOP ? (S.desk?.cfg?.autoHideAnim !== false) : (cfg.autoHideAnim !== false);
     root.classList.toggle("no-anim", !animOn);
     syncWindowBg();
+    if (IS_DESKTOP && typeof DW.petSyncTheme === "function") {
+      DW.petSyncTheme({ theme, accent: cfg.accent, uiVersion: document.documentElement.dataset.uiVersion || "modern" }).catch(() => {});
+    }
   }
 
   function setCfg(patch, rerenderSettings = false) {
@@ -1859,7 +1864,13 @@
 
   function bindSettings() {
     const view = $("wgSettingsView");
+    const petOpts = {
+      toast,
+      rerender: () => renderSettings(true),
+      onStateUpdate: (st) => { if (st) S.petState = st; },
+    };
     view.addEventListener("click", (e) => {
+      if (window.PetSettingsBridge?.handleSettingsInteraction(e, petOpts)) return;
       const segBtn = e.target.closest(".seg button");
       if (segBtn) {
         const key = segBtn.parentElement.dataset.seg;
@@ -2030,6 +2041,7 @@
     });
 
     view.addEventListener("input", (e) => {
+      if (window.PetSettingsBridge?.handleSettingsInteraction(e, petOpts)) return;
       const tcPick = e.target.closest("[data-wg-tcolor-pick]");
       if (tcPick) {
         setCfg({ textColor: tcPick.value });
@@ -2049,6 +2061,7 @@
     });
 
     view.addEventListener("change", async (e) => {
+      if (window.PetSettingsBridge?.handleSettingsInteraction(e, petOpts)) return;
       const t = e.target;
       if (t.dataset.wgBgFile) {
         if (t.files && t.files[0]) {
@@ -2348,6 +2361,39 @@
         refreshAlarmBtnTip();
         window.AlarmEngine.tick(({ alarm, stage, label }) => {
           const ahead = stage === "ahead";
+          const pCfg = S.petState?.cfg || {};
+          const wantPet = Boolean(
+            IS_DESKTOP &&
+            typeof DW.petRemind === "function" &&
+            pCfg.enabled &&
+            (alarm.remindMode === "pet" || (pCfg.alarmRemindMode === "pet" && alarm.remindMode !== "system"))
+          );
+          if (wantPet) {
+            if (ahead && pCfg.aheadRemind === false) return;
+            DW.petRemind({
+              type: "alarm",
+              stage,
+              taskId: ahead ? "" : alarm.id,
+              title: alarm.title,
+              note: alarm.note,
+              icon: alarm.icon,
+              time: alarm.time,
+              sound: ahead ? "mute" : alarm.sound,
+              url: alarm.url,
+              label: ahead ? `提前提醒 · ${label}` : label,
+              strong: alarm.strong !== false,
+              autoCloseSec: ahead ? 15 : 0,
+            }).catch(() => {
+              if (alarm.strong && typeof DW.ringAlarm === "function") {
+                DW.ringAlarm({
+                  id: ahead ? "" : alarm.id, title: alarm.title, note: alarm.note, icon: alarm.icon,
+                  time: alarm.time, sound: ahead ? "mute" : alarm.sound, url: alarm.url, stage,
+                  label: ahead ? `提前提醒 · ${label}` : label,
+                });
+              }
+            });
+            return;
+          }
           if (alarm.strong && IS_DESKTOP && typeof DW.ringAlarm === "function") {
             // Older shells forward label but not stage. Never grant an early notice a real alarm ID.
             DW.ringAlarm({
@@ -2368,8 +2414,8 @@
       };
       setTimeout(runAlarmTick, 3500);
       setInterval(runAlarmTick, 10000);
-      window.addEventListener("alarms:changed", refreshAlarmBtnTip);
-      window.addEventListener("storage", (e) => { if (e.key === window.AlarmEngine.ALARMS_KEY) refreshAlarmBtnTip(); });
+      window.addEventListener("alarms:changed", () => { refreshAlarmBtnTip(); syncPetAgenda(); });
+      window.addEventListener("storage", (e) => { if (e.key === window.AlarmEngine.ALARMS_KEY || e.key === "life_hub_alarms_runtime_v1") { refreshAlarmBtnTip(); syncPetAgenda(); } });
     }
     $("wgCardView")?.addEventListener("click", (e) => {
       const dot = e.target.closest("[data-card-idx]");
@@ -2552,12 +2598,39 @@
     window.addEventListener("storage", (e) => {
       if (e.key === WORK_KEY) work = { ...DEFAULT_WORK, ...(loadJSON(WORK_KEY, {}) || {}) };
       if (e.key === WATCH_KEY) { watchlist = loadJSON(WATCH_KEY, []) || []; load("funds", true); }
-      if (e.key === DAYS_KEY) { daysEvents = loadDaysEvents(); if (S.panelOpen && S.view === "detail") renderDetail(); }
+      if (e.key === DAYS_KEY) { daysEvents = loadDaysEvents(); syncPetAgenda(); if (S.panelOpen && S.view === "detail") renderDetail(); }
       if (e.key === CFG_KEY || e.key === BG_LOCAL_KEY) { cfg = loadCfg(); applyLook(); }
       renderChips();
     });
+    window.addEventListener("daysmatter:changed", () => { daysEvents = loadDaysEvents(); syncPetAgenda(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) pollData(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.panelOpen) togglePanel(false); });
+  }
+
+  function syncPetAgenda() {
+    if (!IS_DESKTOP || !window.PetSettingsBridge || typeof DW.petSyncAgenda !== "function") return;
+    const agenda = window.PetSettingsBridge.buildTodayAgenda();
+    DW.petSyncAgenda(agenda).catch(() => {});
+  }
+
+  function runPetBackgroundChecks() {
+    if (!IS_DESKTOP || !window.PetSettingsBridge) return;
+    window.PetSettingsBridge.checkCalendarReminders(S.petState, {
+      onFallbackNotice: (t, b) => sendNotice(`dm-bg-${t}`, t, b, 60000),
+    });
+    const nextHols = upcomingHolidays(cfg.holidayMode === "statutory");
+    let nextHoliday = null;
+    if (nextHols.length) {
+      const now0 = new Date();
+      const t0 = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate()).getTime();
+      nextHoliday = { name: nextHols[0].name, days: Math.round((nextHols[0].t - t0) / 86400000) };
+    }
+    window.PetSettingsBridge.tickLifeLinkage(S.petState, {
+      work,
+      weather: S.weather,
+      activity: S.activity,
+      nextHoliday,
+    });
   }
 
   function bindDesktop() {
@@ -2622,12 +2695,56 @@
         togglePanel(true, "settings");
         setTimeout(() => $("wgUpdateSection")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
       }
+      if (cmd === "pet-settings") {
+        togglePanel(true, "settings");
+        setTimeout(() => $("wgPetSection")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+      }
     });
+    if (typeof DW.petGetSettings === "function") {
+      DW.petGetSettings().then((st) => {
+        S.petState = st;
+        syncPetAgenda();
+        DW.petSyncTheme?.({ theme: cfg.theme, accent: cfg.accent, uiVersion: document.documentElement.dataset.uiVersion || "modern" }).catch(() => {});
+        if (S.panelOpen && S.view === "settings") renderSettings();
+      }).catch(() => {});
+      DW.onPetState?.((st) => {
+        S.petState = st;
+        if (S.panelOpen && S.view === "settings") renderSettings();
+      });
+      DW.onPetRequestAgenda?.(() => syncPetAgenda());
+      DW.onPetAction?.((act) => {
+        if (!act || typeof act !== "object") return;
+        if (act.action === "done" && act.type === "alarm" && act.taskId && window.AlarmEngine) {
+          window.AlarmEngine.markDone(act.taskId);
+          syncPetAgenda();
+          const ag = window.PetSettingsBridge?.buildTodayAgenda();
+          DW.petCelebrate?.({ text: "闹钟打卡完成！", allDone: Boolean(ag && ag.totalCount === 0) }).catch(() => {});
+          return;
+        }
+        if (act.action === "snooze" && act.type === "alarm" && act.taskId && window.AlarmEngine) {
+          const alm = window.AlarmEngine.loadAlarms().find((a) => a.id === act.taskId);
+          if (alm) window.AlarmEngine.snooze(alm, Number(act.minutes) || 10);
+          syncPetAgenda();
+          return;
+        }
+        if (act.action === "done" && act.type === "calendar" && act.taskId && window.PetSettingsBridge) {
+          const res = window.PetSettingsBridge.completeCalendarEvent(act.taskId);
+          if (res?.ok) {
+            daysEvents = loadDaysEvents();
+            syncPetAgenda();
+            renderChips();
+            renderCardView();
+            DW.petCelebrate?.({ text: `完成「${res.title}」`, allDone: Boolean(res.allDone) }).catch(() => {});
+          }
+        }
+      });
+    }
     DW.onStorageMaybeChanged(() => {
       cfg = loadCfg();
       work = { ...DEFAULT_WORK, ...(loadJSON(WORK_KEY, {}) || {}) };
       watchlist = loadJSON(WATCH_KEY, []) || [];
       daysEvents = loadDaysEvents();
+      syncPetAgenda();
       applyLook();
       load("funds", true);
       renderChips();
@@ -2682,7 +2799,7 @@
       renderCardView();
       if (S.panelOpen && S.view === "detail") renderDetail();
     }, 1000);
-    setInterval(() => { pollData(false); checkDaysMatterAlerts(); }, 10e3);
+    setInterval(() => { pollData(false); checkDaysMatterAlerts(); runPetBackgroundChecks(); }, 10e3);
     if (location.hash === "#settings") togglePanel(true, "settings");
     else if (location.hash === "#detail") togglePanel(true, "detail");
   }
