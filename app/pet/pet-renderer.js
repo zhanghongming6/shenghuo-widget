@@ -24,6 +24,7 @@
     fidget: 2,
     run: 2,
     idle: 1,
+    quiet: 1,
     sleep: 0,
   };
 
@@ -42,6 +43,7 @@
     cfg: {
       size: "md",
       opacity: 0.94,
+      standbyMode: "quiet",
       autoSleep: true,
       allowInteract: true,
       randomWalk: false,
@@ -267,13 +269,15 @@
     const cx = (w / s) / 2;
     const cy = (h / s) * 0.58;
 
-    const bob = action === "happy"
-      ? -Math.abs(Math.sin(tick * 0.7)) * 7
-      : action === "run"
-        ? -Math.abs(Math.sin(tick * 0.85)) * 4
-        : action === "sleep"
-          ? Math.sin(tick * 0.25) * 1.2
-          : Math.sin(tick * 0.35) * 1.8;
+    const bob = action === "quiet"
+      ? 0
+      : action === "happy"
+        ? -Math.abs(Math.sin(tick * 0.7)) * 7
+        : action === "run"
+          ? -Math.abs(Math.sin(tick * 0.85)) * 4
+          : action === "sleep"
+            ? Math.sin(tick * 0.25) * 1.2
+            : Math.sin(tick * 0.35) * 1.8;
 
     // Ground shadow
     ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
@@ -431,11 +435,16 @@
     S.drawnFrames++;
   }
 
+  function restingState() {
+    return S.cfg.standbyMode === "active" ? "idle" : "quiet";
+  }
+
   function actionForState(st) {
     if (st === "formal_remind" || st === "ahead_remind") return "wave";
     if (st === "happy") return "happy";
     if (st === "react") return "react";
     if (st === "sleep") return "sleep";
+    if (st === "quiet") return "quiet";
     if (st === "fidget") return "fidget";
     if (st === "run") return "run";
     return "idle";
@@ -514,7 +523,7 @@
         S.curFrameIdx++;
         if (S.curFrameIdx >= cached.meta.frames) {
           if (mode === "once" && S.state !== "formal_remind" && S.state !== "ahead_remind") {
-            setState("idle", { force: true });
+            setState(restingState(), { force: true });
             return;
           }
           S.curFrameIdx = 0;
@@ -525,7 +534,11 @@
       return;
     }
 
-    // Built-in placeholder cadence (strictly <= 12 FPS; calm & low CPU)
+    // Built-in placeholder cadence (strictly <= 12 FPS; quiet standby is completely still)
+    if (mode === "still" || act === "quiet") {
+      drawCurrentFrame();
+      return;
+    }
     const stepMs = act === "sleep" ? 280 : act === "idle" ? 180 : 100;
     S.frameTimer = setTimeout(() => {
       S.curFrameIdx = (S.curFrameIdx + 1) % 240;
@@ -543,7 +556,7 @@
     if (!force && S.state === "formal_remind" && nextState !== "formal_remind") {
       return false; // Formal reminder cannot be interrupted by random animations
     }
-    if (!force && nextP < curP && S.state !== "idle" && S.state !== "sleep") {
+    if (!force && nextP < curP && S.state !== "idle" && S.state !== "quiet" && S.state !== "sleep") {
       return false;
     }
 
@@ -562,7 +575,7 @@
     if (durationMs > 0) {
       S.returnTimer = setTimeout(() => {
         if (S.state === nextState && !S.activeReminder) {
-          setState("idle", { force: true });
+          setState(restingState(), { force: true });
         }
       }, durationMs);
     }
@@ -571,7 +584,7 @@
 
   function touchInteraction() {
     S.lastInteractAt = Date.now();
-    if (S.state === "sleep") setState("idle", { force: true });
+    if (S.state === "sleep") setState(restingState(), { force: true });
   }
 
   function showToast(text, ms = 2600) {
@@ -605,7 +618,7 @@
     bubbleEl.innerHTML = "";
     bubbleEl.className = "pet-bubble";
     if (S.state === "formal_remind" || S.state === "ahead_remind") {
-      setState("idle", { force: true });
+      setState(restingState(), { force: true });
     }
     setIgnoreMouse(true);
   }
@@ -938,8 +951,8 @@
         focusPillEl.hidden = true;
       }
 
-      // Auto sleep after 3 min idle
-      if (S.cfg.autoSleep && !S.activeReminder && !S.agendaOpen && S.state === "idle") {
+      // Auto sleep after 3 min idle (only in active mode; quiet standby is already still & resting)
+      if (S.cfg.autoSleep && S.cfg.standbyMode === "active" && !S.activeReminder && !S.agendaOpen && S.state === "idle") {
         if (Date.now() - S.lastInteractAt >= IDLE_SLEEP_MS) {
           setState("sleep");
         }
@@ -950,7 +963,7 @@
     clearInterval(S.walkTimer);
     S.walkTimer = setInterval(() => {
       if (!S.cfg.randomWalk || S.activeReminder || S.agendaOpen || S.dragging || S.state === "sleep") return;
-      if (S.state !== "idle") return;
+      if (S.state !== "idle" && S.state !== "quiet") return;
       if (Math.random() < 0.35) {
         S.walkDir = Math.random() < 0.5 ? -1 : 1;
         setState("run", { durationMs: 2600 });
@@ -979,10 +992,14 @@
   // ---------------------------------------------------------------------------
   function applySettingsPayload(payload) {
     if (!payload) return;
+    const prevStandby = S.cfg.standbyMode;
     if (payload.cfg) S.cfg = { ...S.cfg, ...payload.cfg };
     if (payload.assets) S.assets = payload.assets;
     S.focusEndsAt = Number(payload.focusEndsAt || 0);
     applyLook();
+    if (prevStandby !== S.cfg.standbyMode && !S.activeReminder && ["idle", "quiet", "sleep"].includes(S.state)) {
+      setState(restingState(), { force: true });
+    }
   }
 
   B.onInit((data) => {
@@ -990,7 +1007,7 @@
     if (data?.settings) applySettingsPayload(data.settings);
     if (data?.agenda) S.agenda = data.agenda;
     if (data?.theme) applyTheme(data.theme);
-    setState("idle", { force: true });
+    setState(restingState(), { force: true });
     startLifecycleTimers();
   });
 
@@ -1058,11 +1075,11 @@
     if (initData?.settings) applySettingsPayload(initData.settings);
     if (initData?.agenda) S.agenda = initData.agenda;
     if (initData?.theme) applyTheme(initData.theme);
-    setState("idle", { force: true });
+    setState(restingState(), { force: true });
     startLifecycleTimers();
   }).catch(() => {
     applyLook();
-    setState("idle", { force: true });
+    setState(restingState(), { force: true });
     startLifecycleTimers();
   });
 })();

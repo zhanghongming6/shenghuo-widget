@@ -573,6 +573,7 @@
         </div>` : ""}
 
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">行为设置</div>
+        <div class="set-row"><span class="lbl">待机状态 <span class="hint">安静待机仅互动/提醒时活动</span></span>${seg("standbyMode", [["quiet", "安静待机"], ["active", "活跃常动"]], c.standbyMode || "quiet")}</div>
         <div class="pet-sw-grid">
           <div class="set-row"><span class="lbl">全屏隐藏</span>${sw("autoHideFullscreen", c.autoHideFullscreen !== false)}</div>
           <div class="set-row"><span class="lbl">自动睡眠</span>${sw("autoSleep", c.autoSleep !== false)}</div>

@@ -76,17 +76,48 @@ function run() {
     assert.strictEqual(saved.lifeOffWork, true);
     assert.strictEqual(saved.character, "lumei");
 
-    // Invalid character falls back safely to lulu
+    // Invalid character & standbyMode fall back safely
     assert.strictEqual(sanitizePetCfg({ character: "unknown" }).character, "lulu");
+    assert.strictEqual(DEFAULT_PET_CFG.standbyMode, "quiet");
+    assert.strictEqual(sanitizePetCfg({ standbyMode: "bogus" }).standbyMode, "quiet");
+    assert.strictEqual(sanitizePetCfg({ standbyMode: "active" }).standbyMode, "active");
 
     // Reload preserves settings & switches active catalog
+    mgr.updateSettings({ standbyMode: "active" });
     const mgr2 = new PetManager(tmp);
     assert.strictEqual(mgr2.cfg.size, "lg");
     assert.strictEqual(mgr2.cfg.opacity, 0.85);
     assert.strictEqual(mgr2.cfg.lifeOffWork, true);
     assert.strictEqual(mgr2.cfg.character, "lumei");
+    assert.strictEqual(mgr2.cfg.standbyMode, "active");
     assert.strictEqual(mgr2.getSettingsPayload().assets.character, "lumei");
     assert.strictEqual(DEFAULT_PET_CFG.randomWalk, false);
+
+    // 5. Desktop guard (anti-Win+D disappear) transitions
+    const guardLog = [];
+    const fakeWin = {
+      isDestroyed: () => false,
+      isVisible: () => true,
+      setAlwaysOnTop: () => {},
+      hide: () => {},
+      showInactive: () => {},
+      close: () => {},
+      destroy: () => {},
+      webContents: { send: () => {} },
+    };
+    const mgr3 = new PetManager(tmp, {
+      onDesktopGuard: (_w, mode) => guardLog.push(mode),
+    });
+    mgr3.win = fakeWin;
+    mgr3.cfg.alwaysOnTop = false;
+    mgr3.applyWindowFlags();
+    assert.strictEqual(guardLog[guardLog.length - 1], "pin");
+    mgr3.cfg.alwaysOnTop = true;
+    mgr3.applyWindowFlags();
+    assert.strictEqual(guardLog[guardLog.length - 1], "toolwin");
+    mgr3.hide(false);
+    assert.strictEqual(guardLog[guardLog.length - 1], "unpin");
+    mgr3.destroy();
 
     mgr.destroy();
     mgr2.destroy();

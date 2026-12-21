@@ -1,11 +1,11 @@
 {
-    "version":  "1.5.2",
-    "releasedAt":  "2026-12-19T06:08:44.8489799Z",
-    "notes":  "新增「噜妹（蕾丝帽）」7 组核心 WebP 动画并与「噜噜（经典）」9 组动作一同内置（共 16 个文件 / 2.84 MB，附原作者 NOTICE.md）：可在「挂件设置 → 桌宠助手 → 外观设置」、系统托盘菜单及桌宠右键菜单随时一键切换「噜噜 / 噜妹」形象。",
-    "setupUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.2.exe",
-    "setupSize":  85118718,
-    "setupSha256":  "246661b1280927428c7e33b9dbeaf7c74ba73d913834ffaee1597b88f43ba806",
-    "portableUrl":  "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.2.exe",
-    "portableSize":  84868221,
-    "portableSha256":  "14dd9287a1d19b8c1618cb4275219e6ce5fc6e7486a21699d2a5ab1683b93b28"
+  "version": "1.5.3",
+  "releasedAt": "2026-12-21T00:44:42.5036403Z",
+  "notes": "1) 升级原生桌面守护程序支持多窗口（日历挂件 + 桌宠），修复按 Win+D 或点击右下角「显示桌面」时噜噜/噜妹自动消失的问题；2) 新增噜噜与噜妹「安静待机 / 活跃常动」待机状态（默认安静待机，平时静立零打扰，仅在互动、提醒、庆祝时生动响应），可在桌宠右键菜单或「挂件设置 → 桌宠助手 → 行为设置」随时切换。",
+  "setupUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.3.exe",
+  "setupSize": 85119937,
+  "setupSha256": "5c3f0c2097f239ea2a7884da795818edc43f78997377938981132b0b5b603f61",
+  "portableUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.3.exe",
+  "portableSize": 84869441,
+  "portableSha256": "1276e06eb659358c64c42a7dc10c6a7a7049ab9d180e6d6f1595db564f5ee815"
 }

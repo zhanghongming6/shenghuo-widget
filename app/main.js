@@ -313,9 +313,14 @@ function applyDesktopWidgetWin32(targetWin, toBottom = true, applyStyle = true) 
 }
 
 function stopDaysDesktopGuard() {
+  const prev = daysGuardHwnd;
   daysGuardHwnd = "";
   if (daysGuardProc && !daysGuardProc.killed) {
-    try { daysGuardProc.stdin && !daysGuardProc.stdin.destroyed && daysGuardProc.stdin.write("UNPIN\n"); } catch {}
+    try {
+      if (daysGuardProc.stdin && !daysGuardProc.stdin.destroyed) {
+        daysGuardProc.stdin.write(prev ? `UNPIN ${prev}\n` : "UNPIN\n");
+      }
+    } catch {}
   }
 }
 
@@ -1993,6 +1998,19 @@ if (!gotLock) {
     });
     pet = new PetManager(app.getPath("userData"), {
       electron: { BrowserWindow, screen, Menu, dialog },
+      onDesktopGuard: (targetWin, mode) => {
+        if (process.platform !== "win32" || !targetWin || targetWin.isDestroyed()) return;
+        const h = hwndOf(targetWin);
+        if (!h) return;
+        if (mode === "pin") {
+          sendDeskHelperCmd(`PIN ${h}`);
+        } else if (mode === "toolwin") {
+          sendDeskHelperCmd(`UNPIN ${h}`);
+          sendDeskHelperCmd(`TOOLWIN ${h}`);
+        } else if (mode === "unpin") {
+          sendDeskHelperCmd(`UNPIN ${h}`);
+        }
+      },
       onStateChange: (st) => {
         if (win && !win.isDestroyed()) win.webContents.send("pet:state", st);
         if (alarmsWin && !alarmsWin.isDestroyed()) alarmsWin.webContents.send("pet:state", st);

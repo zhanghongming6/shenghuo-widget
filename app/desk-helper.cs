@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Diagnostics;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 // Ultra-lightweight native Win32 desktop-widget pin helper (~10 KB, ~14 MB RAM, <90 ms startup)
@@ -57,9 +58,43 @@ public static class DeskHelper {
   const int SW_SHOWNOACTIVATE = 4;
   const uint PM_REMOVE = 0x0001;
 
-  static long gPinnedHwnd = 0;
+  static readonly object gPinLock = new object();
+  static readonly List<long> gPinnedHwnds = new List<long>();
+  static readonly HashSet<long> gElevatedHwnds = new HashSet<long>();
   static volatile bool gRunning = true;
-  static volatile bool gElevatedForShowDesktop = false;
+
+  static void AddPinned(long val) {
+    if (val == 0) return;
+    lock (gPinLock) {
+      if (!gPinnedHwnds.Contains(val)) gPinnedHwnds.Add(val);
+    }
+  }
+
+  static void RemovePinned(long val) {
+    lock (gPinLock) {
+      if (val == 0) {
+        gPinnedHwnds.Clear();
+        gElevatedHwnds.Clear();
+      } else {
+        gPinnedHwnds.Remove(val);
+        gElevatedHwnds.Remove(val);
+      }
+    }
+  }
+
+  static long[] SnapshotPinned() {
+    lock (gPinLock) {
+      return gPinnedHwnds.ToArray();
+    }
+  }
+
+  static bool ContainsHwnd(long[] list, IntPtr h) {
+    long v = h.ToInt64();
+    for (int i = 0; i < list.Length; i++) {
+      if (list[i] == v) return true;
+    }
+    return false;
+  }
 
   static bool IsTopMost(IntPtr h) {
     return (GetWindowLong(h, -20) & 0x00000008) != 0; // WS_EX_TOPMOST
@@ -132,17 +167,17 @@ public static class DeskHelper {
   // Place widget above Raised Desktop (Show Desktop mode on Win11 24H2/26H2) by temporarily entering
   // the TOPMOST band and immediately anchoring right behind the backmost other TOPMOST window
   // (e.g., taskbar / top info bar), matching Rainmeter's PrepareHelperWindow algorithm.
-  static void ElevateAboveRaisedDesktop(IntPtr h, IntPtr desk) {
+  static void ElevateAboveRaisedDesktop(IntPtr h, IntPtr desk, long[] pinnedList) {
     if (!IsTopMost(h)) {
       SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
-    gElevatedForShowDesktop = true;
+    lock (gPinLock) { gElevatedHwnds.Add(h.ToInt64()); }
 
     if (desk != IntPtr.Zero) {
       IntPtr cur = GetWindow(desk, 3); // walk UP from desktop toward top
       int guard = 0;
       while (cur != IntPtr.Zero && guard++ < 500) {
-        if (cur != h && IsTopMost(cur)) {
+        if (cur != h && !ContainsHwnd(pinnedList, cur) && IsTopMost(cur)) {
           // Already anchored directly beneath this backmost topmost window -> no-op
           if (GetWindow(h, 3) == cur) return;
           if (SetWindowPos(h, cur, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW)) {
@@ -156,12 +191,12 @@ public static class DeskHelper {
     SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
   }
 
-  static IntPtr FindLowestRealAppAbove(IntPtr desk, IntPtr target, IntPtr sentinel) {
+  static IntPtr FindLowestRealAppAbove(IntPtr desk, IntPtr target, IntPtr sentinel, long[] pinnedList) {
     if (desk == IntPtr.Zero) return IntPtr.Zero;
     IntPtr cur = GetWindow(desk, 3); // walk UP from desktop toward top
     int guard = 0;
     while (cur != IntPtr.Zero && guard++ < 500) {
-      if (cur != target && cur != sentinel && IsWindowVisible(cur) && !IsIconic(cur) && !IsTopMost(cur) && !IsToolOrNoActivate(cur) && !IsCloaked(cur) && !IsShellChrome(cur)) {
+      if (cur != target && cur != sentinel && !ContainsHwnd(pinnedList, cur) && IsWindowVisible(cur) && !IsIconic(cur) && !IsTopMost(cur) && !IsToolOrNoActivate(cur) && !IsCloaked(cur) && !IsShellChrome(cur)) {
         if (GetWindowTextLength(cur) > 0) {
           RECT r;
           if (GetWindowRect(cur, out r) && (r.R - r.L) >= 120 && (r.B - r.T) >= 80) {
@@ -214,14 +249,14 @@ public static class DeskHelper {
           ApplyToolWinStyle(h);
         } else if (cmd == "PIN" && h != IntPtr.Zero) {
           ApplyToolWinStyle(h);
-          Interlocked.Exchange(ref gPinnedHwnd, val);
+          AddPinned(val);
         } else if (cmd == "UNPIN") {
-          gElevatedForShowDesktop = false;
-          Interlocked.Exchange(ref gPinnedHwnd, 0);
+          RemovePinned(val);
         } else if (cmd == "BOTTOM" && h != IntPtr.Zero) {
           ApplyToolWinStyle(h);
           IntPtr desk = FindDesktopHost();
-          IntPtr lowest = FindLowestRealAppAbove(desk, h, IntPtr.Zero);
+          long[] snap = SnapshotPinned();
+          IntPtr lowest = FindLowestRealAppAbove(desk, h, IntPtr.Zero, snap);
           if (lowest != IntPtr.Zero) SetWindowPos(h, lowest, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
           else SetWindowPos(h, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
@@ -237,7 +272,7 @@ public static class DeskHelper {
       long initHwnd = 0;
       if (long.TryParse(args[1], out initHwnd) && initHwnd != 0) {
         ApplyToolWinStyle(new IntPtr(initHwnd));
-        Interlocked.Exchange(ref gPinnedHwnd, initHwnd);
+        AddPinned(initHwnd);
       }
     }
 
@@ -266,57 +301,61 @@ public static class DeskHelper {
         PumpMessages();
         if ((++tick % 40) == 0 && !ParentAlive(parentPid)) break;
 
-        long raw = Interlocked.Read(ref gPinnedHwnd);
-        if (raw != 0) {
-          IntPtr h = new IntPtr(raw);
-          if (!IsWindow(h)) {
-            gElevatedForShowDesktop = false;
-            Interlocked.Exchange(ref gPinnedHwnd, 0);
-          } else {
+        long[] pinned = SnapshotPinned();
+        if (pinned.Length > 0) {
+          IntPtr desk = FindDesktopHost();
+          bool inShowDesktop = false;
+          if (sentinel != IntPtr.Zero && desk != IntPtr.Zero && IsWindowVisible(desk)) {
+            if (!IsWindowVisible(sentinel)) ShowWindow(sentinel, SW_SHOWNOACTIVATE);
+            inShowDesktop = (FindWindowEx(IntPtr.Zero, desk, "STATIC", sentinelTitle) != IntPtr.Zero)
+              || IsDesktopAbove(sentinel);
+            if (!inShowDesktop) {
+              // Keep sentinel anchored right above desktop (HWND_BOTTOM) when not in Show Desktop
+              IntPtr belowSent = GetWindow(sentinel, 2); // GW_HWNDNEXT
+              if (belowSent != IntPtr.Zero && belowSent != desk && !IsDesktopWin(belowSent)) {
+                SetWindowPos(sentinel, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+              }
+            }
+          }
+
+          IntPtr fg = GetForegroundWindow();
+          for (int i = 0; i < pinned.Length; i++) {
+            long raw = pinned[i];
+            IntPtr h = new IntPtr(raw);
+            if (!IsWindow(h)) {
+              RemovePinned(raw);
+              continue;
+            }
             // If Windows Show Desktop / Win+M minimized or hid our pinned desktop widget, restore without stealing focus
             if (IsIconic(h) || !IsWindowVisible(h)) {
               ShowWindow(h, SW_SHOWNOACTIVATE);
             }
 
-            IntPtr desk = FindDesktopHost();
-            bool inShowDesktop = false;
-            if (sentinel != IntPtr.Zero && desk != IntPtr.Zero && IsWindowVisible(desk)) {
-              if (!IsWindowVisible(sentinel)) ShowWindow(sentinel, SW_SHOWNOACTIVATE);
-              inShowDesktop = (FindWindowEx(IntPtr.Zero, desk, "STATIC", sentinelTitle) != IntPtr.Zero)
-                || IsDesktopAbove(sentinel);
-              if (!inShowDesktop) {
-                // Keep sentinel anchored right above desktop (HWND_BOTTOM) when not in Show Desktop
-                IntPtr belowSent = GetWindow(sentinel, 2); // GW_HWNDNEXT
-                if (belowSent != IntPtr.Zero && belowSent != desk && !IsDesktopWin(belowSent)) {
-                  SetWindowPos(sentinel, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                }
-              }
-            }
-
             if (inShowDesktop) {
               // Bottom-right "Show Desktop" or Win+D is active (Raised Desktop on Win11 24H2/26H2):
               // Keep widget visibly above the raised desktop while staying beneath taskbar & top bar.
-              ElevateAboveRaisedDesktop(h, desk);
+              ElevateAboveRaisedDesktop(h, desk, pinned);
             } else {
               // Normal desktop state (exited Show Desktop or regular apps active):
               // Immediately release temporary Show Desktop TOPMOST elevation so real apps cover widget cleanly.
-              if (gElevatedForShowDesktop || IsTopMost(h)) {
+              bool wasElevated;
+              lock (gPinLock) { wasElevated = gElevatedHwnds.Contains(raw); }
+              if (wasElevated || IsTopMost(h)) {
                 SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-                gElevatedForShowDesktop = false;
+                lock (gPinLock) { gElevatedHwnds.Remove(raw); }
               }
 
-              IntPtr fg = GetForegroundWindow();
               if (fg != h) {
                 bool deskAbove = IsDesktopAbove(h);
-                IntPtr lowestApp = FindLowestRealAppAbove(desk, h, sentinel);
+                IntPtr lowestApp = FindLowestRealAppAbove(desk, h, sentinel, pinned);
                 if (IsDesktopWin(fg) || deskAbove || lowestApp == IntPtr.Zero) {
                   IntPtr above = GetWindow(h, 3);
-                  bool needRaise = deskAbove || (above != IntPtr.Zero && !IsTopMost(above) && IsWindowVisible(above) && !IsCloaked(above));
+                  bool needRaise = deskAbove || (above != IntPtr.Zero && !ContainsHwnd(pinned, above) && !IsTopMost(above) && IsWindowVisible(above) && !IsCloaked(above));
                   if (needRaise) {
                     SetWindowPos(h, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
                     // Safety fallback: if desktop STILL covers h after HWND_TOP, desktop is raised -> elevate!
                     if (IsDesktopAbove(h)) {
-                      ElevateAboveRaisedDesktop(h, desk);
+                      ElevateAboveRaisedDesktop(h, desk, pinned);
                     }
                   }
                 } else {
@@ -325,7 +364,7 @@ public static class DeskHelper {
                     if (IsDesktopAbove(h)) {
                       SetWindowPos(h, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                       if (IsDesktopAbove(h)) {
-                        ElevateAboveRaisedDesktop(h, desk);
+                        ElevateAboveRaisedDesktop(h, desk, pinned);
                       }
                     }
                   }

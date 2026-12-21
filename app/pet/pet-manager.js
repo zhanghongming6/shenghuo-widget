@@ -48,6 +48,7 @@ const DEFAULT_PET_CFG = {
   aheadRemind: true,
   celebrateOnDone: true,
   autoHideFullscreen: true,
+  standbyMode: "quiet", // quiet (still standby) | active (animated idle)
   autoSleep: true,
   allowInteract: true,
   randomWalk: false,
@@ -82,6 +83,7 @@ function sanitizePetCfg(raw = {}, base = DEFAULT_PET_CFG) {
   next.opacity = Number.isFinite(op) ? Math.min(1, Math.max(0.3, Math.round(op * 100) / 100)) : 0.94;
   if (!["pet", "popup", "system"].includes(next.alarmRemindMode)) next.alarmRemindMode = "pet";
   if (!["pet", "system"].includes(next.calendarRemindMode)) next.calendarRemindMode = "pet";
+  if (!["quiet", "active"].includes(next.standbyMode)) next.standbyMode = "quiet";
   for (const bk of [
     "alwaysOnTop", "edgeSnap", "aheadRemind", "celebrateOnDone",
     "autoHideFullscreen", "autoSleep", "allowInteract", "randomWalk",
@@ -193,6 +195,7 @@ class PetManager {
     this.onOpenAlarms = deps.onOpenAlarms || (() => {});
     this.onOpenSettings = deps.onOpenSettings || (() => {});
     this.onRequestAgenda = deps.onRequestAgenda || (() => {});
+    this.onDesktopGuard = deps.onDesktopGuard || (() => {});
 
     this.cfg = this.loadCfg();
     this.catalog = loadAssetCatalog(this.cfg.assetsPath, { character: this.cfg.character });
@@ -327,7 +330,19 @@ class PetManager {
       if (this.cfg.enabled && !this.userHidden && !this.fsHidden) {
         this.win.showInactive();
       }
+      this.applyWindowFlags();
       this.emitState();
+    });
+
+    this.win.on("minimize", (e) => {
+      if (this.cfg.enabled && !this.userHidden && !this.fsHidden && this.win && !this.win.isDestroyed()) {
+        try { e.preventDefault(); } catch {}
+        try {
+          this.win.restore();
+          this.win.showInactive();
+          this.applyWindowFlags();
+        } catch {}
+      }
     });
 
     this.win.on("closed", () => {
@@ -350,9 +365,20 @@ class PetManager {
 
   applyWindowFlags() {
     if (!this.win || this.win.isDestroyed()) return;
+    const shouldShow = Boolean(this.cfg.enabled && !this.userHidden && !this.fsHidden);
     const elevate = Boolean(this.cfg.alwaysOnTop || this.activeReminder);
+    if (!shouldShow) {
+      try { this.onDesktopGuard(this.win, "unpin"); } catch {}
+      return;
+    }
     try {
-      this.win.setAlwaysOnTop(elevate, elevate ? "floating" : "normal");
+      if (elevate) {
+        this.onDesktopGuard(this.win, "toolwin");
+        this.win.setAlwaysOnTop(true, "floating");
+      } else {
+        this.win.setAlwaysOnTop(false, "normal");
+        this.onDesktopGuard(this.win, "pin");
+      }
     } catch {}
   }
 
@@ -385,6 +411,7 @@ class PetManager {
       this.saveCfg();
     }
     if (this.win && !this.win.isDestroyed()) {
+      try { this.onDesktopGuard(this.win, "unpin"); } catch {}
       if (disablePersist) {
         try { this.win.close(); } catch {}
       } else {
@@ -417,6 +444,7 @@ class PetManager {
       this.reminderQueue = [];
       this.failAllPendingAcks("disabled");
       if (this.win && !this.win.isDestroyed()) {
+        try { this.onDesktopGuard(this.win, "unpin"); } catch {}
         try { this.win.close(); } catch {}
       }
     } else if (!prev.enabled || !this.win || this.win.isDestroyed()) {
@@ -544,16 +572,23 @@ class PetManager {
     if (!this.cfg.autoHideFullscreen) {
       if (this.fsHidden) {
         this.fsHidden = false;
-        if (this.cfg.enabled && !this.userHidden) this.win.showInactive();
+        if (this.cfg.enabled && !this.userHidden) {
+          this.win.showInactive();
+          this.applyWindowFlags();
+        }
       }
       return;
     }
     if (isFs && !this.fsHidden) {
       this.fsHidden = true;
+      try { this.onDesktopGuard(this.win, "unpin"); } catch {}
       if (this.win.isVisible()) this.win.hide();
     } else if (!isFs && this.fsHidden) {
       this.fsHidden = false;
-      if (this.cfg.enabled && !this.userHidden) this.win.showInactive();
+      if (this.cfg.enabled && !this.userHidden) {
+        this.win.showInactive();
+        this.applyWindowFlags();
+      }
     }
   }
 
@@ -892,6 +927,12 @@ class PetManager {
         })),
       },
       {
+        label: "🧘 安静待机模式（平时不动）",
+        type: "checkbox",
+        checked: (this.cfg.standbyMode || "quiet") === "quiet",
+        click: (item) => this.updateSettings({ standbyMode: item.checked ? "quiet" : "active" }),
+      },
+      {
         label: "📌 始终置顶",
         type: "checkbox",
         checked: Boolean(this.cfg.alwaysOnTop),
@@ -918,6 +959,7 @@ class PetManager {
     }
     this.failAllPendingAcks("app_quit");
     if (this.win && !this.win.isDestroyed()) {
+      try { this.onDesktopGuard(this.win, "unpin"); } catch {}
       try { this.win.destroy(); } catch {}
     }
     this.win = null;
