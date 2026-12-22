@@ -50,6 +50,24 @@ function run() {
     assert.strictEqual(lumeiIdle.ok, true);
     assert.strictEqual(lumeiIdle.mime, "image/webp");
 
+    // 2c. Built-in Winter outfit Lulu & Lumei packs
+    assert.ok(bundled.availableCharacters.some((c) => c.id === "lulu_winter"));
+    assert.ok(bundled.availableCharacters.some((c) => c.id === "lumei_winter"));
+    for (const cid of ["lulu_winter", "lumei_winter"]) {
+      const cat = loadAssetCatalog("", { autoDetect: false, allowBundled: true, character: cid });
+      assert.strictEqual(cat.ok, true);
+      assert.strictEqual(cat.mode, "lulu");
+      assert.strictEqual(cat.character, cid);
+      assert.strictEqual(cat.clipCount, 9);
+      assert.strictEqual(cat.fidgets.length, 2);
+      const q = readClipAsset(cat, cat.actions.quiet);
+      assert.strictEqual(q.ok, true);
+      assert.strictEqual(q.meta.frames, 1);
+      const w = readClipAsset(cat, cat.actions.wave);
+      assert.strictEqual(w.ok, true);
+      assert.ok(w.meta.frames >= 8);
+    }
+
     // 3. Real LuluConnect v2 manifest structure (resources/web/assets/manifest.json)
     const assetsDir = path.join(tmp, "LuluPet", "resources", "web", "assets");
     const spritesDir = path.join(assetsDir, "sprites");

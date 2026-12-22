@@ -14,6 +14,8 @@ const CANONICAL_ACTIONS = ["idle", "sleep", "quiet", "happy", "react", "wave", "
 const CHARACTER_LABELS = {
   lulu: "噜噜",
   lumei: "噜妹",
+  lulu_winter: "噜噜·冬日",
+  lumei_winter: "噜妹·冬日",
 };
 const DEFAULT_MODES = {
   idle: "loop",

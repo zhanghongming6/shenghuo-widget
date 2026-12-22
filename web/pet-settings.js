@@ -509,10 +509,16 @@
         </div>`;
     }
 
-    const charLabel = (assets.character || c.character) === "lumei" ? "噜妹" : "噜噜";
+    const CHAR_LABEL_MAP = {
+      lulu: "噜噜",
+      lumei: "噜妹",
+      lulu_winter: "噜噜·冬日暖装",
+      lumei_winter: "噜妹·冬日暖装",
+    };
+    const charLabel = CHAR_LABEL_MAP[assets.character || c.character] || "噜噜";
     const assetStatusText = assets.mode === "lulu"
       ? (assets.source === "bundled"
-        ? `内置经典${charLabel} (${assets.clipCount || 0} 组动作)`
+        ? `内置${charLabel} (${assets.clipCount || 0} 组动作)`
         : `本地 LuluPet · ${charLabel} (${assets.clipCount || 0} 组动作)`)
       : "内置占位模式";
     const assetStatusColor = assets.mode === "lulu" ? "var(--drop)" : "var(--ink-sub)";
@@ -537,7 +543,7 @@
         ${assets.rootDir ? `<div class="hw-tip" style="word-break:break-all;margin-top:0">当前目录：${esc(assets.rootDir)}</div>` : ""}
 
         <div class="hw-tip" style="margin:6px 0 4px;font-weight:600;color:var(--ink-sub)">外观设置</div>
-        <div class="set-row"><span class="lbl">形象选择</span>${seg("character", [["lulu", "噜噜"], ["lumei", "噜妹"]], c.character || "lulu")}</div>
+        <div class="set-row"><span class="lbl">形象选择</span>${seg("character", [["lulu", "噜噜"], ["lumei", "噜妹"], ["lulu_winter", "噜噜冬装"], ["lumei_winter", "噜妹冬装"]], c.character || "lulu")}</div>
         <div class="set-row"><span class="lbl">桌宠大小</span>${seg("size", [["sm", "小"], ["md", "标准"], ["lg", "大"], ["xl", "超大"]], c.size || "md")}</div>
         <div class="set-row"><label>透明度</label><input type="range" min="0.3" max="1" step="0.02" value="${c.opacity ?? 0.94}" data-pet-range="opacity"/><span class="val-tag" id="v-pet-opacity">${Math.round((c.opacity ?? 0.94) * 100)}%</span></div>
         <div class="set-row"><span class="lbl">始终置顶</span>${sw("alwaysOnTop", Boolean(c.alwaysOnTop))}</div>
@@ -620,7 +626,13 @@
         DW.petUpdateSettings({ [key]: val }).then((st) => {
           onStateUpdate?.(st);
           if (key === "character") {
-            toast?.(val === "lumei" ? "🎀 已切换为「噜妹」" : "🐾 已切换为「噜噜」");
+            const toastMap = {
+              lulu: "🐾 已切换为「噜噜（经典）」",
+              lumei: "🎀 已切换为「噜妹（蕾丝帽）」",
+              lulu_winter: "🧣 已切换为「噜噜（冬日暖装）」",
+              lumei_winter: "❄️ 已切换为「噜妹（冬日暖装）」",
+            };
+            toast?.(toastMap[val] || "🐾 已切换桌宠形象");
             rerender?.();
           }
         }).catch(() => {});

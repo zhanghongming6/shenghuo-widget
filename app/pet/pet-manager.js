@@ -76,7 +76,7 @@ function sanitizePetCfg(raw = {}, base = DEFAULT_PET_CFG) {
     if (allowed.includes(k)) next[k] = raw[k];
   }
   next.enabled = Boolean(next.enabled);
-  if (!["lulu", "lumei"].includes(next.character)) next.character = "lulu";
+  if (!["lulu", "lumei", "lulu_winter", "lumei_winter"].includes(next.character)) next.character = "lulu";
   next.assetsPath = typeof next.assetsPath === "string" ? next.assetsPath.trim().slice(0, 500) : "";
   if (!Object.prototype.hasOwnProperty.call(SIZE_MAP, next.size)) next.size = "md";
   const op = Number(next.opacity);
@@ -901,10 +901,18 @@ class PetManager {
       },
       { label: "🔔 测试桌宠提醒", click: () => this.previewReminder("alarm") },
       {
+        label: "✨ 做个小动作",
+        click: () => {
+          if (this.win && !this.win.isDestroyed()) this.win.webContents.send("pet:command", "play-fidget");
+        },
+      },
+      {
         label: "🎭 切换形象",
         submenu: [
           ["lulu", "噜噜（经典）"],
           ["lumei", "噜妹（蕾丝帽）"],
+          ["lulu_winter", "噜噜（冬日暖装）"],
+          ["lumei_winter", "噜妹（冬日暖装）"],
         ].map(([id, label]) => ({
           label,
           type: "radio",

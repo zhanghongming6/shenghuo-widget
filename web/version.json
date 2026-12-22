@@ -1,11 +1,11 @@
 {
-  "version": "1.5.3",
-  "releasedAt": "2026-12-21T00:44:42.5036403Z",
-  "notes": "1) 升级原生桌面守护程序支持多窗口（日历挂件 + 桌宠），修复按 Win+D 或点击右下角「显示桌面」时噜噜/噜妹自动消失的问题；2) 新增噜噜与噜妹「安静待机 / 活跃常动」待机状态（默认安静待机，平时静立零打扰，仅在互动、提醒、庆祝时生动响应），可在桌宠右键菜单或「挂件设置 → 桌宠助手 → 行为设置」随时切换。",
-  "setupUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.3.exe",
-  "setupSize": 85119937,
-  "setupSha256": "5c3f0c2097f239ea2a7884da795818edc43f78997377938981132b0b5b603f61",
-  "portableUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.3.exe",
-  "portableSize": 84869441,
-  "portableSha256": "1276e06eb659358c64c42a7dc10c6a7a7049ab9d180e6d6f1595db564f5ee815"
+  "version": "1.5.4",
+  "releasedAt": "2026-12-22T00:41:12.7789098Z",
+  "notes": "新增「噜噜（冬日暖装）」与「噜妹（冬日暖装）」两个新形象及 18 组逐帧 WebP 动作（静立待机、柔和摇摆、挥手指点提醒、托脸蹦跳庆祝、合十撒娇互动、轻快小跑、安静小憩及 2 组随机小动作），右键菜单新增「✨ 做个小动作」，可在右键菜单、系统托盘和挂件设置页随时在 4 个形象间一键切换。",
+  "setupUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-setup-1.5.4.exe",
+  "setupSize": 86460002,
+  "setupSha256": "53e578ba61bdf5f5d5cf6befccac726e9f9e1e3ba06221124cf0640e267ec399",
+  "portableUrl": "https://www.cyagent.bond/oil/install/shenghuo-widget-portable-1.5.4.exe",
+  "portableSize": 86209503,
+  "portableSha256": "80b5f4d3d7499e4cffcd1ea8c7291264223686f21588f3d5a6b988f9a6b59a5c"
 }

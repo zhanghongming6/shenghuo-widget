@@ -1692,7 +1692,7 @@ function buildTrayMenu() {
     { label: "🎟️ 刮刮乐一键体验  (Alt+Shift+G)", click: () => openScratchPopup() },
     { label: "⏰ 闹钟与周期提醒  (Alt+Shift+A)", click: () => openAlarmsStudio() },
     {
-      label: `🐾 桌宠（${pet && pet.cfg.character === "lumei" ? "噜妹" : "噜噜"}）`,
+      label: `🐾 桌宠（${({ lulu: "噜噜", lumei: "噜妹", lulu_winter: "噜噜·冬日", lumei_winter: "噜妹·冬日" })[pet?.cfg?.character] || "噜噜"}）`,
       submenu: [
         {
           label: pet && pet.getSettingsPayload().visible ? "隐藏桌宠  (Alt+Shift+L)" : "显示桌宠  (Alt+Shift+L)",
@@ -1703,6 +1703,8 @@ function buildTrayMenu() {
           submenu: [
             ["lulu", "噜噜（经典）"],
             ["lumei", "噜妹（蕾丝帽）"],
+            ["lulu_winter", "噜噜（冬日暖装）"],
+            ["lumei_winter", "噜妹（冬日暖装）"],
           ].map(([id, lbl]) => ({
             label: lbl,
             type: "radio",

@@ -1066,6 +1066,13 @@
         B.requestAgenda().catch(() => {});
         renderAgendaBubble();
       }
+    } else if (cmd === "play-fidget") {
+      touchInteraction();
+      if (!S.activeReminder) {
+        const pool = ["fidget", "happy", "wave", "react"];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        setState(pick, { force: true, durationMs: 2800 });
+      }
     }
   });
 
