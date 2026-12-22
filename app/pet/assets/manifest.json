@@ -1772,6 +1772,816 @@
         4,
         5
       ]
+    },
+    "winter-lulu-sway-8f-h240": {
+      "file": "sprites/winter-lulu-sway-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-wave-8f-h240": {
+      "file": "sprites/winter-lulu-wave-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-jump-8f-h240": {
+      "file": "sprites/winter-lulu-jump-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-dance1-8f-h240": {
+      "file": "sprites/winter-lulu-dance1-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-dance2-8f-h240": {
+      "file": "sprites/winter-lulu-dance2-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-dance3-8f-h240": {
+      "file": "sprites/winter-lulu-dance3-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lulu-dance-full-24f-h240": {
+      "file": "sprites/winter-lulu-dance-full-24f-h240.webp",
+      "frames": 24,
+      "cells": 24,
+      "cols": 8,
+      "w": 154,
+      "h": 240,
+      "src": [
+        154,
+        240
+      ],
+      "delays": [
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    "winter-lumei-sway-8f-h240": {
+      "file": "sprites/winter-lumei-sway-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-wave-8f-h240": {
+      "file": "sprites/winter-lumei-wave-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-jump-8f-h240": {
+      "file": "sprites/winter-lumei-jump-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-dance1-8f-h240": {
+      "file": "sprites/winter-lumei-dance1-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-dance2-8f-h240": {
+      "file": "sprites/winter-lumei-dance2-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-dance3-8f-h240": {
+      "file": "sprites/winter-lumei-dance3-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-lumei-dance-full-24f-h240": {
+      "file": "sprites/winter-lumei-dance-full-24f-h240.webp",
+      "frames": 24,
+      "cells": 24,
+      "cols": 8,
+      "w": 134,
+      "h": 240,
+      "src": [
+        134,
+        240
+      ],
+      "delays": [
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    "winter-duo-sway-8f-h240": {
+      "file": "sprites/winter-duo-sway-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-wave-8f-h240": {
+      "file": "sprites/winter-duo-wave-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-jump-8f-h240": {
+      "file": "sprites/winter-duo-jump-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-dance1-8f-h240": {
+      "file": "sprites/winter-duo-dance1-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-dance2-8f-h240": {
+      "file": "sprites/winter-duo-dance2-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-dance3-8f-h240": {
+      "file": "sprites/winter-duo-dance3-8f-h240.webp",
+      "frames": 8,
+      "cells": 8,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17,
+        0.17
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "winter-duo-dance-full-24f-h240": {
+      "file": "sprites/winter-duo-dance-full-24f-h240.webp",
+      "frames": 24,
+      "cells": 24,
+      "cols": 8,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165,
+        0.165
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    "winter-duo-quiet-h240": {
+      "file": "sprites/winter-duo-quiet-h240.webp",
+      "frames": 1,
+      "cells": 1,
+      "cols": 1,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        1.0
+      ],
+      "seq": [
+        0
+      ]
+    },
+    "winter-duo-sleep-h240": {
+      "file": "sprites/winter-duo-sleep-h240.webp",
+      "frames": 4,
+      "cells": 4,
+      "cols": 4,
+      "w": 264,
+      "h": 240,
+      "src": [
+        264,
+        240
+      ],
+      "delays": [
+        0.52,
+        0.52,
+        0.52,
+        0.52
+      ],
+      "seq": [
+        0,
+        1,
+        2,
+        3
+      ]
     }
   },
   "characters": {
@@ -1842,22 +2652,32 @@
         "winter": {
           "label": "冬日暖装",
           "actions": {
-            "idle": "winter-lulu-idle-h240",
+            "idle": "winter-lulu-sway-8f-h240",
             "sleep": "winter-lulu-sleep-h240",
             "quiet": "winter-lulu-quiet-h240",
-            "happy": "winter-lulu-happy-h240",
-            "react": "winter-lulu-react-h240",
-            "wave": "winter-lulu-wave-h240",
+            "happy": "winter-lulu-jump-8f-h240",
+            "react": "winter-lulu-dance3-8f-h240",
+            "wave": "winter-lulu-wave-8f-h240",
             "run": "winter-lulu-run-h240"
           },
           "fidgets": [
-            "winter-lulu-fidget-dance-h240",
-            "winter-lulu-fidget-greet-h240"
+            "winter-lulu-dance-full-24f-h240",
+            "winter-lulu-dance1-8f-h240",
+            "winter-lulu-dance2-8f-h240",
+            "winter-lulu-dance3-8f-h240",
+            "winter-lulu-jump-8f-h240"
           ],
           "named": {
             "winter-lulu_greet": "winter-lulu-fidget-greet-h240",
             "winter-lulu_dance": "winter-lulu-fidget-dance-h240",
-            "winter-lulu_point": "winter-lulu-wave-h240"
+            "winter-lulu_point": "winter-lulu-wave-h240",
+            "winter_lulu_sway": "winter-lulu-sway-8f-h240",
+            "winter_lulu_wave": "winter-lulu-wave-8f-h240",
+            "winter_lulu_jump": "winter-lulu-jump-8f-h240",
+            "winter_lulu_dance1": "winter-lulu-dance1-8f-h240",
+            "winter_lulu_dance2": "winter-lulu-dance2-8f-h240",
+            "winter_lulu_dance3": "winter-lulu-dance3-8f-h240",
+            "winter_lulu_dance_full": "winter-lulu-dance-full-24f-h240"
           }
         }
       }
@@ -1871,22 +2691,69 @@
         "winter": {
           "label": "冬日暖装",
           "actions": {
-            "idle": "winter-lumei-idle-h240",
+            "idle": "winter-lumei-sway-8f-h240",
             "sleep": "winter-lumei-sleep-h240",
             "quiet": "winter-lumei-quiet-h240",
-            "happy": "winter-lumei-happy-h240",
-            "react": "winter-lumei-react-h240",
-            "wave": "winter-lumei-wave-h240",
+            "happy": "winter-lumei-jump-8f-h240",
+            "react": "winter-lumei-dance3-8f-h240",
+            "wave": "winter-lumei-wave-8f-h240",
             "run": "winter-lumei-run-h240"
           },
           "fidgets": [
-            "winter-lumei-fidget-dance-h240",
-            "winter-lumei-fidget-greet-h240"
+            "winter-lumei-dance-full-24f-h240",
+            "winter-lumei-dance1-8f-h240",
+            "winter-lumei-dance2-8f-h240",
+            "winter-lumei-dance3-8f-h240",
+            "winter-lumei-jump-8f-h240"
           ],
           "named": {
             "winter-lumei_greet": "winter-lumei-fidget-greet-h240",
             "winter-lumei_dance": "winter-lumei-fidget-dance-h240",
-            "winter-lumei_point": "winter-lumei-wave-h240"
+            "winter-lumei_point": "winter-lumei-wave-h240",
+            "winter_lumei_sway": "winter-lumei-sway-8f-h240",
+            "winter_lumei_wave": "winter-lumei-wave-8f-h240",
+            "winter_lumei_jump": "winter-lumei-jump-8f-h240",
+            "winter_lumei_dance1": "winter-lumei-dance1-8f-h240",
+            "winter_lumei_dance2": "winter-lumei-dance2-8f-h240",
+            "winter_lumei_dance3": "winter-lumei-dance3-8f-h240",
+            "winter_lumei_dance_full": "winter-lumei-dance-full-24f-h240"
+          }
+        }
+      }
+    },
+    "lulu_duo": {
+      "label": "噜噜&噜妹",
+      "order": [
+        "winter_duo"
+      ],
+      "outfits": {
+        "winter_duo": {
+          "label": "冬日双人舞",
+          "actions": {
+            "idle": "winter-duo-sway-8f-h240",
+            "sleep": "winter-duo-sleep-h240",
+            "quiet": "winter-duo-quiet-h240",
+            "happy": "winter-duo-jump-8f-h240",
+            "react": "winter-duo-dance3-8f-h240",
+            "wave": "winter-duo-wave-8f-h240",
+            "run": "winter-duo-dance1-8f-h240"
+          },
+          "fidgets": [
+            "winter-duo-dance-full-24f-h240",
+            "winter-duo-dance1-8f-h240",
+            "winter-duo-dance2-8f-h240",
+            "winter-duo-dance3-8f-h240",
+            "winter-duo-jump-8f-h240",
+            "winter-duo-wave-8f-h240"
+          ],
+          "named": {
+            "duo_sway": "winter-duo-sway-8f-h240",
+            "duo_wave": "winter-duo-wave-8f-h240",
+            "duo_jump": "winter-duo-jump-8f-h240",
+            "duo_dance1": "winter-duo-dance1-8f-h240",
+            "duo_dance2": "winter-duo-dance2-8f-h240",
+            "duo_dance3": "winter-duo-dance3-8f-h240",
+            "duo_dance_full": "winter-duo-dance-full-24f-h240"
           }
         }
       }

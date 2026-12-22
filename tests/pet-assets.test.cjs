@@ -50,22 +50,26 @@ function run() {
     assert.strictEqual(lumeiIdle.ok, true);
     assert.strictEqual(lumeiIdle.mime, "image/webp");
 
-    // 2c. Built-in Winter outfit Lulu & Lumei packs
+    // 2c. Built-in Winter outfit Lulu, Lumei & Duo packs (incl. 6-set 8f & 24f dances)
     assert.ok(bundled.availableCharacters.some((c) => c.id === "lulu_winter"));
     assert.ok(bundled.availableCharacters.some((c) => c.id === "lumei_winter"));
-    for (const cid of ["lulu_winter", "lumei_winter"]) {
+    assert.ok(bundled.availableCharacters.some((c) => c.id === "lulu_duo"));
+    for (const cid of ["lulu_winter", "lumei_winter", "lulu_duo"]) {
       const cat = loadAssetCatalog("", { autoDetect: false, allowBundled: true, character: cid });
       assert.strictEqual(cat.ok, true);
       assert.strictEqual(cat.mode, "lulu");
       assert.strictEqual(cat.character, cid);
-      assert.strictEqual(cat.clipCount, 9);
-      assert.strictEqual(cat.fidgets.length, 2);
+      assert.ok(cat.clipCount >= 9);
+      assert.ok(cat.fidgets.length >= 5);
       const q = readClipAsset(cat, cat.actions.quiet);
       assert.strictEqual(q.ok, true);
       assert.strictEqual(q.meta.frames, 1);
       const w = readClipAsset(cat, cat.actions.wave);
       assert.strictEqual(w.ok, true);
-      assert.ok(w.meta.frames >= 8);
+      assert.strictEqual(w.meta.frames, 8);
+      const fullDance = readClipAsset(cat, cat.fidgets[0]);
+      assert.strictEqual(fullDance.ok, true);
+      assert.strictEqual(fullDance.meta.frames, 24);
     }
 
     // 3. Real LuluConnect v2 manifest structure (resources/web/assets/manifest.json)

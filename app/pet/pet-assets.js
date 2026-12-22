@@ -16,6 +16,7 @@ const CHARACTER_LABELS = {
   lumei: "噜妹",
   lulu_winter: "噜噜·冬日",
   lumei_winter: "噜妹·冬日",
+  lulu_duo: "噜噜&噜妹",
 };
 const DEFAULT_MODES = {
   idle: "loop",

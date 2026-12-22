@@ -191,7 +191,8 @@
   // ---------------------------------------------------------------------------
   function applyLook() {
     const hPx = SIZE_MAP[S.cfg.size] || 100;
-    const wPx = Math.round(hPx * 0.96);
+    const isDuo = (S.assets.character || S.cfg.character) === "lulu_duo";
+    const wPx = isDuo ? Math.min(260, Math.round(hPx * 1.18)) : Math.round(hPx * 0.96);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.style.width = `${wPx}px`;
     canvas.style.height = `${hPx}px`;
@@ -1071,7 +1072,26 @@
       if (!S.activeReminder) {
         const pool = ["fidget", "happy", "wave", "react"];
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        setState(pick, { force: true, durationMs: 2800 });
+        setState(pick, { force: true });
+      }
+    } else if (cmd === "play-dance") {
+      touchInteraction();
+      if (!S.activeReminder) {
+        const firstFidget = Array.isArray(S.assets.fidgets) && S.assets.fidgets[0];
+        if (firstFidget && S.assets.mode === "lulu") {
+          clearTimeout(S.returnTimer);
+          S.returnTimer = null;
+          S.state = "fidget";
+          S.curFrameIdx = 0;
+          S.curClipId = firstFidget;
+          drawCurrentFrame();
+          ensureClipLoaded(firstFidget).then(() => {
+            drawCurrentFrame();
+            scheduleNextFrame();
+          });
+        } else {
+          setState("happy", { force: true, durationMs: 2800 });
+        }
       }
     }
   });
