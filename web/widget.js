@@ -473,10 +473,36 @@
   // ---------------------------------------------------------------------------
   // Work pulse & Funds summary
   // ---------------------------------------------------------------------------
+  // Reuse the statutory holiday table above instead of treating every
+  // Saturday/Sunday as a day off. Unpublished years keep weekday defaults.
+  function workDayKind(date) {
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1, day = date.getDate();
+    const key = month * 100 + day;
+    let makeup = false;
+    for (const holiday of HOLIDAYS) {
+      const sch = holiday.st && holiday.sch?.[year];
+      if (!sch) continue;
+      const range = /^(\d+)\/(\d+)(?:~(\d+)\/(\d+)|当天)$/.exec(sch.range || "");
+      if (range) {
+        const from = +range[1] * 100 + +range[2];
+        const to = range[3] ? +range[3] * 100 + +range[4] : from;
+        if (key >= from && key <= to) return "holiday";
+      }
+      makeup ||= (sch.work || []).some((label) => {
+        const m = /^(\d+)月(\d+)日/.exec(label);
+        return m && +m[1] === month && +m[2] === day;
+      });
+    }
+    if (makeup) return "work";
+    return [0, 6].includes(date.getDay()) ? "weekend" : "work";
+  }
+
   function workPulse() {
     const now = new Date();
     const wd = now.getDay();
-    const weekend = wd === 0 || wd === 6;
+    const dayKind = workDayKind(now);
+    const weekend = dayKind === "weekend";
     const startSec = parseHM(work.start);
     const endSec = Math.max(startSec + 3600, parseHM(work.end));
     const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
@@ -485,7 +511,8 @@
     const effSec = Math.max(3600, total - (Number(work.lunch) || 0) * 3600);
     const perSec = daily / effSec;
     let state = "work", label = "距下班", clock = "", earned = 0, ratio = 0;
-    if (weekend) { state = "weekend"; label = "周末"; clock = "躺平中"; ratio = 1; }
+    if (dayKind === "holiday") { state = "holiday"; label = "假期"; clock = "休息中"; ratio = 1; }
+    else if (weekend) { state = "weekend"; label = "周末"; clock = "躺平中"; ratio = 1; }
     else if (nowSec < startSec) { state = "before"; label = "距上班"; clock = hms(startSec - nowSec); }
     else if (nowSec >= endSec) { state = "after"; label = "已下班"; clock = "下班快乐"; earned = daily; ratio = 1; }
     else { ratio = (nowSec - startSec) / total; earned = daily * ratio; clock = hms(endSec - nowSec); }
@@ -499,7 +526,7 @@
       pay = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(pd, lastNext));
     }
     const payDays = Math.round((pay - today0) / 86400000);
-    const toFri = wd === 5 ? 0 : weekend ? null : 5 - wd;
+    const toFri = weekend ? null : (5 - wd + 7) % 7;
     return { state, label, clock, earned, ratio, daily, perSec, payDays, pay, toFri };
   }
 
@@ -1263,7 +1290,7 @@
       const p = workPulse();
       const h = upcomingHolidays(true)[0];
       const hc = h ? countdown(h.t) : null;
-      const big = p.state === "work" ? p.clock : p.state === "after" ? "下班快乐 🥂" : p.state === "weekend" ? "周末躺平 🎉" : p.clock;
+      const big = p.state === "work" ? p.clock : p.state === "after" ? "下班快乐 🥂" : p.state === "weekend" ? "周末躺平 🎉" : p.state === "holiday" ? "假期休息 🎉" : p.clock;
       return card("moyu", "🐟 摸鱼日历", `${esc(work.start)}~${esc(work.end)} · 午休${esc(work.lunch)}h`, "#life",
         `<div class="hero"><span class="unit">${p.label}</span><span class="big">${big}</span></div>
         <div class="bar-track"><div class="bar-fill" style="width:${(p.ratio * 100).toFixed(2)}%"></div></div>
