@@ -115,6 +115,15 @@
   function getLunarParts(y, m, d) {
     const key = `${y}-${m}-${d}`;
     if (lunarCache.has(key)) return lunarCache.get(key);
+    // GB/T 33661-2017：2027 年春节临界朔时的 ICU 误差会影响重复事件与提醒。
+    // 香港天文台已更新 2027 对照表：2/5 腊月廿九，2/6 至 3/7 正月初一至三十。
+    if (y === 2027 && ((m === 2 && d >= 5 && d <= 28) || (m === 3 && d >= 1 && d <= 7))) {
+      const lm = m === 2 && d === 5 ? 12 : 1;
+      const ld = lm === 12 ? 29 : (m === 2 ? d - 5 : d + 23);
+      const res = { lm, ld, full: `${LUNAR_MONTHS[lm]}${LUNAR_DAYS[ld]}` };
+      lunarCache.set(key, res);
+      return res;
+    }
     let lm = 0, ld = 0, full = "";
     if (lunarFmt) {
       try {
